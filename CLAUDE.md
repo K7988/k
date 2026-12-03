@@ -62,6 +62,8 @@
 - 입지 장표에는 평면 지도(반경 500m·1km, 역·주요 시설)와 입체 지도(건물 층수 기반 등각 투영, 계획 볼륨 표시)를 넣는다. 스크립트: `docs/maps/render_site_maps.py`.
 - 실거래가는 국토교통부 아파트 매매 실거래가 상세 API(`RTMSDataSvcAptTradeDev`)를 쓴다. 키는 환경변수 `DATA_GO_KR_KEY`.
 - 연립·다세대 등 다른 API는 활용신청 여부를 먼저 확인한다.
+- 국가통계포털(KOSIS) Open API(`kosis.kr`) 연결 확인(2026-12-03). 인증키는 환경 변수 `KOSIS_API_KEY`(사용자가 직접 등록, 저장소에 저장 금지). 통계표 찾기: `statisticsSearch.do` → 구조 확인: `statisticsData.do?method=getMeta&type=ITM` → 값: `Param/statisticsParameterData.do`. 예) 가계금융복지조사 순자산 10분위 `orgId=101, tblId=DT_1HDAAD03`.
+- 카카오 로컬 API(`dapi.kakao.com`)는 허용만 해둔 상태, 키(`KakaoAK` 헤더) 미등록.
 - 사진은 라이선스를 확인할 수 있는 출처(Wikimedia Commons 등)에서 받고, 보고서에 출처를 적는다.
 
 ## 피드백 기록
