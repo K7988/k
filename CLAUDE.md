@@ -65,6 +65,7 @@
 - 국가통계포털(KOSIS) Open API(`kosis.kr`) 연결 확인(2026-12-03). 인증키는 환경 변수 `KOSIS_API_KEY`(사용자가 직접 등록, 저장소에 저장 금지). 통계표 찾기: `statisticsSearch.do` → 구조 확인: `statisticsData.do?method=getMeta&type=ITM` → 값: `Param/statisticsParameterData.do`. 예) 가계금융복지조사 순자산 10분위 `orgId=101, tblId=DT_1HDAAD03`.
 - 카카오 로컬 API(`dapi.kakao.com`)는 허용만 해둔 상태, 키(`KakaoAK` 헤더) 미등록.
 - 소상공인365(`bigdata.sbiz.or.kr`)는 허용했지만 서버가 클라우드(해외) 접속을 끊음(TLS 후 빈 응답, 2026-12-04). 대신 공공데이터포털 「소상공인시장진흥공단_상가(상권)정보」(`B553077/api/open/sdsc2`)를 쓴다. 연결 확인(2026-12-04, `storeListInRadius` 반경 조회 정상). 이 서비스는 `DATA_GO_KR_KEY`와 다른 별도 키로 승인됨 → 환경 변수 `SBIZ_DATA_KEY`로 등록(저장소 저장 금지).
+- 한국관광공사 API(`B551011`, 2026-12-04 확인): 국문 관광정보 `KorService2`(지역코드·지역기반 목록·숙박 등)는 `SBIZ_DATA_KEY` 키로 정상(전북 areaCode=37, 전주 sigunguCode=12). `KorService1`은 폐기. 관광빅데이터 `DataLabService`(지자체 방문자 수)와 연관관광지 `TarRlteTarService1`은 세 키 모두 미등록 → 활용신청 필요.
 - 사진은 라이선스를 확인할 수 있는 출처(Wikimedia Commons 등)에서 받고, 보고서에 출처를 적는다.
 
 ## 피드백 기록
