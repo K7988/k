@@ -64,6 +64,7 @@
 - 연립·다세대 등 다른 API는 활용신청 여부를 먼저 확인한다.
 - 국가통계포털(KOSIS) Open API(`kosis.kr`) 연결 확인(2026-12-03). 인증키는 환경 변수 `KOSIS_API_KEY`(사용자가 직접 등록, 저장소에 저장 금지). 통계표 찾기: `statisticsSearch.do` → 구조 확인: `statisticsData.do?method=getMeta&type=ITM` → 값: `Param/statisticsParameterData.do`. 예) 가계금융복지조사 순자산 10분위 `orgId=101, tblId=DT_1HDAAD03`.
 - 카카오 로컬 API(`dapi.kakao.com`)는 허용만 해둔 상태, 키(`KakaoAK` 헤더) 미등록.
+- 소상공인365(`bigdata.sbiz.or.kr`)는 허용했지만 서버가 클라우드(해외) 접속을 끊음(TLS 후 빈 응답, 2026-12-04). 대신 공공데이터포털 「소상공인시장진흥공단_상가(상권)정보」(`B553077/api/open/sdsc2`)를 쓰며, 활용신청 필요(현재 미등록).
 - 사진은 라이선스를 확인할 수 있는 출처(Wikimedia Commons 등)에서 받고, 보고서에 출처를 적는다.
 
 ## 피드백 기록
