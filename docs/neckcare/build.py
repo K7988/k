@@ -535,8 +535,8 @@ cover=f'''<section class="page cv"><div class="cvr" style="top:58mm">
 <div class="ttl">넥케어(가칭)<br>사업계획서 초안</div>
 <div class="sub">중장년 기능성 일상복 플랫폼 — 탈부착 자석 모듈 + 일상복으로 시작해<br>온열 · 센서 모듈로 확장하는 에이징테크 사업</div>
 <div class="bar"></div>
-<div class="sub" style="font-size:7.6pt;color:#8a93a3">2026. 12. · 버전 v0.4 (검토용 초안)</div></div>
-<div class="disc"><b>DISCLAIMER</b><p>본 자료는 사업 검토를 위한 초안입니다. 가격 · 예산 · 매출 · 비중 수치와 포지셔닝 · 리스크 점수는 검토용 가정치와 내부 정성 평가이며, 실제 견적 · 통계 · 고객 조사로 검증되지 않았습니다. 자석 모듈의 의료기기 해당 여부와 효능 표현 범위는 식약처 확인 전입니다. 본 자료만으로 투자 · 인허가 · 광고 판단을 하지 마시기 바라며, 사전 동의 없는 외부 배포를 금합니다.</p></div>
+<div class="sub" style="font-size:7.6pt;color:#8a93a3">2026. 12. · 버전 v0.5 (검토용 초안)</div></div>
+
 </section>'''
 groups=[('Ⅰ','왜 이 사업인가',[('사업 개요','일상복으로 옮기는 착용 건강 수요'),('고객 문제','기존 해법의 착용 장벽'),('목표 고객','본인 · 선물 · B2B'),('경쟁 포지셔닝','효능 신뢰 × 착용 편의')]),
         ('Ⅱ','무엇을 파는가',[('제품','모듈 + 의류 분리 설계'),('규제 · 인증','효능 표시 판단 흐름'),('가격 · 수익 구조','상품별 판매가 구성'),('유통 · 마케팅','연차별 채널 비중')]),
@@ -548,9 +548,9 @@ for g,(rn,gt,its) in enumerate(groups):
     for nm,d in its:
         k+=1; rows+=f'<div class="tr"><b>{k:02d}</b><span class="tn">{nm}</span><span class="td">{d}</span><span class="tp">{k+2}</span></div>'
     cols+=f'<div class="tg"><div class="tgh"><em>{rn}</em>{gt}</div>{rows}</div>'
-tocp=f'''<section class="page"><div class="tocl"><div class="kick">CONTENTS</div><div class="ttl" style="font-size:26pt">목차</div><div class="bar"></div>
+tocp=f'''<section class="page"><div class="tocl"><div class="ttl" style="font-size:26pt;letter-spacing:0.5pt">CONTENTS</div><div class="bar"></div>
 <div class="sub">왜 이 사업인가 → 무엇을 파는가 →<br>어떻게 실행하는가 → 결론의 순서로<br>13개 장을 구성했습니다.</div></div>
-<div class="tocr">{cols}</div><div class="ft">{REPORT} · 2</div></section>'''
+<div class="tocr">{cols}</div><div class="disc"><b>DISCLAIMER</b><p>본 자료는 사업 검토를 위한 초안입니다. 가격 · 예산 · 매출 · 비중 수치와 포지셔닝 · 리스크 점수는 검토용 가정치와 내부 정성 평가이며, 실제 견적 · 통계 · 고객 조사로 검증되지 않았습니다. 자석 모듈의 의료기기 해당 여부와 효능 표현 범위는 식약처 확인 전입니다. 본 자료만으로 투자 · 인허가 · 광고 판단을 하지 마시기 바라며, 사전 동의 없는 외부 배포를 금합니다.</p></div><div class="ft">{REPORT} · 2</div></section>'''
 cover=cover+tocp
 html=f'<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>넥케어(가칭) 사업계획서 초안</title><style>{CSS}</style></head><body>{cover}{"".join(pages)}</body></html>'
 open('/tmp/claude-0/s/469348410141/scratchpad/nc/plan.html','w').write(html)
