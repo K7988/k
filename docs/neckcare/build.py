@@ -25,12 +25,14 @@ td.k{font-weight:600;color:#1e2330;white-space:nowrap}td.r{text-align:right}td.c
 .note{font-size:6.2pt;color:#8a93a3;line-height:1.5;margin-top:2mm}
 .rule{border-top:0.8pt solid #1e2330;margin:2.5mm 0 2.4mm}
 .it{font-family:'Noto Sans KR';font-weight:700;font-size:10pt;color:#1e2330;margin-bottom:2mm}
-.int{display:grid;grid-template-columns:1fr 1fr 64mm;gap:7mm}
+.int{display:grid;grid-template-columns:1fr 1fr 82mm;gap:6mm}
 .int p{font-size:7.8pt;line-height:1.78;text-align:justify;margin-bottom:1.2mm;font-weight:400;word-break:keep-all}
 .dc{float:left;font-family:'Noto Sans KR';font-weight:900;color:#d6246e;font-size:17pt;line-height:1;margin:0.6mm 1.6mm 0 0}
-.box{background:#f3f4f7;border-left:0.9pt solid #d6246e;padding:3mm 3.5mm;align-self:start}
-.box div{font-size:7.5pt;line-height:1.45;margin:1.4mm 0 2.6mm}
-.box div:before{content:'■';color:#d6246e;margin-right:1.4mm;font-size:6pt}
+.box{background:#f3f4f7;border-left:0.9pt solid #d6246e;padding:2.2mm 3mm;margin-top:-1mm;align-self:start}
+.box figure{margin:0 0 1mm}.box figure svg{height:31mm;width:100%;display:block}.box figcaption{font-family:'Noto Sans KR';font-weight:700;font-size:7.2pt;color:#1e2330;margin-bottom:0.8mm}
+.box .lg{font-size:6.4pt;color:#4a5160;margin-top:0.4mm}.box .lg i{display:inline-block;width:2.2mm;height:2.2mm;margin:0 1mm 0 2.5mm;vertical-align:-0.2mm}
+.box div.it2{font-size:7.5pt;line-height:1.45;margin:0.8mm 0 1.2mm}
+.box div.it2:before{content:'■';color:#d6246e;margin-right:1.4mm;font-size:6pt}
 .mean{position:absolute;left:15mm;right:15mm;bottom:11mm;background:#f5f5f8;border-top:0.9pt solid #d6246e;padding:2.6mm 4.5mm 3mm}
 .mean h4{font-family:'Noto Sans KR';font-weight:700;color:#d6246e;font-size:8.8pt;margin-bottom:1.2mm}
 .mean .c2{display:grid;grid-template-columns:1fr 1fr;gap:9mm}
@@ -44,6 +46,15 @@ td.k{font-weight:600;color:#1e2330;white-space:nowrap}td.r{text-align:right}td.c
 .sub{font-size:9pt;color:#5a6170;margin-top:3mm;line-height:1.6}
 .bar{width:28mm;border-top:1.2pt solid #d6246e;margin:7mm 0 6mm}
 .toc div{font-size:7.6pt;line-height:1;margin:0 0 3.25mm;color:#2a2f3a}.toc b{color:#d6246e;font-weight:700;display:inline-block;width:8mm}
+.disc{position:absolute;left:15mm;bottom:14mm;width:112mm;border-top:0.6pt solid #c3c9d3;padding-top:2.2mm}
+.disc b{font-family:'Noto Sans KR';font-weight:700;font-size:6.4pt;letter-spacing:1.6pt;color:#5a6170}
+.disc p{font-size:6.3pt;line-height:1.65;color:#7b8494;margin-top:1.2mm;text-align:justify;word-break:keep-all}
+.tocl{position:absolute;left:15mm;top:30mm;width:95mm}
+.tocr{position:absolute;left:148.5mm;top:30mm;width:133mm}
+.tg{margin-bottom:5.5mm}.tgh{font-family:'Noto Sans KR';font-weight:700;font-size:9pt;color:#1e2330;border-bottom:0.6pt solid #1e2330;padding-bottom:1.4mm;margin-bottom:1.6mm}
+.tgh em{font-style:normal;color:#d6246e;margin-right:2.5mm}
+.tr{display:grid;grid-template-columns:8mm 34mm 1fr 8mm;font-size:7.8pt;padding:1.25mm 0;border-bottom:0.4pt solid #e3e6ec}
+.tr b{color:#d6246e;font-weight:700}.tn{font-weight:600;color:#1e2330}.td{color:#6a7282}.tp{text-align:right;color:#8a93a3}
 .src{font-size:6pt;color:#8a93a3;line-height:1.6;margin-top:7mm}
 /* tiles */
 .tiles{display:grid;grid-template-columns:repeat(6,1fr);gap:4mm;margin-bottom:3mm}
@@ -52,6 +63,38 @@ td.k{font-weight:600;color:#1e2330;white-space:nowrap}td.r{text-align:right}td.c
 .tile .l{font-family:'Noto Sans KR';font-weight:700;font-size:8pt;color:#1e2330;margin:1.2mm 0}
 .tile .d{font-size:6.6pt;color:#5a6170;line-height:1.5}
 '''
+
+
+def lg(items):
+    sw={'n':NAVY,'m':MAG,'g':GOLD,'l':'#a9b8cb','s':'#c6d6ea'}
+    return '<div class="lg">'+''.join(f'<i style="background:{sw[s]}"></i>{n}' for n,s in items)+'</div>'
+def mgantt():
+    W,H=230,120; x0,x1,y0=58,224,18; cw=(x1-x0)/5; b=''
+    for y in range(5):
+        b+=f'<rect x="{x0+y*cw}" y="{y0}" width="{cw}" height="{H-y0-6}" fill="{"#f3f6fa" if y%2 else "#fff"}"/>'+t(x0+y*cw+cw/2,y0-6,f'{y+1}년차',8.5,SUB,'middle')
+    for i,(nm,a,e,st) in enumerate([('1단계 자석',1,2,'m'),('2단계 온열',2,3,'n'),('3단계 센서',3,5,'g')]):
+        y=y0+8+i*31
+        b+=t(x0-6,y+12,nm,9,MAG if st=='m' else TXT,'end',600)+f'<rect x="{x0+(a-1)*cw+2}" y="{y}" width="{(e-a+1)*cw-4}" height="16" fill="{FILL[st]}" stroke="{STROKE[st]}"/>'
+    return svg(W,H,b)
+nonp=[500,800,1500,1700,1500,1500,1500,2500,3000,800,700,0]; cum=[];c=0
+for i,v in enumerate(nonp): c+=v+1000; cum.append(c)
+MINI={
+1:('1차년도 예산 구성 (가정)', donut([('인건비',12000,'n'),('초도 생산',4500,'m'),('시제품·인증',6000,'g'),('마케팅',3000,'l'),('모듈·IP',2500,'s')],center=('2.8억','총 소요자금'))),
+2:('착용 경험 비교 (내부 평가, 5점)', radar(['착용 편의','효능 신뢰','디자인','사용 간편','가격 부담↓'],[('자석 목걸이',[2.6,4,2.5,4.5,3.5],NAVY,'#d5deeb'),('넥케어',[4.6,4,4.3,4.6,3.5],MAG,'#9cc3f2')])+lg([('자석 목걸이','n'),('넥케어 (목표)','m')])),
+3:('월별 매출 지수 (가정, 연평균 = 100)', line([str(i) for i in range(1,13)],[73,109,61,73,170,48,36,48,133,109,145,194],vmax=200,step=50,hl=(1,4,8,11),ref=100,unit='지수')+'<div class="lg">강조: 설 · 어버이날 · 추석 · 연말 선물 시즌</div>'),
+4:('효능 신뢰 + 착용 편의 합산 (10점)', hbar([('넥케어',8.5,'m','8.5'),('리커버리 웨어',7.4,'n','7.4'),('자석 목걸이',6.6,'n','6.6'),('일반 넥워머',5.6,'l','5.6'),('스마트 링',5.0,'n','5.0'),('게르마늄',4.2,'l','4.2')],w=230,h=160,vmax=10,step=5,fmt=lambda v:f'{v:.0f}',label_w=78)),
+5:('개발 난이도 vs 선물 적합도 (내부 평가)', vbar(['넥워머','이너','라운지','골프'],[('난이도',[1.5,3,3.5,3.5],'l'),('선물 적합',[4.8,3.2,4,3],'m')],w=230,h=140,vmax=5,step=1,fmt=lambda v:f'{v:.0f}')+lg([('개발 난이도','l'),('선물 적합도','m')])),
+6:('인증 경로별 소요 기간 (가정, 개월)', hbar([('인증 보유 OEM',2,'m','약 2개월'),('자체 인증',9,'n','6~12개월')],w=230,h=96,vmax=12,step=4,fmt=lambda v:f'{v:.0f}',label_w=80)+'<div class="lg">실제 기간은 등급·시험 항목에 따라 다름</div>'),
+7:('스타터 세트 59,000원 구성 (가정)', donut([('원가',35,'n'),('결제·물류',10,'l'),('마케팅',20,'g'),('공헌이익',35,'m')],center=('59,000원','판매가'))),
+8:('채널별 수수료율 (가정, 업체별 상이)', hbar([('자사몰',5,'m','~5%'),('크라우드펀딩',10,'n','~10%'),('오픈마켓',15,'n','~15%'),('라이브커머스',20,'n','~20%'),('홈쇼핑',35,'l','30~40%')],w=230,h=150,vmax=40,step=10,fmt=lambda v:f'{v:.0f}',label_w=78)),
+9:('3단계 확장 타임라인', mgantt()),
+10:('월별 누적 집행액 (가정, 만 원)', line([str(i) for i in range(1,13)],cum,vmax=30000,step=10000,hl=(4,11),unit='만 원')+'<div class="lg">5개월차 판단 시점까지 약 1.1억 원 (인건비 포함)</div>'),
+11:('3차년도 매출 시나리오 (가정, 억 원)', vbar(['보수','기준','낙관'],[('',[15,21,28],['l','m','n'])],w=230,h=140,vmax=30,step=10,fmt=lambda v:f'{v:.0f}',toplabels=[['15억'],['21억'],['28억']])),
+12:('리스크 점수 (가능성 × 영향, 9점)', hbar([('효과 근거',9,'m','9'),('규제 해석',6,'m','6'),('저가 모방',6,'n','6'),('착용감',4,'n','4'),('계절성',3,'l','3'),('특허 침해',2,'l','2')],w=230,h=160,vmax=10,step=5,fmt=lambda v:f'{v:.0f}',label_w=70)),
+13:('1차년도 핵심 지표 목표 (가정)', hbar([('"매일 입고 싶다"',70,'m','70%'),('펀딩 달성률',150,'n','150%'),('6개월 재구매율',20,'n','20%')],w=230,h=110,vmax=200,step=100,fmt=lambda v:f'{v:.0f}',label_w=86)),
+}
+def mini_html(n):
+    ttl,sv=MINI[n]; return f'<figure><figcaption>{ttl}</figcaption>{sv}</figure>'
 
 pages=[]
 def page(n,label,msg,chart_title,left,right,it,paras,info,mean_title,mean,legend_html=''):
@@ -62,9 +105,9 @@ def page(n,label,msg,chart_title,left,right,it,paras,info,mean_title,mean,legend
 <div class="hd"><div><div class="num">{n:02d}</div><div class="lab">{label}</div></div><div class="msg">{msg}</div></div>
 <div class="top"><div><div class="ct">{chart_title}</div>{left}{legend_html}</div><div>{right}</div></div>
 <div class="rule"></div><div class="it">{it}</div>
-<div class="int"><div>{ps}</div><div>{ps2}</div><div class="box">{''.join(f'<div>{i}</div>' for i in info)}</div></div>
+<div class="int"><div>{ps}</div><div>{ps2}</div><div class="box">{mini_html(n)}{''.join(f'<div class="it2">{i}</div>' for i in info[:2])}</div></div>
 <div class="mean"><h4>{mean_title}</h4><div class="c2"><p>{mean[0]}</p><p>{mean[1]}</p></div></div>
-<div class="ft">{REPORT} · {n+1}</div></section>''')
+<div class="ft">{REPORT} · {n+2}</div></section>''')
 
 def tbl(head, rows, note=''):
     h='<tr>'+''.join(f'<th>{x}</th>' for x in head)+'</tr>'
@@ -159,7 +202,7 @@ page(3,'Target',
 # ---------- 04 Positioning ----------
 def posmap():
     W,H=520,250; x0,x1,y0,y1=50,500,14,214
-    b=f'<rect x="{(x0+x1)/2}" y="{y0}" width="{(x1-x0)/2}" height="{(y1-y0)/2}" fill="#fbe9f1"/>'
+    b=f'<rect x="{(x0+x1)/2}" y="{y0}" width="{(x1-x0)/2}" height="{(y1-y0)/2}" fill="#e2edfb"/>'
     b+=t(x1-6,y0+14,'빈자리: 신뢰 + 편의',9.5,MAG,'end',700)
     b+=f'<line x1="{x0}" y1="{y1}" x2="{x1}" y2="{y1}" stroke="{TXT}" marker-end="url(#ar)"/><line x1="{x0}" y1="{y1}" x2="{x0}" y2="{y0}" stroke="{TXT}" marker-end="url(#ar)"/>'
     b+=f'<line x1="{(x0+x1)/2}" y1="{y0}" x2="{(x0+x1)/2}" y2="{y1}" stroke="{GRID}" stroke-dasharray="4 3"/><line x1="{x0}" y1="{(y0+y1)/2}" x2="{x1}" y2="{(y0+y1)/2}" stroke="{GRID}" stroke-dasharray="4 3"/>'
@@ -234,7 +277,7 @@ page(5,'Product',
 def flow():
     b=''
     def bx(x,y,w,h,txt,sub='',st='n'):
-        f={'n':'#eef1f6','m':'#fbe9f1','w':'#fff'}[st]; sc={'n':'#7f8ea6','m':MAG,'w':'#9aa6b8'}[st]
+        f={'n':'#eef1f6','m':'#e2edfb','w':'#fff'}[st]; sc={'n':'#7f8ea6','m':MAG,'w':'#9aa6b8'}[st]
         s=f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="3" fill="{f}" stroke="{sc}"/>'
         s+=t(x+w/2,y+(h/2+4 if not sub else h/2-3),txt,11,MAG if st=='m' else '#1e2330','middle',700,'font-family="Noto Sans KR"')
         if sub: s+=t(x+w/2,y+h/2+12,sub,9,SUB,'middle')
@@ -362,7 +405,7 @@ def gantt():
     W,H=540,236; x0,x1,y0=170,530,26; cw=(x1-x0)/12; rh=(H-y0-14)/len(tasks)
     b=''
     for m in range(12):
-        x=x0+m*cw; b+=f'<rect x="{x}" y="{y0}" width="{cw}" height="{H-y0-14}" fill="{"#f6f7fa" if m%2 else "#fff"}"/>'+t(x+cw/2,y0-8,f'{m+1}월',9,SUB,'middle')
+        x=x0+m*cw; b+=f'<rect x="{x}" y="{y0}" width="{cw}" height="{H-y0-14}" fill="{"#f3f6fa" if m%2 else "#fff"}"/>'+t(x+cw/2,y0-8,f'{m+1}월',9,SUB,'middle')
     for i,(nm,s,e,st) in enumerate(tasks):
         y=y0+i*rh+rh*0.24; hh=rh*0.52
         b+=t(x0-10,y+hh/2+4,nm,10,MAG if st=='m' else TXT,'end',600 if st=='m' else 400)
@@ -437,7 +480,7 @@ page(11,'Revenue',
 def matrix():
     W,H=520,240; x0,x1,y0,y1=70,420,10,210; cw=(x1-x0)/3; ch=(y1-y0)/3
     b=''
-    shade=[['#f6f7fa','#f3eef2','#f9e3ec'],['#f3f4f7','#f6e8ee','#f7d6e4'],['#f1f2f5','#f4e3ea','#f3c8da']]
+    shade=[['#f4f7fb','#e9f0fa','#d9e7f8'],['#eef3f9','#dfeaf8','#c9ddf5'],['#e9eff7','#d4e4f7','#b7d2f2']]
     for r in range(3):
         for c in range(3):
             b+=f'<rect x="{x0+c*cw}" y="{y1-(r+1)*ch}" width="{cw}" height="{ch}" fill="{shade[r][c]}" stroke="#fff" stroke-width="2"/>'
@@ -482,21 +525,33 @@ pages.append(f'''<section class="page">
 <p>인증 모듈과 의류를 분리한 구조가 이 두 위험을 다룬다. 효능은 허가 범위 안에서 모듈이 말하고, 옷은 디자인과 편안함으로 고객을 만난다. 넥워머 하나로 시작해 착용감과 재구매를 확인한 뒤 이너와 라운지웨어로 넓힌다.</p></div>
 <div><p>미래 산업과의 연결은 포켓에서 나온다. 매일 몸에 닿는 자리를 선점해 두면 2단계 온열, 3단계 자세·수면·낙상 센서를 별도 기기 없이 얹을 수 있다. 자석 의류로 모은 고객과 착용 습관이 에이징테크로 넘어가는 다리가 된다.</p>
 <p>1차년도의 성공 기준은 매출보다 증거다. 사전상담으로 확정한 표현 가이드, 착용 테스트의 \'매일 입고 싶다\'는 응답, 펀딩 성과와 6개월 재구매율이 다음 투자와 정부 과제를 여는 근거가 된다.</p></div>
-<div class="box"><div>성공 지표: 착용 만족도 · 펀딩 성과 · 6개월 재구매율</div><div>판단 시점: 5개월차 착용 테스트 (진행/보완/중단)</div><div>대안: 효능 표현 제한 시 온열 모듈 조기 도입</div><div>미래 연결: 같은 포켓에 센서 → 에이징테크 과제</div></div></div>
+<div class="box">{mini_html(13)}<div class="it2">판단 시점: 5개월차 착용 테스트 (진행/보완/중단)</div><div class="it2">대안: 효능 표현 제한 시 온열 모듈 조기 도입</div></div></div>
 <div class="mean"><h4>사업화 전에 확보할 자료</h4><div class="c2"><p>■ 식약처 사전상담: 모듈의 의료기기 분류·등급, 의류 광고 가능 표현<br>■ 변리사 선행조사: 자석 내장 의류 · 모듈 포켓 관련 특허·디자인<br>■ 인증 보유 자석 모듈 OEM 업체 목록과 견적, 의류 공장 단가</p><p>■ 통계 기반 시장 규모(TAM·SAM·SOM): 50~60대 인구, 근골격계 진료 인원 (KOSIS·건강보험 통계)<br>■ 50~60대 설문·FGI: 가격 수용도, 선호 제품, 착용 장벽 실측<br>■ 2단계 온열 모듈의 기술·안전 요건 사전 검토</p></div></div>
-<div class="ft">{REPORT} · 14</div></section>''')
+<div class="ft">{REPORT} · 15</div></section>''')
 
 # ---------- cover ----------
-toc=['사업 개요 — 일상복으로 옮기는 착용 건강 수요','고객 문제 — 착용 장벽','목표 고객 — 본인 · 선물 · B2B','경쟁 포지셔닝 — 효능 신뢰 × 착용 편의','제품 — 모듈 + 의류 분리 설계','규제·인증 — 효능 표시 판단 흐름','가격·수익 구조 — 상품별 판매가 구성','유통·마케팅 — 연차별 채널 비중','로드맵 — 1차년도 일정과 3단계 확장','소요 예산 — 1차년도 2.8억 원','매출 추정 — 3개년 시나리오','리스크 — 가능성 × 영향','종합 해석과 확보할 자료']
-cover=f'''<section class="page cv"><div class="cvr">
+cover=f'''<section class="page cv"><div class="cvr" style="top:58mm">
 <div class="kick">NECKCARE · BUSINESS PLAN DRAFT</div>
 <div class="ttl">넥케어(가칭)<br>사업계획서 초안</div>
 <div class="sub">중장년 기능성 일상복 플랫폼 — 탈부착 자석 모듈 + 일상복으로 시작해<br>온열 · 센서 모듈로 확장하는 에이징테크 사업</div>
 <div class="bar"></div>
-<div class="toc">{''.join(f'<div><b>{i+1:02d}</b>{x}</div>' for i,x in enumerate(toc))}</div>
-<div class="src">작성: 2026. 12. · 버전 v0.2 (검토용 초안)<br>본 문서의 가격 · 예산 · 매출 · 비중 수치와 포지셔닝·리스크 점수는 검토를 위한 가정치와 내부 평가이며,<br>실제 견적 · 통계 · 고객 조사로 검증이 필요합니다.</div>
-</div></section>'''
-
+<div class="sub" style="font-size:7.6pt;color:#8a93a3">2026. 12. · 버전 v0.3 (검토용 초안)</div></div>
+<div class="disc"><b>DISCLAIMER</b><p>본 자료는 사업 검토를 위한 초안입니다. 가격 · 예산 · 매출 · 비중 수치와 포지셔닝 · 리스크 점수는 검토용 가정치와 내부 정성 평가이며, 실제 견적 · 통계 · 고객 조사로 검증되지 않았습니다. 자석 모듈의 의료기기 해당 여부와 효능 표현 범위는 식약처 확인 전입니다. 본 자료만으로 투자 · 인허가 · 광고 판단을 하지 마시기 바라며, 사전 동의 없는 외부 배포를 금합니다.</p></div>
+</section>'''
+groups=[('Ⅰ','왜 이 사업인가',[('사업 개요','일상복으로 옮기는 착용 건강 수요'),('고객 문제','기존 해법의 착용 장벽'),('목표 고객','본인 · 선물 · B2B'),('경쟁 포지셔닝','효능 신뢰 × 착용 편의')]),
+        ('Ⅱ','무엇을 파는가',[('제품','모듈 + 의류 분리 설계'),('규제 · 인증','효능 표시 판단 흐름'),('가격 · 수익 구조','상품별 판매가 구성'),('유통 · 마케팅','연차별 채널 비중')]),
+        ('Ⅲ','어떻게 실행하는가',[('로드맵','1차년도 일정과 3단계 확장'),('소요 예산','1차년도 2.8억 원'),('매출 추정','3개년 시나리오'),('리스크','가능성 × 영향')]),
+        ('Ⅳ','결론',[('종합 해석','확보할 자료와 다음 단계')])]
+k=0; cols=''
+for g,(rn,gt,its) in enumerate(groups):
+    rows=''
+    for nm,d in its:
+        k+=1; rows+=f'<div class="tr"><b>{k:02d}</b><span class="tn">{nm}</span><span class="td">{d}</span><span class="tp">{k+2}</span></div>'
+    cols+=f'<div class="tg"><div class="tgh"><em>{rn}</em>{gt}</div>{rows}</div>'
+tocp=f'''<section class="page"><div class="tocl"><div class="kick">CONTENTS</div><div class="ttl" style="font-size:26pt">목차</div><div class="bar"></div>
+<div class="sub">왜 이 사업인가 → 무엇을 파는가 →<br>어떻게 실행하는가 → 결론의 순서로<br>13개 장을 구성했습니다.</div></div>
+<div class="tocr">{cols}</div><div class="ft">{REPORT} · 2</div></section>'''
+cover=cover+tocp
 html=f'<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>넥케어(가칭) 사업계획서 초안</title><style>{CSS}</style></head><body>{cover}{"".join(pages)}</body></html>'
 open('/tmp/claude-0/s/469348410141/scratchpad/nc/plan.html','w').write(html)
 print('pages',len(pages)+1)
