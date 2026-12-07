@@ -1,15 +1,15 @@
 # SVG chart helpers in the Jeonju report style
-NAVY='#1e3a5f'; MAG='#1f6fd1'; GOLD='#2a9fc4'; GRID='#e3e6ec'; TXT='#3a4150'; SUB='#8a93a3'
+NAVY='#2b3448'; MAG='#d6246e'; GOLD='#b8952f'; GRID='#e3e6ec'; TXT='#3a4150'; SUB='#8a93a3'
 DEFS=f'''<defs>
-<pattern id="hn" patternUnits="userSpaceOnUse" width="5" height="5" patternTransform="rotate(45)"><rect width="5" height="5" fill="#d5deeb"/><line x1="0" y1="0" x2="0" y2="5" stroke="{NAVY}" stroke-width="1.4"/></pattern>
-<pattern id="hm" patternUnits="userSpaceOnUse" width="5" height="5" patternTransform="rotate(45)"><rect width="5" height="5" fill="#d4e5fa"/><line x1="0" y1="0" x2="0" y2="5" stroke="{MAG}" stroke-width="1.4"/></pattern>
-<pattern id="hg" patternUnits="userSpaceOnUse" width="5" height="5" patternTransform="rotate(45)"><rect width="5" height="5" fill="#d6eef6"/><line x1="0" y1="0" x2="0" y2="5" stroke="{GOLD}" stroke-width="1.4"/></pattern>
-<pattern id="hl" patternUnits="userSpaceOnUse" width="5" height="5" patternTransform="rotate(45)"><rect width="5" height="5" fill="#eef2f7"/><line x1="0" y1="0" x2="0" y2="5" stroke="#a9b8cb" stroke-width="1.2"/></pattern>
+<pattern id="hn" patternUnits="userSpaceOnUse" width="5" height="5" patternTransform="rotate(45)"><rect width="5" height="5" fill="#d3d9e2"/><line x1="0" y1="0" x2="0" y2="5" stroke="{NAVY}" stroke-width="1.4"/></pattern>
+<pattern id="hm" patternUnits="userSpaceOnUse" width="5" height="5" patternTransform="rotate(45)"><rect width="5" height="5" fill="#f9d4e3"/><line x1="0" y1="0" x2="0" y2="5" stroke="{MAG}" stroke-width="1.4"/></pattern>
+<pattern id="hg" patternUnits="userSpaceOnUse" width="5" height="5" patternTransform="rotate(45)"><rect width="5" height="5" fill="#f1e7cc"/><line x1="0" y1="0" x2="0" y2="5" stroke="{GOLD}" stroke-width="1.4"/></pattern>
+<pattern id="hl" patternUnits="userSpaceOnUse" width="5" height="5" patternTransform="rotate(45)"><rect width="5" height="5" fill="#eceff4"/><line x1="0" y1="0" x2="0" y2="5" stroke="#9aa6b8" stroke-width="1.2"/></pattern>
 <marker id="ar" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="{SUB}"/></marker>
 <marker id="arm" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="{MAG}"/></marker>
 </defs>'''
 FILL={'n':'url(#hn)','m':'url(#hm)','g':'url(#hg)','l':'url(#hl)'}
-STROKE={'n':NAVY,'m':MAG,'g':GOLD,'l':'#a9b8cb'}
+STROKE={'n':NAVY,'m':MAG,'g':GOLD,'l':'#9aa6b8'}
 
 def svg(w,h,body): return f'<svg viewBox="0 0 {w} {h}" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="IBM Plex Sans KR, sans-serif">{DEFS}{body}</svg>'
 def t(x,y,s,size=10,fill=TXT,anchor='start',weight=400,extra=''):
@@ -67,20 +67,20 @@ def vbar(cats, series, w=520, h=260, vmax=100, step=20, unit='', fmt=str, toplab
     return svg(w,h,b)
 
 def legend(items):
-    sw={'n':NAVY,'m':MAG,'g':GOLD,'l':'#a9b8cb','s':'#c6d6ea'}
+    sw={'n':NAVY,'m':MAG,'g':GOLD,'l':'#9aa6b8','s':'#dcdfe6'}
     return '<div class="legend">'+''.join(f'<span><i style="background:{sw[s]}"></i>{n}</span>' for n,s in items)+'</div>'
 
 import math
 def donut(items, w=230, h=150, center=('','')):
     """items: (label, value, style)"""
     cx,cy,R,r=70,h/2,58,34; tot=sum(v for _,v,_ in items); a=-math.pi/2; b=''
-    cols={'n':'url(#hn)','m':'url(#hm)','g':'url(#hg)','l':'url(#hl)','s':'#c6d6ea'}
+    cols={'n':'url(#hn)','m':'url(#hm)','g':'url(#hg)','l':'url(#hl)','s':'#dcdfe6'}
     for i,(lab,v,st) in enumerate(items):
         a2=a+2*math.pi*v/tot; large=1 if a2-a>math.pi else 0
         p=f'M{cx+R*math.cos(a)},{cy+R*math.sin(a)} A{R},{R} 0 {large} 1 {cx+R*math.cos(a2)},{cy+R*math.sin(a2)} L{cx+r*math.cos(a2)},{cy+r*math.sin(a2)} A{r},{r} 0 {large} 0 {cx+r*math.cos(a)},{cy+r*math.sin(a)} Z'
         b+=f'<path d="{p}" fill="{cols[st]}" stroke="#fff" stroke-width="1.2"/>'
         ly=14+i*(h-20)/len(items)
-        sw={'n':NAVY,'m':MAG,'g':GOLD,'l':'#a9b8cb','s':'#c6d6ea'}[st]
+        sw={'n':NAVY,'m':MAG,'g':GOLD,'l':'#9aa6b8','s':'#dcdfe6'}[st]
         b+=f'<rect x="{cx+R+14}" y="{ly}" width="8" height="8" fill="{sw}"/>'+t(cx+R+27,ly+8,f'{lab}',9.5,TXT)+t(w-2,ly+8,f'{v/tot*100:.0f}%',9.5,MAG if st=='m' else TXT,'end',700)
         a=a2
     b+=t(cx,cy-1,center[0],13,MAG,'middle',700)+t(cx,cy+13,center[1],8.5,SUB,'middle')
@@ -107,7 +107,7 @@ def line(cats, vals, w=230, h=140, vmax=None, step=None, hl=(), unit='', ref=Non
     if ref is not None:
         y=y1-(y1-y0)*ref/vmax; b+=f'<line x1="{x0}" y1="{y}" x2="{x1}" y2="{y}" stroke="{GOLD}" stroke-dasharray="4 3"/>'
     gw=(x1-x0)/len(cats); pts=[(x0+gw*i+gw/2, y1-(y1-y0)*v/vmax) for i,v in enumerate(vals)]
-    b+=f'<path d="M{pts[0][0]},{y1} '+' '.join(f'L{x},{y}' for x,y in pts)+f' L{pts[-1][0]},{y1} Z" fill="#d4e5fa" opacity="0.7"/>'
+    b+=f'<path d="M{pts[0][0]},{y1} '+' '.join(f'L{x},{y}' for x,y in pts)+f' L{pts[-1][0]},{y1} Z" fill="#f9d4e3" opacity="0.7"/>'
     b+=f'<polyline points="{" ".join(f"{x},{y}" for x,y in pts)}" fill="none" stroke="{NAVY}" stroke-width="1.5"/>'
     for i,((x,y),v) in enumerate(zip(pts,vals)):
         m=i in hl; b+=f'<circle cx="{x}" cy="{y}" r="{3.2 if m else 2.2}" fill="{MAG if m else NAVY}"/>'

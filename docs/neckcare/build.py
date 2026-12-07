@@ -17,10 +17,10 @@ body{font-family:'IBM Plex Sans KR',sans-serif;color:#2a2f3a;-webkit-print-color
 .top{display:grid;grid-template-columns:1.12fr 1fr;gap:9mm;height:76mm}
 .legend{font-size:7pt;color:#4a5160;margin-top:1mm}.legend span{margin-right:5mm}.legend i{display:inline-block;width:2.6mm;height:2.6mm;margin-right:1.4mm;vertical-align:-0.3mm}
 table{width:100%;border-collapse:collapse;font-size:7.6pt}
-th{background:#7f8ea6;color:#fff;font-weight:400;padding:1.7mm 2mm;text-align:center;border-right:0.6pt solid #fff}
+th{background:#2f5f9e;color:#fff;font-weight:400;padding:1.7mm 2mm;text-align:center;border-right:0.6pt solid #fff}
 td{padding:1.65mm 2.2mm;border-bottom:0.6pt solid #fff;border-right:0.6pt solid #fff;vertical-align:middle;line-height:1.38}
-tr:nth-child(odd) td{background:#eef1f6}tr:nth-child(even) td{background:#dfe5ef}
-td.k{font-weight:600;color:#1e2330;white-space:nowrap}td.r{text-align:right}td.c{text-align:center}
+tr:nth-child(odd) td{background:#eaf2fb}tr:nth-child(even) td{background:#d6e5f6}
+td.k{font-weight:600;color:#1d3f6e;white-space:nowrap}td.r{text-align:right}td.c{text-align:center}
 .hi{color:#d6246e;font-weight:600}
 .note{font-size:6.2pt;color:#8a93a3;line-height:1.5;margin-top:2mm}
 .rule{border-top:0.8pt solid #1e2330;margin:2.5mm 0 2.4mm}
@@ -66,7 +66,7 @@ td.k{font-weight:600;color:#1e2330;white-space:nowrap}td.r{text-align:right}td.c
 
 
 def lg(items):
-    sw={'n':NAVY,'m':MAG,'g':GOLD,'l':'#a9b8cb','s':'#c6d6ea'}
+    sw={'n':NAVY,'m':MAG,'g':GOLD,'l':'#9aa6b8','s':'#dcdfe6'}
     return '<div class="lg">'+''.join(f'<i style="background:{sw[s]}"></i>{n}' for n,s in items)+'</div>'
 def mgantt():
     W,H=230,120; x0,x1,y0=58,224,18; cw=(x1-x0)/5; b=''
@@ -80,7 +80,7 @@ nonp=[500,800,1500,1700,1500,1500,1500,2500,3000,800,700,0]; cum=[];c=0
 for i,v in enumerate(nonp): c+=v+1000; cum.append(c)
 MINI={
 1:('1차년도 예산 구성 (가정)', donut([('인건비',12000,'n'),('초도 생산',4500,'m'),('시제품·인증',6000,'g'),('마케팅',3000,'l'),('모듈·IP',2500,'s')],center=('2.8억','총 소요자금'))),
-2:('착용 경험 비교 (내부 평가, 5점)', radar(['착용 편의','효능 신뢰','디자인','사용 간편','가격 부담↓'],[('자석 목걸이',[2.6,4,2.5,4.5,3.5],NAVY,'#d5deeb'),('넥케어',[4.6,4,4.3,4.6,3.5],MAG,'#9cc3f2')])+lg([('자석 목걸이','n'),('넥케어 (목표)','m')])),
+2:('착용 경험 비교 (내부 평가, 5점)', radar(['착용 편의','효능 신뢰','디자인','사용 간편','가격 부담↓'],[('자석 목걸이',[2.6,4,2.5,4.5,3.5],NAVY,'#d5deeb'),('넥케어',[4.6,4,4.3,4.6,3.5],MAG,'#f2a3c3')])+lg([('자석 목걸이','n'),('넥케어 (목표)','m')])),
 3:('월별 매출 지수 (가정, 연평균 = 100)', line([str(i) for i in range(1,13)],[73,109,61,73,170,48,36,48,133,109,145,194],vmax=200,step=50,hl=(1,4,8,11),ref=100,unit='지수')+'<div class="lg">강조: 설 · 어버이날 · 추석 · 연말 선물 시즌</div>'),
 4:('효능 신뢰 + 착용 편의 합산 (10점)', hbar([('넥케어',8.5,'m','8.5'),('리커버리 웨어',7.4,'n','7.4'),('자석 목걸이',6.6,'n','6.6'),('일반 넥워머',5.6,'l','5.6'),('스마트 링',5.0,'n','5.0'),('게르마늄',4.2,'l','4.2')],w=230,h=160,vmax=10,step=5,fmt=lambda v:f'{v:.0f}',label_w=78)),
 5:('개발 난이도 vs 선물 적합도 (내부 평가)', vbar(['넥워머','이너','라운지','골프'],[('난이도',[1.5,3,3.5,3.5],'l'),('선물 적합',[4.8,3.2,4,3],'m')],w=230,h=140,vmax=5,step=1,fmt=lambda v:f'{v:.0f}')+lg([('개발 난이도','l'),('선물 적합도','m')])),
@@ -202,7 +202,7 @@ page(3,'Target',
 # ---------- 04 Positioning ----------
 def posmap():
     W,H=520,250; x0,x1,y0,y1=50,500,14,214
-    b=f'<rect x="{(x0+x1)/2}" y="{y0}" width="{(x1-x0)/2}" height="{(y1-y0)/2}" fill="#e2edfb"/>'
+    b=f'<rect x="{(x0+x1)/2}" y="{y0}" width="{(x1-x0)/2}" height="{(y1-y0)/2}" fill="#fbe9f1"/>'
     b+=t(x1-6,y0+14,'빈자리: 신뢰 + 편의',9.5,MAG,'end',700)
     b+=f'<line x1="{x0}" y1="{y1}" x2="{x1}" y2="{y1}" stroke="{TXT}" marker-end="url(#ar)"/><line x1="{x0}" y1="{y1}" x2="{x0}" y2="{y0}" stroke="{TXT}" marker-end="url(#ar)"/>'
     b+=f'<line x1="{(x0+x1)/2}" y1="{y0}" x2="{(x0+x1)/2}" y2="{y1}" stroke="{GRID}" stroke-dasharray="4 3"/><line x1="{x0}" y1="{(y0+y1)/2}" x2="{x1}" y2="{(y0+y1)/2}" stroke="{GRID}" stroke-dasharray="4 3"/>'
@@ -277,7 +277,7 @@ page(5,'Product',
 def flow():
     b=''
     def bx(x,y,w,h,txt,sub='',st='n'):
-        f={'n':'#eef1f6','m':'#e2edfb','w':'#fff'}[st]; sc={'n':'#7f8ea6','m':MAG,'w':'#9aa6b8'}[st]
+        f={'n':'#eef1f6','m':'#fbe9f1','w':'#fff'}[st]; sc={'n':'#7f8ea6','m':MAG,'w':'#9aa6b8'}[st]
         s=f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="3" fill="{f}" stroke="{sc}"/>'
         s+=t(x+w/2,y+(h/2+4 if not sub else h/2-3),txt,11,MAG if st=='m' else '#1e2330','middle',700,'font-family="Noto Sans KR"')
         if sub: s+=t(x+w/2,y+h/2+12,sub,9,SUB,'middle')
@@ -480,7 +480,7 @@ page(11,'Revenue',
 def matrix():
     W,H=520,240; x0,x1,y0,y1=70,420,10,210; cw=(x1-x0)/3; ch=(y1-y0)/3
     b=''
-    shade=[['#f4f7fb','#e9f0fa','#d9e7f8'],['#eef3f9','#dfeaf8','#c9ddf5'],['#e9eff7','#d4e4f7','#b7d2f2']]
+    shade=[['#f6f7fa','#f3eef2','#f9e3ec'],['#f3f4f7','#f6e8ee','#f7d6e4'],['#f1f2f5','#f4e3ea','#f3c8da']]
     for r in range(3):
         for c in range(3):
             b+=f'<rect x="{x0+c*cw}" y="{y1-(r+1)*ch}" width="{cw}" height="{ch}" fill="{shade[r][c]}" stroke="#fff" stroke-width="2"/>'
@@ -535,7 +535,7 @@ cover=f'''<section class="page cv"><div class="cvr" style="top:58mm">
 <div class="ttl">넥케어(가칭)<br>사업계획서 초안</div>
 <div class="sub">중장년 기능성 일상복 플랫폼 — 탈부착 자석 모듈 + 일상복으로 시작해<br>온열 · 센서 모듈로 확장하는 에이징테크 사업</div>
 <div class="bar"></div>
-<div class="sub" style="font-size:7.6pt;color:#8a93a3">2026. 12. · 버전 v0.3 (검토용 초안)</div></div>
+<div class="sub" style="font-size:7.6pt;color:#8a93a3">2026. 12. · 버전 v0.4 (검토용 초안)</div></div>
 <div class="disc"><b>DISCLAIMER</b><p>본 자료는 사업 검토를 위한 초안입니다. 가격 · 예산 · 매출 · 비중 수치와 포지셔닝 · 리스크 점수는 검토용 가정치와 내부 정성 평가이며, 실제 견적 · 통계 · 고객 조사로 검증되지 않았습니다. 자석 모듈의 의료기기 해당 여부와 효능 표현 범위는 식약처 확인 전입니다. 본 자료만으로 투자 · 인허가 · 광고 판단을 하지 마시기 바라며, 사전 동의 없는 외부 배포를 금합니다.</p></div>
 </section>'''
 groups=[('Ⅰ','왜 이 사업인가',[('사업 개요','일상복으로 옮기는 착용 건강 수요'),('고객 문제','기존 해법의 착용 장벽'),('목표 고객','본인 · 선물 · B2B'),('경쟁 포지셔닝','효능 신뢰 × 착용 편의')]),
