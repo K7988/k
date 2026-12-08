@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>개발사업 수지분석</title>
+<meta name="claude:search" content="부동산 개발사업의 사업성을 평가하는 수지분석 계산기. 토지비, 공사비, 분양가, 금융조건을 입력하면 총사업비, 사업이익, 매출이익률, 자기자본 수익률, 손익분기 분양률과 민감도 표가 바로 계산됩니다. 흑백 바탕에 민트색 결과 패널, 비용 누적 막대와 분양률별 이익 곡선이 있는 화면입니다. 시행 수지표, 사업성 검토표, PF 수지분석이라고도 부릅니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Noto+Sans+KR:wght@400;500;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a developer's feasibility sheet, the kind a PF lender reads
+   IDEA the 수지표: revenue on one line, every cost stacked against it, the gap is the profit
+   PICTURE live two-row bar (매출 vs 비용 stack + 이익) inside a mint result field, big 이익 figure
+   COLOUR black and white only, one mint field; red only for loss
+   TYPE Space Grotesk 700 for figures + Noto Sans KR / Inter for text
+   LAYOUT laptop: inputs left 40%, mint result field right 60%; phone: title, result, inputs, sticky slim bar */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a0a0a);--ink:light-dark(#0b0b0b,#f1f1f1);--mute:light-dark(#5a5a5a,#a3a3a3);--line:light-dark(#0b0b0b1f,#ffffff24);--field:light-dark(#b8f5d0,#0f1d15);--fink:light-dark(#0b0b0b,#b8f5d0);--mint:#b8f5d0;--neg:light-dark(#c8102e,#ff6b81);--panel:light-dark(#f6f6f5,#141414)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,"Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,3.5vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font:700 clamp(32px,4.2vw,48px)/1.05 "Space Grotesk","Noto Sans KR",sans-serif;letter-spacing:-.02em;margin:0;text-wrap:balance}
+h2{font:700 clamp(22px,2.4vw,28px)/1.15 "Space Grotesk","Noto Sans KR",sans-serif;letter-spacing:-.01em;margin:0 0 6px;text-wrap:balance}
+.lede{color:var(--mute);margin:8px 0 0;max-width:62ch}
+.top{display:flex;flex-wrap:wrap;gap:16px 24px;align-items:end;justify-content:space-between;margin-bottom:22px}
+.presets{display:flex;flex-wrap:wrap;gap:8px}
+button{font:500 15px/1 "Noto Sans KR",Inter,sans-serif;min-height:44px;padding:0 16px;border:1.5px solid var(--ink);background:transparent;color:var(--ink);border-radius:999px;cursor:pointer}
+button:hover{background:color-mix(in srgb,var(--ink) 8%,transparent)}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+button:focus-visible,input:focus-visible{outline:3px solid color-mix(in srgb,var(--ink) 55%,var(--mint));outline-offset:2px}
+.main{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,6fr);gap:24px;align-items:start}
+.inputs{display:grid;gap:14px}
+fieldset{border:1px solid var(--line);border-radius:10px;padding:12px 14px 14px;margin:0;background:var(--panel)}
+legend{font-weight:700;padding:0 6px;font-size:15px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) 8.2em 4.6em;align-items:center;gap:8px;padding:3px 0}
+.row label{font-size:14px;line-height:1.3}
+.row input{width:100%;font:500 16px/1 Inter,sans-serif;text-align:right;padding:9px 8px;border:1px solid color-mix(in srgb,var(--ink) 35%,transparent);border-radius:6px;background:var(--bg);color:var(--ink);font-variant-numeric:tabular-nums}
+.row .u{font-size:13px;color:var(--mute);white-space:nowrap}
+.derived{font-size:13px;color:var(--mute);margin-top:6px;line-height:1.5}
+.res{background:var(--field);color:var(--fink);border-radius:14px;padding:clamp(18px,2.4vw,30px);position:sticky;top:12px}
+.big{display:flex;flex-wrap:wrap;gap:6px 28px;align-items:baseline}
+.big .v{font:700 clamp(44px,6.4vw,80px)/1 "Space Grotesk",sans-serif;letter-spacing:-.03em;white-space:nowrap;font-variant-numeric:tabular-nums}
+.big .s{font:700 clamp(22px,2.6vw,30px)/1.1 "Space Grotesk",sans-serif;white-space:nowrap}
+.cap{font-size:14px;margin:0 0 4px}
+.verdict{margin:10px 0 0;font-size:16px;font-weight:500}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5em,1fr));gap:12px 18px;margin:20px 0 18px;padding:14px 0;border-block:1px solid color-mix(in srgb,var(--fink) 25%,transparent)}
+.kpis b{display:block;font:700 22px/1.15 "Space Grotesk",sans-serif;white-space:nowrap;font-variant-numeric:tabular-nums}
+.kpis span{font-size:13px}
+.bars{display:grid;gap:10px}
+.bar{display:grid;grid-template-columns:3.2em minmax(0,1fr);gap:10px;align-items:center}
+.bar>span{font-size:14px;font-weight:500}
+.track{display:flex;height:46px;border-radius:4px;overflow:hidden;background:color-mix(in srgb,var(--fink) 8%,transparent)}
+.seg{height:100%;display:flex;align-items:center;justify-content:center;font:600 13px/1 Inter,"Noto Sans KR",sans-serif;white-space:nowrap;overflow:hidden;transition:width .35s ease}
+.leg{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:12px;font-size:13px}
+.leg i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.rate{margin-top:18px}
+.rate label{display:flex;justify-content:space-between;font-size:14px;font-weight:500}
+input[type=range]{width:100%;height:44px;accent-color:var(--fink);background:transparent}
+.slim{display:none}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px}
+.fig{position:relative;min-height:300px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font:13px Inter,"Noto Sans KR",sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left}
+th{font-weight:600;font-size:13px;color:var(--mute)}
+td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+tr.tot td{font-weight:700;border-top:1.5px solid var(--ink)}
+.sens td{text-align:center;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sens td.cur{outline:2.5px solid var(--ink);outline-offset:-3px;font-weight:700}
+.sens th{text-align:center}
+.note{font-size:14px;color:var(--mute);max-width:75ch}
+.note li{margin:4px 0}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.sample{font-size:13px;color:var(--mute);margin:8px 0 0}
+@media(max-width:900px){.main{grid-template-columns:minmax(0,1fr)}.res{position:static}.inputs{order:2}.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.slim{display:flex;position:sticky;top:0;z-index:5;justify-content:space-between;gap:12px;background:var(--field);color:var(--fink);padding:10px 16px;font:700 16px/1.2 "Space Grotesk","Noto Sans KR",sans-serif}.row{grid-template-columns:minmax(0,1fr) 7.2em 4.2em}table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:2px 0}.stack td::before{content:attr(data-l);color:var(--mute)}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:reduce){.seg{transition:none}}
+</style>
+</head>
+<body>
+<div class="slim" aria-hidden="true"><span id="slimP">—</span><span id="slimR">—</span></div>
+<section class="band"><div class="wrap">
+  <div class="top">
+    <div>
+      <h1>개발사업 수지분석</h1>
+      <p class="lede">토지·건축 규모·분양가·사업비·금융 조건을 바꾸면 사업이익, 이익률, 손익분기 분양률이 바로 다시 계산됩니다. 금액 단위는 억원, 단가는 평당 만원입니다.</p>
+    </div>
+    <div class="presets" id="presets" role="group" aria-label="사업 유형 예시"></div>
+  </div>
+  <div class="main">
+    <div class="inputs" id="inputs"></div>
+    <div class="res" aria-live="polite">
+      <p class="cap">세전 사업이익</p>
+      <div class="big"><span class="v" id="profit">—</span><span class="s" id="ros">—</span></div>
+      <p class="verdict" id="verdict"></p>
+      <div class="kpis" id="kpis"></div>
+      <div class="bars" id="bars"></div>
+      <div class="leg" id="leg"></div>
+      <div class="rate">
+        <label for="rate"><span>분양률</span><span id="rateV">100%</span></label>
+        <input type="range" id="rate" min="40" max="100" step="1" value="100">
+      </div>
+      <div class="tools">
+        <button id="copy" type="button">요약 복사</button>
+        <button id="reset" type="button">예시값으로 되돌리기</button>
+      </div>
+      <p class="sample" id="sampleNote">입력값은 유형별 예시값입니다. 실제 사업지 수치로 바꿔 넣으세요. 입력은 이 브라우저에 저장됩니다.</p>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" style="border-top:1px solid var(--line)"><div class="wrap two">
+  <div>
+    <h2 id="curveH">분양률에 따른 사업이익</h2>
+    <p class="note" id="curveN"></p>
+    <div class="fig"><svg id="curve" role="img" aria-label="분양률별 사업이익 곡선"></svg></div>
+  </div>
+  <div>
+    <h2 id="sensH">민감도: 분양가 × 공사비</h2>
+    <p class="note">현재 분양률 기준 매출이익률(%). 굵은 테두리가 현재 조건입니다.</p>
+    <div class="scroll"><table class="sens" id="sens"></table></div>
+  </div>
+</div></section>
+
+<section class="band" style="border-top:1px solid var(--line)"><div class="wrap two">
+  <div>
+    <h2>수지표</h2>
+    <table class="stack" id="pl"><thead><tr><th>항목</th><th class="n">금액(억원)</th><th class="n">매출 대비</th><th>산식</th></tr></thead><tbody></tbody></table>
+  </div>
+  <div>
+    <h2>계산 가정과 읽는 법</h2>
+    <ul class="note">
+      <li>대지 1평 = 3.3058㎡. 지상연면적 = 대지면적 × 용적률, 지하연면적 = 지상연면적 × 지하 비율.</li>
+      <li>분양면적 = 지상연면적 × 분양면적 비율(아파트는 공급면적, 오피스텔·상가는 계약면적 기준으로 넣으세요).</li>
+      <li>공사비는 지상+지하 연면적 기준. 설계·감리, 예비비, 보존등기·제세는 공사비 대비 비율입니다.</li>
+      <li>판매비(분양대행·광고·모델하우스)는 실제 분양된 매출에 비례하고, 부담금과 일반관리·신탁비는 전체 분양가 기준 고정비로 봅니다.</li>
+      <li>자기자본은 토지비(부대비 포함)의 일정 비율, 토지 PF는 토지비+부대비+설계비에서 자기자본을 뺀 금액입니다. 공사비 PF는 평균잔액 50%로 이자를 계산합니다.</li>
+      <li>자기자본 연환산 수익률은 착수 시 투입·준공 시 회수를 가정한 IRR 근사치입니다. 실제 IRR은 월별 현금흐름(계약금·중도금 유입 시점)에 따라 달라집니다.</li>
+      <li>부가가치세(국민주택규모 초과·상가분), 법인세, 중도금 대출 이자 후불제 비용, 공사비 물가 연동은 반영하지 않았습니다.</li>
+      <li>판정 기준(매출이익률 15% 이상 양호, 10~15% 보통, 5~10% 취약, 5% 미만 재검토)은 업계에서 흔히 쓰는 참고선이며 금융기관·시장 상황마다 다릅니다.</li>
+    </ul>
+  </div>
+</div></section>
+
+<script>
+{
+const PY=3.305785;
+const F=[
+ ["토지",[["site","대지면적","㎡",10],["landU","토지 매입단가","만원/평",10],["landFee","토지 부대비(취득세 등)","%",.1]]],
+ ["건축 규모",[["far","용적률","%",1],["below","지하 비율(지상 대비)","%",1],["sellR","분양면적 비율(지상 대비)","%",1]]],
+ ["분양",[["price","주용도 분양가","만원/평",10],["retail","상가 비중(분양면적)","%",1],["rprice","상가 분양가","만원/평",10]]],
+ ["사업비",[["cons","공사비 단가(연면적)","만원/평",5],["design","설계·감리비(공사비)","%",.1],["cont","예비비(공사비)","%",.1],["taxR","보존등기·제세(공사비)","%",.1],["charge","부담금(분양가)","%",.1],["sales","판매비(분양매출)","%",.1],["admin","일반관리·신탁(분양가)","%",.1]]],
+ ["금융",[["eq","자기자본(토지비 대비)","%",1],["consPF","공사비 PF 비중","%",1],["irate","PF 금리(연)","%",.1],["fee","PF 수수료(대출액)","%",.1],["months","사업기간","개월",1]]]
+];
+const P={
+ "아파트":{site:10000,landU:2000,landFee:5,far:250,below:70,sellR:90,price:3500,retail:3,rprice:3800,cons:800,design:5,cont:3,taxR:3.2,charge:2,sales:4,admin:2,eq:10,consPF:30,irate:7,fee:2,months:40},
+ "오피스텔":{site:2000,landU:5000,landFee:5,far:800,below:60,sellR:95,price:2600,retail:10,rprice:4500,cons:750,design:5,cont:3,taxR:3.2,charge:1,sales:5,admin:2,eq:10,consPF:40,irate:7.5,fee:2,months:36},
+ "근린상가":{site:1500,landU:4000,landFee:5,far:400,below:80,sellR:100,price:2800,retail:100,rprice:2800,cons:700,design:5,cont:3,taxR:3.2,charge:.5,sales:6,admin:2,eq:15,consPF:40,irate:8,fee:2,months:30},
+ "지식산업센터":{site:6000,landU:1500,landFee:5,far:400,below:60,sellR:100,price:1300,retail:7,rprice:2200,cons:650,design:4,cont:3,taxR:3.2,charge:.5,sales:5,admin:2,eq:10,consPF:40,irate:7.5,fee:2,months:36}
+};
+const KEY="feas-v1";
+let st;
+try{st=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!st||!st.v||!P[st.type])st={type:"아파트",v:{...P["아파트"]},rate:100};
+for(const k in P[st.type])if(typeof st.v[k]!=="number")st.v[k]=P[st.type][k];
+const $=id=>document.getElementById(id);
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const f1=x=>(Math.round(x*10)/10).toLocaleString("ko-KR",{minimumFractionDigits:1,maximumFractionDigits:1});
+const f0=x=>Math.round(x).toLocaleString("ko-KR");
+const pc=x=>isFinite(x)?(Math.round(x*1000)/10).toFixed(1)+"%":"—";
+
+function calc(v,rate,pa=1,ca=1){
+ const landC=v.site/PY*v.landU/1e4, landX=landC*v.landFee/100;
+ const above=v.site*v.far/100, gfa=above*(1+v.below/100), gfaP=gfa/PY;
+ const cons=gfaP*v.cons*ca/1e4;
+ const sellP=above*v.sellR/100/PY, rP=sellP*Math.min(v.retail,100)/100, mP=sellP-rP;
+ const revM=mP*v.price*pa/1e4, revR=rP*v.rprice*pa/1e4, full=revM+revR, rev=full*rate;
+ const design=cons*v.design/100, cont=cons*v.cont/100, tax=cons*v.taxR/100;
+ const charge=full*v.charge/100, admin=full*v.admin/100, sales=rev*v.sales/100;
+ const equity=(landC+landX)*v.eq/100;
+ const landLoan=Math.max(0,landC+landX+design-equity), consLoan=cons*v.consPF/100;
+ const interest=(landLoan+consLoan*.5)*v.irate/100*v.months/12, fee=(landLoan+consLoan)*v.fee/100;
+ const total=landC+landX+cons+design+cont+tax+charge+admin+sales+interest+fee;
+ const profit=rev-total, fixed=total-sales;
+ const bep=fixed/(full*(1-v.sales/100));
+ const roe=equity>0?profit/equity:NaN;
+ const irr=roe>-1?Math.pow(1+roe,12/v.months)-1:-1;
+ return{landC,landX,above,gfa,gfaP,cons,sellP,rP,mP,revM:revM*rate,revR:revR*rate,full,rev,design,cont,tax,charge,admin,sales,equity,landLoan,consLoan,interest,fee,total,profit,ros:profit/rev,roe,irr,bep,unit:total/(sellP*rate)*1e4,avg:full/sellP*1e4};
+}
+
+/* inputs */
+$("presets").innerHTML=Object.keys(P).map(k=>`<button type="button" data-p="${k}" aria-pressed="${k===st.type}">${k}</button>`).join("");
+$("inputs").innerHTML=F.map(([g,rows])=>`<fieldset><legend>${g}</legend>${rows.map(([id,l,u,s])=>`<div class="row"><label for="i-${id}">${l}</label><input id="i-${id}" type="number" inputmode="decimal" step="${s}" min="0" value="${st.v[id]}"><span class="u">${u}</span></div>`).join("")}${g==="건축 규모"?'<div class="derived" id="derived"></div>':""}</fieldset>`).join("");
+function fill(){for(const[,rows]of F)for(const[id]of rows)$("i-"+id).value=st.v[id];$("rate").value=st.rate;for(const b of document.querySelectorAll("[data-p]"))b.setAttribute("aria-pressed",b.dataset.p===st.type)}
+$("inputs").addEventListener("input",e=>{const id=e.target.id.slice(2);const n=parseFloat(e.target.value);if(isFinite(n)&&n>=0){st.v[id]=n;save();render()}});
+$("presets").addEventListener("click",e=>{const k=e.target.dataset?.p;if(!k)return;st={type:k,v:{...P[k]},rate:100};fill();save();render()});
+$("reset").addEventListener("click",()=>{st={type:st.type,v:{...P[st.type]},rate:100};fill();save();render()});
+$("rate").addEventListener("input",e=>{st.rate=+e.target.value;save();render()});
+
+const SEG=[["토지비",r=>r.landC+r.landX,90],["공사비",r=>r.cons+r.cont,62],["설계·제세",r=>r.design+r.tax,42],["분양·관리",r=>r.charge+r.admin+r.sales,28],["금융비",r=>r.interest+r.fee,16]];
+const col=p=>`color-mix(in srgb,var(--fink) ${p}%,var(--field))`;
+const txt=p=>p>45?"var(--field)":"var(--fink)";
+
+function verdict(r){
+ const m=r.ros*100;let t;
+ if(r.profit<0)t="손실 구간입니다. 분양가·토지비·공사비 중 하나 이상을 다시 맞춰야 합니다.";
+ else if(m>=15)t="양호. 매출이익률 15% 이상으로 사업 여력이 있습니다.";
+ else if(m>=10)t="보통. 통상 PF 검토에서 기대하는 범위지만 공사비 상승에 대비가 필요합니다.";
+ else if(m>=5)t="취약. 분양가 하락이나 공사비 상승에 쉽게 손실로 돌아섭니다.";
+ else t="재검토. 이익 여력이 거의 없습니다.";
+ if(r.bep>.85&&r.profit>=0)t+=` 손익분기 분양률 ${pc(r.bep)}로 미분양에 민감합니다.`;
+ return t;
+}
+
+function render(){
+ const v=st.v,rate=st.rate/100,r=calc(v,rate);
+ $("rateV").textContent=st.rate+"%";
+ const pr=(r.profit>=0?"":"−")+f1(Math.abs(r.profit))+"억";
+ $("profit").textContent=pr;$("profit").style.color=r.profit<0?"var(--neg)":"";
+ $("ros").textContent="매출이익률 "+pc(r.ros);
+ $("slimP").textContent="이익 "+pr;$("slimR").textContent="이익률 "+pc(r.ros);
+ $("verdict").textContent=verdict(r);
+ $("derived").textContent=`대지 ${f0(v.site/PY)}평 · 연면적 ${f0(r.gfaP)}평(지상 ${f0(r.above/PY)}평) · 분양면적 ${f0(r.sellP)}평`;
+ const K=[["총매출",f1(r.rev)+"억"],["총사업비",f1(r.total)+"억"],["손익분기 분양률",r.bep>1?"100% 초과":pc(r.bep)],["자기자본",f1(r.equity)+"억"],["자기자본 수익률",pc(r.roe)],["연환산(IRR 근사)",pc(r.irr)],["분양평당 원가",f0(r.unit)+"만원"],["평균 분양가",f0(r.avg)+"만원"]];
+ $("kpis").innerHTML=K.map(([a,b])=>`<div><b>${b}</b><span>${a}</span></div>`).join("");
+ const mx=Math.max(r.rev,r.total),w=x=>(x/mx*100).toFixed(2)+"%";
+ const loss=Math.max(0,-r.profit);
+ $("bars").innerHTML=`<div class="bar"><span>매출</span><div class="track"><div class="seg" style="width:${w(r.rev)};background:var(--fink);color:var(--field)">${f1(r.rev)}억</div>${loss?`<div class="seg" style="width:${w(loss)};background:repeating-linear-gradient(135deg,var(--neg) 0 6px,transparent 6px 11px);"></div>`:""}</div></div>`+
+ `<div class="bar"><span>비용</span><div class="track">${SEG.map(([n,g,p])=>{const x=g(r),pp=x/mx;return`<div class="seg" title="${n} ${f1(x)}억" style="width:${w(x)};background:${col(p)};color:${txt(p)}">${pp>.11?n:""}</div>`}).join("")}${r.profit>0?`<div class="seg" style="width:${w(r.profit)};background:var(--bg);color:var(--ink);border:2px solid var(--fink)">${r.profit/mx>.09?"이익":""}</div>`:""}</div></div>`;
+ $("leg").innerHTML=SEG.map(([n,g,p])=>`<span><i style="background:${col(p)}"></i>${n} ${f1(g(r))}억</span>`).join("")+(loss?`<span><i style="background:var(--neg)"></i>손실 ${f1(loss)}억</span>`:"");
+ // P&L
+ const rows=[["주용도 분양수입",r.revM,`${f0(r.mP)}평 × ${f0(v.price)}만원 × 분양률`],["상가 분양수입",r.revR,`${f0(r.rP)}평 × ${f0(v.rprice)}만원 × 분양률`],["총매출",r.rev,"",1],
+  ["토지비",r.landC,`${f0(v.site/PY)}평 × ${f0(v.landU)}만원`],["토지 부대비",r.landX,`토지비 × ${v.landFee}%`],["공사비",r.cons,`${f0(r.gfaP)}평 × ${f0(v.cons)}만원`],["설계·감리비",r.design,`공사비 × ${v.design}%`],["예비비",r.cont,`공사비 × ${v.cont}%`],["보존등기·제세",r.tax,`공사비 × ${v.taxR}%`],["부담금",r.charge,`전체 분양가 × ${v.charge}%`],["판매비",r.sales,`분양매출 × ${v.sales}%`],["일반관리·신탁",r.admin,`전체 분양가 × ${v.admin}%`],["PF 이자",r.interest,`(토지PF ${f1(r.landLoan)} + 공사PF ${f1(r.consLoan)}×50%) × ${v.irate}% × ${v.months}개월`],["PF 수수료",r.fee,`대출액 × ${v.fee}%`],["총사업비",r.total,"",1],["사업이익(세전)",r.profit,"총매출 − 총사업비",1]];
+ $("pl").tBodies[0].innerHTML=rows.map(([a,b,c,t])=>`<tr${t?' class="tot"':""}><td>${a}</td><td class="n">${f1(b)}</td><td class="n">${pc(b/r.rev)}</td><td>${c}</td></tr>`).join("");
+ // sensitivity
+ const PA=[-10,-5,0,5,10],CA=[-10,-5,0,5,10,15];
+ $("sens").innerHTML=`<thead><tr><th>분양가＼공사비</th>${CA.map(c=>`<th>${c>0?"+":""}${c}%</th>`).join("")}</tr></thead><tbody>`+PA.slice().reverse().map(p=>`<tr><th>${p>0?"+":""}${p}%</th>${CA.map(c=>{const m=calc(v,rate,1+p/100,1+c/100).ros*100;const bg=m<0?"color-mix(in srgb,var(--neg) 22%,transparent)":m>=15?"var(--field)":m>=10?"color-mix(in srgb,var(--field) 55%,transparent)":"transparent";return`<td class="${p===0&&c===0?"cur":""}" style="background:${bg}">${isFinite(m)?m.toFixed(1):"—"}</td>`}).join("")}</tr>`).join("")+"</tbody>";
+ $("curveN").textContent=r.bep<=1?`분양률이 ${pc(r.bep)} 아래로 내려가면 손실입니다. 고정비(토지·공사·금융)가 총사업비의 ${pc((r.total-r.sales)/r.total)}를 차지합니다.`:"분양률 100%에서도 손실입니다. 고정비를 줄이거나 분양가를 높여야 합니다.";
+ draw();
+}
+
+const s=$("curve");
+function draw(){
+ const W=s.clientWidth,H=s.clientHeight;if(!W||!H)return;
+ const v=st.v,m={l:56,r:18,t:20,b:34},iw=W-m.l-m.r,ih=H-m.t-m.b;
+ const pts=[];for(let q=40;q<=100;q++)pts.push([q,calc(v,q/100).profit]);
+ let lo=Math.min(0,...pts.map(p=>p[1])),hi=Math.max(0,...pts.map(p=>p[1]));
+ const span=hi-lo||1,step=[1,2,5,10,20,50,100,200,500,1000,2000].find(x=>span/x<=5)||5000;
+ lo=Math.floor(lo/step)*step;hi=Math.ceil(hi/step)*step;
+ const X=q=>m.l+(q-40)/60*iw,Y=y=>m.t+(hi-y)/(hi-lo)*ih;
+ let g="";
+ for(let y=lo;y<=hi+1e-9;y+=step)g+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(y)}" y2="${Y(y)}" stroke="var(--ink)" stroke-opacity="${y===0?.7:.12}" stroke-width="${y===0?1.5:1}"/><text x="${m.l-8}" y="${Y(y)+4}" text-anchor="end">${f0(y)}</text>`;
+ for(let q=40;q<=100;q+=10){if(W<520&&q%20)continue;g+=`<text x="${X(q)}" y="${H-10}" text-anchor="middle">${q}%</text>`}
+ const d=pts.map((p,i)=>(i?"L":"M")+X(p[0]).toFixed(1)+","+Y(p[1]).toFixed(1)).join("");
+ g+=`<path d="${d}L${X(100)},${Y(0)}L${X(40)},${Y(0)}Z" fill="var(--mint)" fill-opacity=".45"/><path d="${d}" fill="none" stroke="var(--ink)" stroke-width="2.5"/>`;
+ const r=calc(v,1);
+ if(r.bep>=.4&&r.bep<=1){const bx=X(r.bep*100);g+=`<line x1="${bx}" x2="${bx}" y1="${m.t}" y2="${H-m.b}" stroke="var(--neg)" stroke-dasharray="4 4" stroke-width="1.5"/><text x="${bx+(bx>W*.6?-6:6)}" y="${m.t+12}" text-anchor="${bx>W*.6?"end":"start"}" style="fill:var(--neg)">손익분기 ${pc(r.bep)}</text>`}
+ const cy=calc(v,st.rate/100).profit,cx=X(st.rate);
+ g+=`<circle cx="${cx}" cy="${Y(cy)}" r="6" fill="var(--ink)" stroke="var(--bg)" stroke-width="2"/><text x="${cx+(cx>W*.7?-10:10)}" y="${Y(cy)+(Y(cy)>H*.5?-12:20)}" text-anchor="${cx>W*.7?"end":"start"}">현재 ${st.rate}% · ${f1(cy)}억</text>`;
+ g+=`<text x="${m.l}" y="${m.t-6}" style="fill:var(--mute)">억원</text>`;
+ s.innerHTML=g;
+}
+const ro=new ResizeObserver(draw);ro.observe(s);
+
+$("copy").addEventListener("click",async()=>{
+ const r=calc(st.v,st.rate/100);
+ const t=`[${st.type} 수지분석 · 분양률 ${st.rate}%]\n총매출 ${f1(r.rev)}억 / 총사업비 ${f1(r.total)}억\n사업이익 ${f1(r.profit)}억 (매출이익률 ${pc(r.ros)})\n손익분기 분양률 ${r.bep>1?"100% 초과":pc(r.bep)}\n자기자본 ${f1(r.equity)}억, 수익률 ${pc(r.roe)} (연환산 ${pc(r.irr)})\n${verdict(r)}`;
+ try{await navigator.clipboard.writeText(t);$("copy").textContent="복사됨"}catch(e){$("copy").textContent="복사 실패"}
+ setTimeout(()=>$("copy").textContent="요약 복사",1600);
+});
+render();
+}
+</script>
+</body>
+</html>
