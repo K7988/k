@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>공사비 전제표</title>
+<meta name="claude:search" content="부동산 개발사업 사업성 평가에 쓰는 용도별 평당 공사비 전제표. 한국부동산원 건물신축단가표, 건설공사비지수, DART 시공계약 공시와 정비사업 시공사 선정 사례를 모아 아파트, 오피스텔, 근린생활시설, 업무시설, 지식산업센터, 물류센터, 호텔, 데이터센터의 저·기준·고 단가를 만원/평으로 정리했습니다. 범위 막대 차트, 근거 사례 표, 시공능력평가 순위표가 있는 보고서형 페이지입니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Noto+Sans+KR:wght@400;500;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a cost-consultant's premise sheet for a feasibility study
+   IDEA the 단가 기준표 an estimator pins above the desk: one row per use, a range and the chosen number
+   PICTURE range bars on one 만원/평 axis, base tick in bold, evidence points as dots and diamonds
+   COLOUR black and white, mint field for the chosen base; red marks unverified/low confidence
+   TYPE Space Grotesk 700 figures + Noto Sans KR text
+   LAYOUT title and conclusion across the top, full-width range chart, then tables in one 1080px column */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a0a0a);--ink:light-dark(#0b0b0b,#f1f1f1);--mute:light-dark(#5a5a5a,#a3a3a3);--line:light-dark(#0b0b0b1f,#ffffff24);--field:light-dark(#b8f5d0,#0f1d15);--fink:light-dark(#0b0b0b,#b8f5d0);--mint:#b8f5d0;--neg:light-dark(#c8102e,#ff6b81);--panel:light-dark(#f6f6f5,#141414)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,"Noto Sans KR",system-ui,sans-serif;overflow-x:clip;word-break:keep-all}
+.band{padding:clamp(24px,3.5vw,52px) max(5vw,16px)}
+.wrap{max-width:1080px;margin:0 auto}
+h1{font:700 clamp(32px,4.4vw,50px)/1.08 "Space Grotesk","Noto Sans KR",sans-serif;letter-spacing:-.02em;margin:0 0 12px;text-wrap:balance}
+h2{font:700 clamp(22px,2.4vw,28px)/1.2 "Space Grotesk","Noto Sans KR",sans-serif;margin:0 0 10px;text-wrap:balance}
+h3{font-size:17px;margin:22px 0 6px}
+p{margin:0 0 12px;max-width:72ch}
+a{color:inherit;text-underline-offset:2px}
+.hero{background:var(--field);color:var(--fink)}
+.lead{font-size:18px;max-width:70ch}
+.meta{font-size:14px;margin-top:14px}
+.warn{border-left:3px solid var(--neg);padding:8px 12px;background:color-mix(in srgb,var(--neg) 7%,transparent);font-size:15px;max-width:none}
+nav.scroll{display:flex;gap:6px 18px;white-space:nowrap;padding:12px max(5vw,16px);border-bottom:1px solid var(--line);font-size:15px;overflow-x:auto}
+nav a{flex:none;text-decoration:none;padding:6px 0}
+nav a:hover{text-decoration:underline}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;background:var(--bg);z-index:3}}
+.chart{margin-top:8px}
+.ax,.cr{display:grid;grid-template-columns:176px minmax(0,1fr) 68px;gap:12px;align-items:center}
+.cr{padding:7px 0;border-bottom:1px solid var(--line)}
+.cr>span{font-size:14px;line-height:1.3}
+.cr b{font:700 17px "Space Grotesk",sans-serif;text-align:right;white-space:nowrap}
+.tr{position:relative;height:28px}
+.gl{position:absolute;top:0;bottom:0;width:1px;background:var(--line)}
+.rg{position:absolute;top:8px;height:12px;background:var(--mint);border:1px solid color-mix(in srgb,var(--ink) 40%,transparent);border-radius:2px}
+.bs{position:absolute;top:2px;width:3px;height:24px;background:var(--ink);margin-left:-1.5px}
+.ev{position:absolute;top:10px;width:9px;height:9px;margin-left:-4.5px;border-radius:50%;border:1.5px solid var(--ink);background:var(--bg)}
+.ev.r{border-radius:0;transform:rotate(45deg);background:var(--ink)}
+.ev.o{border-color:var(--neg)}
+.ax{font-size:13px;color:var(--mute)}
+.ticks{position:relative;height:18px}
+.ticks i{position:absolute;font-style:normal;transform:translateX(-50%);white-space:nowrap}
+.key{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:13px;color:var(--mute);margin-top:10px}
+.key i{display:inline-block;vertical-align:-1px;margin-right:6px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:8px 0 6px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-weight:600;font-size:13px;color:var(--mute);white-space:nowrap}
+td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+td.b{background:var(--field);color:var(--fink);font-weight:700}
+.c{display:inline-block;font-size:12px;padding:1px 8px;border-radius:999px;border:1px solid currentColor;white-space:nowrap}
+.c.L{color:var(--neg)}
+.src{font-size:13px;color:var(--mute);overflow-wrap:anywhere}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px}
+ul{padding-left:1.2em;max-width:75ch}li{margin:4px 0}
+details{margin-top:10px}summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+@media(max-width:760px){.cols{grid-template-columns:minmax(0,1fr)}.ax,.cr{grid-template-columns:112px minmax(0,1fr) 52px;gap:8px}.ticks i.mn{display:none}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:2px 0;text-align:right}.stack td::before{content:attr(data-l);color:var(--mute);text-align:left}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').tHead?.rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="band hero"><div class="wrap">
+  <h1>공사비 전제: 일반 아파트 평당 740만원, 서울 핵심 정비사업은 1,150만원</h1>
+  <p class="lead">2026년 4분기 가격, 연면적(지하 포함) 기준 도급공사비, 부가세 별도입니다. 한국부동산원 건물신축단가표에 건설공사비지수 상승분을 더한 값을 바닥으로 삼았습니다. 그 위에 DART 시공계약 공시와 정비사업 시공사 선정 사례를 겹쳐 용도별 저·기준·고 단가를 정했습니다.</p>
+  <p class="meta">기준 시점 2026-12-08 · 환산 1평 = 3.3058㎡ · 단위 만원/평</p>
+</div></header>
+<nav class="scroll" aria-label="섹션"><a href="#chart">범위 차트</a><a href="#premise">전제표</a><a href="#method">산정 방법</a><a href="#reb">부동산원 단가</a><a href="#cases">계약 사례</a><a href="#builders">시공사</a><a href="#adjust">조정 요소</a><a href="#verify">검증 필요</a></nav>
+
+<section class="band" id="chart"><div class="wrap">
+  <h2>정비사업과 업무시설은 사례가 두텁고, 오피스텔·근생·지산·호텔은 근거가 얇습니다</h2>
+  <p class="warn">이 환경에서는 DART, 부동산원, 언론사 원문이 네트워크에서 막혀 있습니다. 모든 수치는 검색 결과에 인용된 기사·자료 발췌에서 옮겼습니다. 사업 심사에 쓰기 전에 아래 <a href="#verify">검증 필요</a> 목록의 원문을 확인하세요.</p>
+  <div class="chart" id="cv"></div>
+  <div class="key"><span><i style="width:22px;height:10px;background:var(--mint);border:1px solid var(--mute)"></i>저~고 범위</span><span><i style="width:3px;height:14px;background:var(--ink)"></i>기준값</span><span><i style="width:9px;height:9px;border:1.5px solid var(--ink);border-radius:50%"></i>계약·입찰 사례</span><span><i style="width:8px;height:8px;background:var(--ink);transform:rotate(45deg)"></i>부동산원 단가(지수 보정)</span><span><i style="width:9px;height:9px;border:1.5px solid var(--neg);border-radius:50%"></i>2022~23년 등 과거 사례</span></div>
+</div></section>
+
+<section class="band" id="premise" style="border-top:1px solid var(--line)"><div class="wrap">
+  <h2>용도별 평당 공사비 전제</h2>
+  <p>수지분석에는 기준값을 넣고, 민감도 분석에서 저·고를 씁니다. 데이터센터는 기계·전기 설비 비중이 커서 차트 축에서 뺐습니다.</p>
+  <table class="stack" id="pt"><thead><tr><th>용도</th><th class="n">저</th><th class="n">기준</th><th class="n">고</th><th>신뢰도</th><th>근거</th></tr></thead><tbody></tbody></table>
+  <p class="src">신뢰도: 높음 = 2024~26 계약·입찰 사례 다수 · 보통 = 공식 단가와 계약 통계가 서로 맞음 · 낮음 = 사례 1건 이하이거나 과거 자료 보정</p>
+</div></section>
+
+<section class="band" id="method" style="border-top:1px solid var(--line)"><div class="wrap cols">
+  <div>
+    <h2>세 가지 출처를 이렇게 겹쳤습니다</h2>
+    <h3>1. 부동산원 단가는 바닥값</h3>
+    <p>2025년도 건물신축단가표 용도별 평균값(2025년 7월 가격)에 건설공사비지수 상승분 약 6.2%를 곱했습니다. 2025년 7월 지수 약 131.0에서 2026년 10월 139.16으로 오른 폭입니다. 이 평균은 모든 구조·급수를 섞은 본체 공사비라 고급·고층 건물에서는 낮게 나옵니다.</p>
+    <h3>2. 계약가는 시장값</h3>
+    <p>2026년 아파트 도급계약 중앙값 713만원/평(52건)은 보정한 부동산원 아파트 단가 677만원보다 약 5% 높습니다. 근거가 없는 오피스텔·근생에는 이 5%를 같은 방식으로 더했습니다.</p>
+    <h3>3. 사례는 범위의 끝</h3>
+    <p>DART 시공계약 공시는 계약금액 ÷ 연면적(평)으로 환산했습니다. 정비사업은 기사에 나온 3.3㎡당 공사비를 그대로 썼습니다. 두 경우 모두 조합 예정가나 입찰가인 경우가 많아, 이후 증액 가능성을 고값에 반영했습니다.</p>
+  </div>
+  <div>
+    <h2>지수와 법정 단가</h2>
+    <h3>건설공사비지수 (2020 = 100)</h3>
+    <div class="scroll"><table id="idx"><thead><tr><th>월</th><th class="n">지수</th><th class="n">전년 대비</th></tr></thead><tbody></tbody></table></div>
+    <p class="src">한국건설기술연구원 산출, 한국건설산업연구원 월간 건설시장동향 2026년 7~10월호(cerik.re.kr) 등. 2025년 상승률은 연 1% 안팎이었고, 2026년 4월 이후 철근 가격 영향으로 5~6%대로 올랐습니다.</p>
+    <h3>기본형건축비 (분양가상한제)</h3>
+    <p>2026년 9월 15일 고시: 16~25층, 전용 60~85㎡, 지상층 2,328,000원/㎡ = <b>769.6만원/평</b>(공급면적 기준). 3월 고시 대비 +4.07%이며, 간접공사비 적용기준 변경이 크게 작용했습니다. 공급면적 기준이고 상한 가격이라 연면적 기준 공사비와 직접 비교하지 않습니다.</p>
+  </div>
+</div></section>
+
+<section class="band" id="reb" style="border-top:1px solid var(--line)"><div class="wrap">
+  <h2>부동산원 건물신축단가표 용도별 평균값</h2>
+  <p>2026년도 단가표는 2026-12-08에 발간됐지만 단가가 아직 공개되지 않아 2025년판을 썼습니다. 급수별·층수별 단가는 유료 책자에만 있어 반영하지 못했습니다.</p>
+  <div class="scroll"><table id="rt"><thead><tr><th>용도</th><th class="n">2024 원/㎡</th><th class="n">2025 원/㎡</th><th class="n">2025 만원/평</th><th class="n">2024→25</th><th class="n">2026.10 보정</th></tr></thead><tbody></tbody></table></div>
+  <p class="src">출처: 국토교통부가 감리비 산정용으로 지자체에 보낸 「2025년도 건물신축단가표 용도별 평균값」(scribd 1065171294, acode-architects.com, siragamri.com 게시본), 2024년은 대한건축사협회 건축사신문(ancnews.kr 18421). 오피스텔·근생·공장·창고는 시스템 냉난방이 빠져 있고, 공장·창고는 승강기도 빠져 있습니다.</p>
+</div></section>
+
+<section class="band" id="cases" style="border-top:1px solid var(--line)"><div class="wrap">
+  <h2>계약·입찰 사례</h2>
+  <p>평당 값은 계약금액 × 10,000 ÷ (연면적 ㎡ ÷ 3.3058)으로 계산했고, '직접'은 기사에 3.3㎡당 단가가 나온 경우입니다.</p>
+  <div class="scroll"><table class="stack" id="ct"><thead><tr><th>용도</th><th>사업</th><th>시공사</th><th>시점</th><th class="n">만원/평</th><th>구분·비고</th></tr></thead><tbody></tbody></table></div>
+  <details><summary>연면적이 없어 평당 환산을 못 한 공시 16건</summary>
+    <div class="scroll"><table id="nt"><thead><tr><th>시공사</th><th>공시</th><th>사업</th><th>용도</th><th class="n">계약금액(억원)</th></tr></thead><tbody></tbody></table></div>
+    <p class="src">건축물대장이나 인허가 자료에서 연면적을 찾으면 평당 값을 더할 수 있습니다. 오피스텔·주상복합 근거를 채우는 가장 빠른 길입니다.</p>
+  </details>
+</div></section>
+
+<section class="band" id="builders" style="border-top:1px solid var(--line)"><div class="wrap cols">
+  <div>
+    <h2>2026 시공능력평가 상위 20개사</h2>
+    <div class="scroll"><table id="bt"><thead><tr><th class="n">순위</th><th>회사</th><th class="n">평가액(조원)</th><th class="n">2025</th></tr></thead><tbody></tbody></table></div>
+    <p class="src">국토교통부 2026-07-30 공시(뉴시스, 한국경제 보도). 토목건축공사업 기준.</p>
+  </div>
+  <div>
+    <h2>시공사 등급에 따른 차이</h2>
+    <ul>
+      <li>1군과 중견사의 평당 공사비 차이를 체계적으로 수치화한 자료는 찾지 못했습니다.</li>
+      <li>같은 회사 안의 브랜드 차이는 평당 약 10만원입니다. 상도15구역 대우 써밋 860만원, 신월시영 대우 푸르지오는 이보다 10만원 낮았습니다(더팩트).</li>
+      <li>경쟁 입찰에서 시공사 제안가는 조합 예정가보다 0~7% 낮았습니다. 한남4구역 예정가 940에 삼성 938.3·현대 881, 개포우성7차 예정가 880에 삼성 868.9입니다.</li>
+      <li>단독 입찰이나 수의계약은 예정가 그대로 체결되는 경우가 많았습니다(압구정2 1,150, 여의도 대교 1,120).</li>
+      <li>정비사업 전국 평균은 2021년 518.8만원에서 2025년 808만원으로 55.7% 올랐고, 서울 주거 선호지역 12곳 평균은 976만원입니다(주거환경연구원).</li>
+    </ul>
+  </div>
+</div></section>
+
+<section class="band" id="adjust" style="border-top:1px solid var(--line)"><div class="wrap cols">
+  <div>
+    <h2>전제값에 더하거나 뺄 것</h2>
+    <ul>
+      <li><b>부가세:</b> 전제는 부가세 별도입니다. 국민주택규모 초과 주택, 오피스텔, 상가, 업무시설은 10%를 더합니다.</li>
+      <li><b>착공 시점 물가:</b> 2026년 4월 이후 지수가 연 5~6% 오르고 있습니다. 착공이 1년 뒤면 기준값에 약 5%를 더하거나 물가연동 예비비를 둡니다.</li>
+      <li><b>제로에너지 5등급:</b> 2025년 6월 30일부터 30가구 이상 민간 공동주택에 의무입니다. 84㎡ 한 가구당 추가비는 정부 추정 130만원, 업계 추정 약 293만원입니다.</li>
+      <li><b>하이엔드 브랜드:</b> 같은 시공사 기준 약 +10만원/평입니다.</li>
+      <li><b>철거·토목·인입·설계·감리:</b> 전제에 들어 있지 않습니다. 수지분석의 별도 항목으로 잡습니다.</li>
+      <li><b>저온 물류:</b> 상온 대비 약 1.3배입니다(쿠시먼 2022년 착공 기준 350 대 460).</li>
+    </ul>
+  </div>
+  <div>
+    <h2>증액 위험</h2>
+    <p>정비사업 계약 뒤 증액 요구가 이어지고 있습니다. 수지분석의 고값은 이 위험을 반영한 숫자입니다.</p>
+    <div class="scroll"><table id="esc"><thead><tr><th>사업</th><th class="n">당초</th><th class="n">변경</th><th class="n">증가</th></tr></thead><tbody></tbody></table></div>
+    <p class="src">신반포22차 경향신문 2024-04-22, 노량진8 뉴스1 2025-01-15, 홍제3 MTN 2026-07-08, 개포우성4차 SBS Biz·데일리안.</p>
+  </div>
+</div></section>
+
+<section class="band" id="verify" style="border-top:1px solid var(--line)"><div class="wrap">
+  <h2>검증 필요</h2>
+  <ul>
+    <li><b>2026년도 건물신축단가표 단가:</b> 오늘 발간된 책자·DB에서 아파트 층수대·급수, 업무시설, 지식산업센터 단가를 확인해 바닥값을 바꿉니다.</li>
+    <li><b>DART 원문:</b> 공시 원문에서 부가세 포함 여부와 공동도급 지분율을 확인합니다(금호 청주 A7 70%, DL 광안A 80% 같은 지분 계약은 평당 값이 낮게 나옵니다).</li>
+    <li><b>면적 불일치:</b> 동부건설 고창 물류(5만795가 평인지 ㎡인지), 요진 화성 덕우리(49,126㎡ 대 29,678㎡), 계룡 방위사업청 청사(㎥로 보도).</li>
+    <li><b>근거가 얇은 용도:</b> 오피스텔, 근린생활시설, 지식산업센터, 호텔은 2024~26 계약 사례가 0~1건입니다. 비슷한 사업 견적서를 받아 기준값을 고칩니다.</li>
+    <li><b>2025년 7월 공사비지수:</b> 공식값을 찾지 못해 2026년 7월 값과 전년 대비 상승률로 역산(약 131.0)했습니다.</li>
+  </ul>
+  <p class="src">조사일 2026-12-08. 수치는 검색 결과에 인용된 기사·자료 발췌이며 원문을 직접 열어 확인하지 못했습니다.</p>
+</div></section>
+
+<script>
+{
+const P=[
+ {u:"아파트 (일반 분양사업)",lo:680,b:740,hi:850,c:"보통",why:"부동산원 아파트 637 → 보정 677, 2026 도급계약 중앙값 713(52건). 고값은 정비사업 전국 평균 808에 2026 상승분.",ev:[[677,"r"],[713]]},
+ {u:"아파트 (서울 정비사업 일반)",lo:800,b:880,hi:950,c:"높음",why:"2025 경쟁 입찰 858~938(용산정비창전면1, 잠실우성, 개포우성7차, 개포주공6·7, 한남4, 상도15). 전국 평균 808(2025).",ev:[[808],[858],[860],[869.9],[868.9],[890],[938.3]]},
+ {u:"아파트 (서울 핵심·초고층)",lo:980,b:1150,hi:1350,c:"높음",why:"선호지역 평균 976(2025). 2026 예정가·계약 1,010~1,245(목동4, 개포우성4, 성수1·4, 여의도 대교, 압구정2·4·5). 고값 위: 신반포22 1,300, 여의도 목화 1,370, 광장 1,590.",ev:[[976],[1010],[1050],[1120],[1132],[1140],[1150],[1240],[1244.8],[1300],[1370],[1590]]},
+ {u:"오피스텔",lo:700,b:760,hi:950,c:"낮음",why:"부동산원 643 → 보정 683, 계약가 차이 5% 더해 약 720. 시스템 냉난방 제외분 가산. 고값은 2022 고급 오피스텔 950 이상 사례.",ev:[[683,"r"],[950,"o"]]},
+ {u:"근린생활시설·상가",lo:650,b:720,hi:850,c:"낮음",why:"부동산원 635 → 보정 674, 계약가 차이 5% 더해 약 711. 계약 사례 없음.",ev:[[674,"r"]]},
+ {u:"업무시설 (오피스)",lo:860,b:960,hi:1130,c:"높음",why:"KCC 수서 B1-4 860(2024), KCC 양동 11·12지구 980(2026), 현대 서울역 힐튼 부지 1,125~1,178(철거·호텔 포함).",ev:[[860],[980],[1125],[624,"o"]]},
+ {u:"지식산업센터",lo:560,b:620,hi:730,c:"낮음",why:"태영 생각공장 구로 500(2022), 서한 학장역 518(2023), 광교 공공지산 사업비 추정 725(2024). 2024~26 계약 사례 없음. 2022~23 값에 이후 상승분 약 15~20%를 가정.",ev:[[500,"o"],[518,"o"],[725]]},
+ {u:"물류센터 (상온)",lo:410,b:440,hi:480,c:"높음",why:"동부 오뚜기 백암 434, 요진 양주 427, 요진 화성 덕우리 404(모두 2025). 쿠시먼 2022 착공 350.",ev:[[404],[427],[434],[350,"o"]]},
+ {u:"물류센터 (저온)",lo:530,b:570,hi:620,c:"낮음",why:"상온 기준값 × 1.3(쿠시먼 2022 상온 350 대 저온 460).",ev:[[460,"o"]]},
+ {u:"호텔",lo:760,b:850,hi:1100,c:"낮음",why:"태영 킨텍스 앵커호텔 757(2025) 1건. 고급 호텔 평당 사례 없음(DL 파라다이스 장충동 3,900억은 연면적 미확인).",ev:[[757]]},
+ {u:"공장 (일반)",lo:350,b:390,hi:450,c:"보통",why:"부동산원 공장 348 → 보정 370. 승강기·시스템 냉난방 제외.",ev:[[370,"r"]]},
+ {u:"창고 (일반)",lo:290,b:320,hi:370,c:"보통",why:"부동산원 창고 285 → 보정 302. 승강기·시스템 냉난방 제외.",ev:[[302,"r"]]},
+ {u:"데이터센터",lo:2450,b:2650,hi:2900,c:"보통",why:"현대 캄스퀘어 안산 2,480(2024), CJ대한통운 KT클라우드 안산 50MW 2,824(2026). 설비 비중이 커서 차트에서 제외.",ev:[],off:1}
+];
+const MIN=250,MAX=1650,x=v=>((Math.min(Math.max(v,MIN),MAX)-MIN)/(MAX-MIN)*100).toFixed(2)+"%";
+const t=[300,400,500,600,700,800,900,1000,1100,1200,1300,1400,1500,1600];
+document.getElementById("cv").innerHTML=`<div class="ax"><span></span><div class="ticks">${t.map(v=>`<i class="${v%400?"mn":""}" style="left:${x(v)}">${v.toLocaleString("ko-KR")}</i>`).join("")}</div><span style="text-align:right">기준</span></div>`+
+ P.filter(p=>!p.off).map(p=>`<div class="cr"><span>${p.u}</span><div class="tr">${t.map(v=>`<u class="gl" style="left:${x(v)}"></u>`).join("")}<div class="rg" style="left:${x(p.lo)};width:calc(${x(p.hi)} - ${x(p.lo)})"></div><div class="bs" style="left:${x(p.b)}"></div>${p.ev.map(([v,k])=>`<i class="ev ${k||""}" style="left:${x(v)}" title="${v}"></i>`).join("")}</div><b>${p.b.toLocaleString("ko-KR")}</b></div>`).join("");
+const f=v=>v.toLocaleString("ko-KR");
+document.querySelector("#pt tbody").innerHTML=P.map(p=>`<tr><td>${p.u}</td><td class="n">${f(p.lo)}</td><td class="n b">${f(p.b)}</td><td class="n">${f(p.hi)}</td><td><span class="c ${p.c==="낮음"?"L":""}">${p.c}</span></td><td class="src">${p.why}</td></tr>`).join("");
+
+const I=[["2024-11",130.22,""],["2025-11",132.45,"+1.7%"],["2025-12",132.75,"+2.0%"],["2026-03",134.42,"+2.5%"],["2026-04",136.88,"+4.4%"],["2026-06",138.22,"+5.5%"],["2026-08",138.74,"+6.0%"],["2026-09",139.48,"+5.9%"],["2026-10 잠정",139.16,"+5.45%"]];
+document.querySelector("#idx tbody").innerHTML=I.map(([a,b,c])=>`<tr><td>${a}</td><td class="n">${b.toFixed(2)}</td><td class="n">${c}</td></tr>`).join("");
+
+const R=[["아파트",1880518,1927375],["연립주택",2264246,2329450],["다세대주택",2005718,2055379],["다가구주택",2029968,2079879],["다중주택",null,2127879],["오피스텔",1920232,1945741],["근린생활시설",1868123,1920997],["공장",1038000,1053375],["창고",847857,860857]];
+document.querySelector("#rt tbody").innerHTML=R.map(([u,a,b])=>{const py=b*3.3058/1e4;return`<tr><td>${u}</td><td class="n">${a?f(a):"—"}</td><td class="n">${f(b)}</td><td class="n">${py.toFixed(1)}</td><td class="n">${a?"+"+((b/a-1)*100).toFixed(1)+"%":"—"}</td><td class="n">${(py*1.062).toFixed(0)}</td></tr>`}).join("");
+
+const C=[
+ ["아파트·정비","서울 압구정4구역 재건축","삼성물산","2026.8",1244.8,"도급계약, 총 2조1,154억"],
+ ["아파트·정비","서울 압구정2구역 재건축","현대건설","2025.9",1150,"직접, 조합 예정가·단독 입찰"],
+ ["아파트·정비","서울 성수1지구 재개발","GS건설","2026.4",1132,"직접, 예정가·수의계약"],
+ ["아파트·정비","서울 여의도 대교 재건축","삼성물산","2025.11",1120,"직접, 예정가·단독 응찰"],
+ ["아파트·정비","서울 개포우성4차 재건축","삼성물산","2026.2",1050,"직접, 예정가"],
+ ["아파트·정비","서울 목동4단지 재건축","공고 단계","2026.9",1010,"직접, 입찰 예정가"],
+ ["아파트·정비","서울 한남4구역 재개발","삼성물산","2025.1",938.3,"직접, 제안가(예정가 940, 현대 881)"],
+ ["아파트·정비","서울 개포주공6·7단지 재건축","현대건설","2025.8",890,"직접, 입찰 전 추정가, 부가세 별도"],
+ ["아파트·정비","서울 잠실우성1·2·3차 재건축","GS건설","2025.7",869.9,"직접"],
+ ["아파트·정비","서울 개포우성7차 재건축","삼성물산","2025.8",868.9,"직접, 제안가(예정가 880)"],
+ ["아파트·정비","서울 상도15구역 재개발","대우건설","2026.7",860,"직접, 써밋, 부가세 별도"],
+ ["아파트·정비","서울 용산정비창전면1구역","HDC현대산업개발","2025.6",858,"직접, 아파트+오피스텔"],
+ ["아파트·정비","부산 촉진2-1구역 재개발","포스코이앤씨","2024",891,"직접, 오티에르"],
+ ["업무시설","서울역 밀레니엄힐튼 부지 개발","현대건설","2025.2",1125,"연면적 349,153㎡, 철거·호텔 포함, 변경 후 1,178"],
+ ["업무시설","서울 양동구역 11·12지구","KCC건설","2026.5",980,"1,539억 ÷ 51,928㎡(면적 별도 출처)"],
+ ["업무시설","서울 수서역세권 B1-4블록","KCC건설","2024.9",860,"1,438억 ÷ 55,295㎡, 확인 필요"],
+ ["호텔","고양 킨텍스 앵커호텔","태영건설","2025.12",757,"698억 ÷ 30,500㎡"],
+ ["지식산업센터","광교 공공지식산업센터","신동아건설","2024.1",725,"사업비 추정이며 도급액 아님"],
+ ["지식산업센터","부산 학장역 지식산업센터","서한","2023.10",518,"900여억 ÷ 57,476㎡, 참고"],
+ ["지식산업센터","생각공장 구로","태영건설","2022",500,"2,006억 ÷ 132,633㎡, 참고"],
+ ["물류센터","용인 오뚜기 백암물류센터","동부건설","2025.8",434,"1,119억 ÷ 85,252㎡(면적 별도 출처)"],
+ ["물류센터","양주 남면 물류센터","요진건설","2025.10",427,"약 500억 ÷ 38,692㎡"],
+ ["물류센터","화성 덕우리 물류센터","요진건설","2025.2",404,"약 600억 ÷ 49,126㎡, 다른 면적 보도 있음"],
+ ["데이터센터","KT클라우드 안산 AI DC(50MW)","CJ대한통운","2026.10",2824,"3,150억 ÷ 36,879㎡"],
+ ["데이터센터","캄스퀘어 안산 데이터센터","현대건설","2024",2480,"5,735억 ÷ 76,459㎡"]
+];
+document.querySelector("#ct tbody").innerHTML=C.map(([a,b,c,d,e,g])=>`<tr><td>${a}</td><td>${b}</td><td>${c}</td><td>${d}</td><td class="n"><b>${f(e)}</b></td><td class="src">${g}</td></tr>`).join("");
+
+const N=[["대우건설","2024-02","한국초저온 인천 LNG냉열 물류센터","저온 물류",4930.3],["KCC건설","2025-10","진천 광혜원 물류센터","물류",2271.2],["KCC건설","2026-11","김포 감정 물류센터","물류",1485],["현대건설","2025-04","안산 TIMBUKTU 데이터센터","데이터센터",8074],["DL이앤씨","2025-04","파라다이스 장충동 호텔","호텔",3899.95],["DL이앤씨","2026-04","코리안리 신사옥(수송동)","업무",3982],["KCC건설","2025-10","케이스퀘어 성수 복합시설","업무·복합",1440.4],["KCC건설","2026-05","관수8지구 업무시설","업무",1390],["KCC건설","2025-03","수서역세권 B1-3블록","업무",1068],["코오롱글로벌","2025-12","성남금토 자족3BL","업무",995],["대우건설","2025-11","김포 한강시네폴리스 주상복합","주상복합",9408.7],["대우건설","2025-03","청라 B1블록 피크원 푸르지오","오피스텔",5274],["자이에스앤디","2026-09","천호동 주상복합","주상복합",1756.6],["동원개발","2026-11","해운대 중동 주상복합","주상복합",2709],["현대건설","2026-05","압구정3구역 재건축","재건축",55462],["DL이앤씨","2026-12","부산 광안A구역(지분 80%)","재개발",9883.5]];
+document.querySelector("#nt tbody").innerHTML=N.map(([a,b,c,d,e])=>`<tr><td>${a}</td><td>${b}</td><td>${c}</td><td>${d}</td><td class="n">${f(e)}</td></tr>`).join("");
+
+const B=[["삼성물산",34.88,"1"],["현대건설",18.27,"2"],["GS건설",11.07,"5"],["현대엔지니어링",11.01,"6"],["대우건설",9.92,"3"],["DL이앤씨",9.04,"4"],["롯데건설",7.84,"8"],["포스코이앤씨",7.59,"7"],["SK에코플랜트",7.01,"9"],["HDC현대산업개발",5.64,"10"],["한화",4.07,"11"],["호반건설",3.40,"12"],["DL건설",3.37,"13"],["계룡건설산업",3.11,"15"],["두산에너빌리티",2.96,"14"],["서희건설",2.80,"16"],["제일건설",2.77,"17"],["우미건설",2.69,"21"],["쌍용건설",2.67,"23"],["효성중공업",2.49,"27"]];
+document.querySelector("#bt tbody").innerHTML=B.map(([a,b,c],i)=>`<tr><td class="n">${i+1}</td><td>${a}</td><td class="n">${b.toFixed(2)}</td><td class="n">${c}위</td></tr>`).join("");
+
+const E=[["신반포22차 (현대엔지니어링)",569,1300],["노량진8구역 (DL이앤씨)",498,882],["홍제3구역 (현대건설)",784,876.2],["개포우성4차 (계획 변경)",920,1050]];
+document.querySelector("#esc tbody").innerHTML=E.map(([a,b,c])=>`<tr><td>${a}</td><td class="n">${f(b)}</td><td class="n">${f(c)}</td><td class="n">+${Math.round((c/b-1)*100)}%</td></tr>`).join("");
+}
+</script>
+</body>
+</html>

@@ -19,7 +19,7 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:72px}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,"Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,"Noto Sans KR",system-ui,sans-serif;overflow-x:clip;word-break:keep-all}
 .band{padding:clamp(24px,3.5vw,56px) max(5vw,16px)}
 .wrap{max-width:1240px;margin:0 auto}
 h1{font:700 clamp(32px,4.2vw,48px)/1.05 "Space Grotesk","Noto Sans KR",sans-serif;letter-spacing:-.02em;margin:0;text-wrap:balance}
@@ -137,6 +137,7 @@ tr.tot td{font-weight:700;border-top:1.5px solid var(--ink)}
     <ul class="note">
       <li>대지 1평 = 3.3058㎡. 지상연면적 = 대지면적 × 용적률, 지하연면적 = 지상연면적 × 지하 비율.</li>
       <li>분양면적 = 지상연면적 × 분양면적 비율(아파트는 공급면적, 오피스텔·상가는 계약면적 기준으로 넣으세요).</li>
+      <li>공사비 예시값은 공사비 전제표(2026년 4분기, 부가세 별도)의 용도별 기준값입니다: 아파트 740, 오피스텔 760, 근린상가 720, 지식산업센터 620만원/평. 서울 정비사업은 880, 핵심지·초고층은 1,150을 넣으세요.</li>
       <li>공사비는 지상+지하 연면적 기준. 설계·감리, 예비비, 보존등기·제세는 공사비 대비 비율입니다.</li>
       <li>판매비(분양대행·광고·모델하우스)는 실제 분양된 매출에 비례하고, 부담금과 일반관리·신탁비는 전체 분양가 기준 고정비로 봅니다.</li>
       <li>자기자본은 토지비(부대비 포함)의 일정 비율, 토지 PF는 토지비+부대비+설계비에서 자기자본을 뺀 금액입니다. 공사비 PF는 평균잔액 50%로 이자를 계산합니다.</li>
@@ -158,12 +159,12 @@ const F=[
  ["금융",[["eq","자기자본(토지비 대비)","%",1],["consPF","공사비 PF 비중","%",1],["irate","PF 금리(연)","%",.1],["fee","PF 수수료(대출액)","%",.1],["months","사업기간","개월",1]]]
 ];
 const P={
- "아파트":{site:10000,landU:2000,landFee:5,far:250,below:70,sellR:90,price:3500,retail:3,rprice:3800,cons:800,design:5,cont:3,taxR:3.2,charge:2,sales:4,admin:2,eq:10,consPF:30,irate:7,fee:2,months:40},
- "오피스텔":{site:2000,landU:5000,landFee:5,far:800,below:60,sellR:95,price:2600,retail:10,rprice:4500,cons:750,design:5,cont:3,taxR:3.2,charge:1,sales:5,admin:2,eq:10,consPF:40,irate:7.5,fee:2,months:36},
- "근린상가":{site:1500,landU:4000,landFee:5,far:400,below:80,sellR:100,price:2800,retail:100,rprice:2800,cons:700,design:5,cont:3,taxR:3.2,charge:.5,sales:6,admin:2,eq:15,consPF:40,irate:8,fee:2,months:30},
- "지식산업센터":{site:6000,landU:1500,landFee:5,far:400,below:60,sellR:100,price:1300,retail:7,rprice:2200,cons:650,design:4,cont:3,taxR:3.2,charge:.5,sales:5,admin:2,eq:10,consPF:40,irate:7.5,fee:2,months:36}
+ "아파트":{site:10000,landU:2000,landFee:5,far:250,below:70,sellR:90,price:3500,retail:3,rprice:3800,cons:740,design:5,cont:3,taxR:3.2,charge:2,sales:4,admin:2,eq:10,consPF:30,irate:7,fee:2,months:40},
+ "오피스텔":{site:2000,landU:5000,landFee:5,far:800,below:60,sellR:95,price:2600,retail:10,rprice:4500,cons:760,design:5,cont:3,taxR:3.2,charge:1,sales:5,admin:2,eq:10,consPF:40,irate:7.5,fee:2,months:36},
+ "근린상가":{site:1500,landU:4000,landFee:5,far:400,below:80,sellR:100,price:2800,retail:100,rprice:2800,cons:720,design:5,cont:3,taxR:3.2,charge:.5,sales:6,admin:2,eq:15,consPF:40,irate:8,fee:2,months:30},
+ "지식산업센터":{site:6000,landU:1500,landFee:5,far:400,below:60,sellR:100,price:1300,retail:7,rprice:2200,cons:620,design:4,cont:3,taxR:3.2,charge:.5,sales:5,admin:2,eq:10,consPF:40,irate:7.5,fee:2,months:36}
 };
-const KEY="feas-v1";
+const KEY="feas-v2";
 let st;
 try{st=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!st||!st.v||!P[st.type])st={type:"아파트",v:{...P["아파트"]},rate:100};
