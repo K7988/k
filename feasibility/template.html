@@ -599,8 +599,8 @@ async function linesOf(file){
   const doc=await L.getDocument(pdfOpt(buf)).promise;
   const out=[],np=Math.min(doc.numPages,40);
   for(let i=1;i<=np;i++){const tc=await (await doc.getPage(i)).getTextContent();
-   const it=tc.items.filter(x=>x.str&&x.str.trim()).map(x=>({s:x.str,x:x.transform[4],y:x.transform[5],w:x.width||0})).sort((a,b)=>b.y-a.y||a.x-b.x);
-   let row=[],y0=null;const flush=()=>{if(row.length){row.sort((a,b)=>a.x-b.x);let t="",px=null;for(const r of row){t+=(px!==null&&r.x-px>4?" ":"")+r.s;px=r.x+r.w}out.push({t,pg:i})}row=[]};
+   const it=tc.items.filter(x=>x.str).map(x=>({s:x.str,x:x.transform[4],y:x.transform[5],w:x.width||0})).sort((a,b)=>b.y-a.y||a.x-b.x);
+   let row=[],y0=null;const flush=()=>{if(row.length){row.sort((a,b)=>a.x-b.x);let t="",px=null;for(const r of row){t+=(px!==null&&r.x-px>4?" ":"")+r.s;px=r.x+r.w}t=t.replace(/\s+/g," ").trim();if(t)out.push({t,pg:i})}row=[]};
    for(const r of it){if(y0===null||Math.abs(r.y-y0)>3){flush();y0=r.y}row.push(r)}flush()}
   return{lines:out,doc,kind:"PDF",pages:doc.numPages}}
  const X=await needXls();
@@ -623,7 +623,7 @@ const FL=[
  {k:"units",n:"세대·호실 수",L:["총세대수","세대수","호실수","총호실수"],u:"세대",info:1}];
 const rx=s=>new RegExp(s.split("").map(c=>c.replace(/[.*+?^${}()|[\]\\\/]/g,"\\$&")).join("\\s*"),"g");
 const NUM=/(\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?)\s*(㎡|m²|m2|평|%|m|M|대|세대|호|실|층)?/g;
-function extract(lines,src){const C={};const push=(k,v,u,line,pg)=>{(C[k]??=[]);if(!C[k].some(c=>Math.abs(c.v-v)<1e-6))C[k].push({v,u,line:line.slice(0,140),pg,src})};
+function extract(lines,src){const C={};const push=(k,v,u,line,pg)=>{(C[k]??=[]);if(!C[k].some(c=>c.v===v||Math.abs(c.v-v)<1e-6))C[k].push({v,u,line:line.slice(0,140),pg,src})};
  for(const {t,pg} of lines){
   for(const f of FL)for(const lab of f.L){const re=rx(lab);let m;while((m=re.exec(t))){
    const pre=cpt(t.slice(Math.max(0,m.index-8),m.index));if((f.X||[]).some(x=>pre.endsWith(x)))continue;
@@ -634,21 +634,29 @@ function extract(lines,src){const C={};const push=(k,v,u,line,pg)=>{(C[k]??=[]);
     if(f.k==="height"&&(v<3||v>700))continue;if((f.k==="bcr"||f.k==="far")&&(v<=0||v>2000))continue;
     push(f.k,v,un,t,pg);n++}}}
   const dn=t.match(/지\s*하\s*(\d{1,2})\s*층/),up=t.match(/지\s*상\s*(\d{1,3})\s*층/),rf=t.match(/옥\s*탑\s*(\d)\s*층/);
+  for(const[k,labs,ok]of TXF)for(const lab of labs){const m=rx(lab).exec(t);if(!m)continue;
+   let v=t.slice(m.index+m[0].length).replace(/^[\s:：|·\-]+/,"").split(/\s\|\s|\s{3,}/)[0].replace(/\s*\(.*$/,"").trim();
+   if(k==="zone"){const z=ZONES.find(z=>cpt(t).includes(z));if(z)push(k,z,"",t,pg);break}
+   if(v&&ok(v))push(k,v.slice(0,80),"",t,pg);break}
   if(up)push("fUp",+up[1],"층",t,pg);if(dn)push("fDown",+dn[1],"층",t,pg);if(rf)push("fRoof",+rf[1],"층",t,pg)}
  return C}
-const OVK=[["siteBuy","대지면적(매입면적)","㎡"],["bArea","건축면적","㎡"],["gfaUp","지상 연면적","㎡"],["gfaDown","지하 연면적","㎡"],["fUp","지상 층수","층"],["fDown","지하 층수","층"],["fRoof","옥탑 층수","층"],["height","최고 높이","m"]];
+const TXF=[["addr",["대지위치","대지소재지","소재지","대지주소","건축위치","지번주소","사업지위치","위치"],v=>/[가-힣]/.test(v)&&/(시|도|구|군|동|리|읍|면|가)(\s|$|\d)/.test(v)&&/\d/.test(v)],
+ ["zone",["용도지역","지역지구","지역"],()=>1],["name",["공사명","사업명","건축물명칭","건물명칭"],v=>/[가-힣A-Za-z]/.test(v)],["use",["주용도","건축물용도","용도"],v=>/[가-힣]/.test(v)&&!/지역/.test(v)]];
+const TXK=["addr","zone","name","use"];
+const OVK=[["addr","대지위치(지번)",""],["name","사업명",""],["zone","용도지역",""],["use","주용도",""],["siteBuy","대지면적(매입면적)","㎡"],["bArea","건축면적","㎡"],["gfaUp","지상 연면적","㎡"],["gfaDown","지하 연면적","㎡"],["fUp","지상 층수","층"],["fDown","지하 층수","층"],["fRoof","옥탑 층수","층"],["height","최고 높이","m"]];
 const INFO=[["gfaT","연면적 합계","㎡"],["bcr","건폐율(계획)","%"],["far","용적률(계획)","%"],["park","주차대수","대"],["units","세대·호실 수","세대"]];
 let cand={},pick={},undo=null,lastFile=null,lastLines=null;
 function derive(){const g=k=>pick[k]!=null&&pick[k]>=0?cand[k]?.[pick[k]]?.v:undefined;const T_=g("gfaT"),U=g("gfaUp"),D=g("gfaDown");
  const d={};if(T_&&!U&&D)d.gfaUp=T_-D;if(T_&&U&&!D&&T_>U)d.gfaDown=T_-U;return d}
 function applyPicks(){if(!undo)undo=structuredClone(S.ov);const d=derive();
- for(const[k]of OVK){const i=pick[k];if(i!=null&&i>=0&&cand[k]?.[i])S.ov[k]=Math.round(cand[k][i].v*100)/100;else if(d[k]!==undefined)S.ov[k]=Math.round(d[k]*100)/100;else if(undo&&i===-1)S.ov[k]=undo[k]}
- save();if(cur==="overview")buildOverview();render();drawF()}
+ for(const[k]of OVK){const i=pick[k];if(i!=null&&i>=0&&cand[k]?.[i]){const v=cand[k][i].v;S.ov[k]=typeof v==="number"?Math.round(v*100)/100:v}else if(d[k]!==undefined)S.ov[k]=Math.round(d[k]*100)/100;else if(undo&&i===-1)S.ov[k]=undo[k]}
+ save();if(cur==="overview")buildOverview();if($("mAddr"))$("mAddr").value=S.ov.addr||"";render();drawF()}
+const fv=v=>typeof v==="number"?f2(v):String(v??"");
 function drawF(){const d=derive(),tb=$("fT");
  const row=([k,n,u],inf)=>{const c=cand[k]||[],i=pick[k]??(c.length?0:-1),dv=d[k];
-  const opts=c.map((x,j)=>`<option value="${j}"${j===i?" selected":""}>${esc(f2(x.v))} ${esc(u)}${x.src==="Claude"?" · Claude":""}</option>`).join("");
+  const opts=c.map((x,j)=>`<option value="${j}"${j===i?" selected":""}>${esc(fv(x.v))} ${esc(u)}${x.src==="Claude"?" · Claude":""}</option>`).join("");
   const why=i>=0&&c[i]?`${esc(c[i].line)} <span class="src">(${typeof c[i].pg==="number"?c[i].pg+"쪽":esc(c[i].pg)})</span>`:dv!==undefined?"연면적 합계에서 계산":"찾지 못함";
-  return`<tr><td>${n}</td><td>${c.length?`<select data-fk="${k}" aria-label="${n} 후보">${inf?"":`<option value="-1"${i===-1?" selected":""}>적용 안 함</option>`}${opts}</select>`:dv!==undefined?esc(f2(dv))+" "+u:"—"}</td><td class="src">${why}</td><td class="n">${inf?"참고":esc(f2(S.ov[k]))}</td></tr>`};
+  return`<tr><td>${n}</td><td>${c.length?`<select data-fk="${k}" aria-label="${n} 후보">${inf?"":`<option value="-1"${i===-1?" selected":""}>적용 안 함</option>`}${opts}</select>`:dv!==undefined?esc(f2(dv))+" "+u:"—"}</td><td class="src">${why}</td><td class="n">${inf?"참고":esc(fv(S.ov[k]))}</td></tr>`};
  tb.innerHTML=Object.keys(cand).length?`<thead><tr><th>항목</th><th>찾은 값</th><th>근거 (문서의 줄)</th><th class="n">양식 값</th></tr></thead><tbody>${OVK.map(r=>row(r,0)).join("")}${INFO.filter(([k])=>cand[k]).map(r=>row(r,1)).join("")}</tbody>`:"";
  $("fUndo").hidden=!undo;$("fAI").hidden=!(claudeS&&lastFile)}
 async function readFiles(files){const st=$("fStat");cand={};pick={};lastLines=[];
@@ -662,14 +670,14 @@ async function readWithClaude(){const st=$("fStat");if(!claudeS||!lastFile)retur
   if(lastFile.name.toLowerCase().endsWith(".pdf")&&lim.images){const L=await needPdf();const doc=await L.getDocument(pdfOpt(await lastFile.arrayBuffer())).promise;
    for(let i=1;i<=Math.min(doc.numPages,4);i++){const pg=await doc.getPage(i),vp=pg.getViewport({scale:1.6}),cv=document.createElement("canvas");cv.width=vp.width;cv.height=vp.height;await pg.render({canvasContext:cv.getContext("2d"),viewport:vp}).promise;imgs.push(await new Promise(ok=>cv.toBlob(ok,"image/png")))}}
   const text=(lastLines||[]).map(l=>l.t).join("\n").slice(0,30000);
-  const q=`건축 설계 도서(건축개요·면적표)에서 숫자를 뽑아라. JSON 하나만 답하라: {"siteBuy":대지면적㎡,"bArea":건축면적㎡,"gfaT":연면적합계㎡,"gfaUp":지상(용적률산정용)연면적㎡,"gfaDown":지하연면적㎡,"fUp":지상층수,"fDown":지하층수,"fRoof":옥탑층수,"height":최고높이m,"bcr":계획건폐율%,"far":계획용적률%,"park":주차대수,"units":세대·호실수}. 없는 값은 null. 법정 한도가 아니라 계획값을 쓴다.\n\n문서 글자:\n${text||"(글자 없음, 첨부 이미지 참고)"}`;
+  const q=`건축 설계 도서(건축개요·면적표)에서 값을 뽑아라. JSON 하나만 답하라: {"addr":"대지위치 지번 주소(시 구 동 번지)","name":"사업명·공사명","zone":"용도지역","use":"주용도","siteBuy":대지면적㎡,"bArea":건축면적㎡,"gfaT":연면적합계㎡,"gfaUp":지상(용적률산정용)연면적㎡,"gfaDown":지하연면적㎡,"fUp":지상층수,"fDown":지하층수,"fRoof":옥탑층수,"height":최고높이m,"bcr":계획건폐율%,"far":계획용적률%,"park":주차대수,"units":세대·호실수}. 없는 값은 null. 법정 한도가 아니라 계획값을 쓴다.\n\n문서 글자:\n${text||"(글자 없음, 첨부 이미지 참고)"}`;
   const r=await claudeS.json(q,imgs.length?{images:imgs,modelTier:"default"}:{modelTier:"default"});let n=0;
-  for(const[k,v]of Object.entries(r||{})){const x=numOf(v);if(!isFinite(x)||x<=0)continue;(cand[k]??=[]).unshift({v:x,u:"",line:"Claude가 문서에서 읽은 값",pg:"Claude",src:"Claude"});pick[k]=0;n++}
+  for(const[k,v0]of Object.entries(r||{})){if(TXK.includes(k)){const v=String(v0??"").trim();if(!v||v==="null")continue;const z=k==="zone"?ZONES.find(z=>cpt(v).includes(z)):v;if(!z)continue;(cand[k]??=[]).unshift({v:z,u:"",line:"Claude가 문서에서 읽은 값",pg:"Claude",src:"Claude"});pick[k]=0;n++;continue}const v=v0;const x=numOf(v);if(!isFinite(x)||x<=0)continue;(cand[k]??=[]).unshift({v:x,u:"",line:"Claude가 문서에서 읽은 값",pg:"Claude",src:"Claude"});pick[k]=0;n++}
   T(st,`Claude가 ${n}개 항목을 읽어 적용했습니다. 근거 줄과 비교해 확인하세요.`);applyPicks()}
  catch(e){T(st,e?.code==="not_granted"?"Claude 사용이 허용되지 않았습니다.":`Claude로 읽지 못했습니다 (${e?.message||e}).`)}
  $("fAI").disabled=false}
 $("ovF").innerHTML=`<fieldset><legend>도면·건축개요 파일 첨부 (PDF·엑셀)</legend>
- <p class="d">건축개요, 허가 도서, 면적표 같은 PDF나 엑셀(xlsx·xls·csv)을 넣으면 대지면적·건축면적·지상/지하 연면적·층수·높이를 찾아 아래 칸에 바로 적용합니다. 후보가 여럿이면 목록에서 바꾸고, 틀리면 되돌리세요. 파일은 이 브라우저 안에서만 읽습니다.</p>
+ <p class="d">건축개요, 허가 도서, 면적표 같은 PDF나 엑셀(xlsx·xls·csv)을 넣으면 대지위치(지번)·사업명·용도지역·주용도와 대지면적·건축면적·지상/지하 연면적·층수·높이를 찾아 아래 칸에 바로 적용합니다. 후보가 여럿이면 목록에서 바꾸고, 틀리면 되돌리세요. 파일은 이 브라우저 안에서만 읽습니다.</p>
  <label class="drop" id="dropF"><input type="file" id="fileF" accept=".pdf,.xlsx,.xls,.csv" multiple><span>파일 선택 또는 여기에 끌어다 놓기</span></label>
  <p class="d" id="fStat"></p><div class="scroll"><table class="t" id="fT"></table></div>
  <div class="tools"><button type="button" class="sm" id="fUndo" hidden>적용 되돌리기</button><button type="button" class="sm" id="fAI" hidden>Claude로 다시 읽기</button></div></fieldset>`;
@@ -685,7 +693,7 @@ const GM={apt:"apt",ot:"ot",nb:"rt",of:"of",ki:"of"};
 const MD={r:1,months:24,yr:null,top:25,coll:1,dongs:"",stats:null,src:"",mode:""};
 const M=()=>{S.mkt=Object.assign({},MD,S.mkt||{});return S.mkt};
 let TX=[],files=[];
-function siteDong(){const t=String(S.ov.addr||"").split(/\s+/);let d="";for(const w of t)if(/^[가-힣0-9]+(동|가|리)$/.test(w))d=w;return d}
+function siteDong(){const a=String(S.ov.addr||"").replace(/(특별시|광역시|특별자치시|특별자치도|[가-힣]+도(?=[가-힣]))/g,"$1 ").replace(/([가-힣]+(시|군|구))(?=[가-힣])/g,"$1 ").replace(/([가-힣]+[0-9]*(동|가|리))(?=\s*\d)/g,"$1 ");let d="";for(const w of a.split(/\s+/))if(/^[가-힣0-9]+(동|가|리)$/.test(w))d=w;return d}
 function parseTx(rows,fname,force){let h=rows.findIndex(r=>r.some(c=>cpt(c).includes("거래금액")));if(h<0)return[];
  const H=rows[h].map(cpt),pre=cpt(rows.slice(0,h).flat().join(" ")+fname);
  const ix=(...n)=>H.findIndex(c=>n.some(x=>c.includes(x)));
