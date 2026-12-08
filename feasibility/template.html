@@ -581,8 +581,11 @@ show();
 const V="vendor/",PYK=3.305785;
 const loadS=src=>new Promise((ok,no)=>{const s=document.createElement("script");s.src=src;s.onload=ok;s.onerror=()=>no(new Error(src+" 를 불러오지 못했습니다"));document.head.appendChild(s)});
 let pdfP=null,xlsP=null;
-const needPdf=()=>pdfP??=loadS(V+"pdf.min.js").then(()=>{pdfjsLib.GlobalWorkerOptions.workerSrc=V+"pdf.worker.min.js";return pdfjsLib});
-const needXls=()=>xlsP??=loadS(V+"xlsx.full.min.js").then(()=>XLSX);
+/* 같은 폴더의 vendor/ 사본을 먼저 쓰고, 없으면 cdnjs에서 받는다 */
+const CDN="https://cdnjs.cloudflare.com/ajax/libs/";let cmapOK=false;
+const needPdf=()=>pdfP??=loadS(V+"pdf.min.js").then(()=>{cmapOK=true;pdfjsLib.GlobalWorkerOptions.workerSrc=V+"pdf.worker.min.js";return pdfjsLib},()=>loadS(CDN+"pdf.js/3.11.174/pdf.min.js").then(()=>{pdfjsLib.GlobalWorkerOptions.workerSrc=CDN+"pdf.js/3.11.174/pdf.worker.min.js";return pdfjsLib}));
+const needXls=()=>xlsP??=loadS(V+"xlsx.full.min.js").catch(()=>loadS(CDN+"xlsx/0.18.5/xlsx.full.min.js")).then(()=>XLSX);
+const pdfOpt=buf=>Object.assign({data:new Uint8Array(buf)},cmapOK?{cMapUrl:new URL(V+"cmaps/",location.href).href,cMapPacked:true}:{});
 const T=(el,t)=>{el.textContent=t};
 const numOf=s=>{const v=parseFloat(String(s??"").replace(/,/g,""));return isFinite(v)?v:NaN};
 const cpt=s=>String(s??"").replace(/\s+/g,"");
@@ -593,7 +596,7 @@ let claudeS=null;(async()=>{try{if(window.claude?.use){claudeS=await claude.use(
 async function linesOf(file){
  const buf=await file.arrayBuffer(),nm=file.name.toLowerCase();
  if(nm.endsWith(".pdf")){const L=await needPdf();
-  const doc=await L.getDocument({data:new Uint8Array(buf),cMapUrl:new URL(V+"cmaps/",location.href).href,cMapPacked:true}).promise;
+  const doc=await L.getDocument(pdfOpt(buf)).promise;
   const out=[],np=Math.min(doc.numPages,40);
   for(let i=1;i<=np;i++){const tc=await (await doc.getPage(i)).getTextContent();
    const it=tc.items.filter(x=>x.str&&x.str.trim()).map(x=>({s:x.str,x:x.transform[4],y:x.transform[5],w:x.width||0})).sort((a,b)=>b.y-a.y||a.x-b.x);
@@ -656,7 +659,7 @@ async function readFiles(files){const st=$("fStat");cand={};pick={};lastLines=[]
  for(const k in cand)pick[k]=0;undo=null;if(Object.keys(cand).length)applyPicks();else drawF()}
 async function readWithClaude(){const st=$("fStat");if(!claudeS||!lastFile)return;$("fAI").disabled=true;
  try{T(st,"Claude가 문서를 읽는 중…");const lim=await claudeS.limits?.().catch(()=>({}))||{};let imgs=[];
-  if(lastFile.name.toLowerCase().endsWith(".pdf")&&lim.images){const L=await needPdf();const doc=await L.getDocument({data:new Uint8Array(await lastFile.arrayBuffer()),cMapUrl:new URL(V+"cmaps/",location.href).href,cMapPacked:true}).promise;
+  if(lastFile.name.toLowerCase().endsWith(".pdf")&&lim.images){const L=await needPdf();const doc=await L.getDocument(pdfOpt(await lastFile.arrayBuffer())).promise;
    for(let i=1;i<=Math.min(doc.numPages,4);i++){const pg=await doc.getPage(i),vp=pg.getViewport({scale:1.6}),cv=document.createElement("canvas");cv.width=vp.width;cv.height=vp.height;await pg.render({canvasContext:cv.getContext("2d"),viewport:vp}).promise;imgs.push(await new Promise(ok=>cv.toBlob(ok,"image/png")))}}
   const text=(lastLines||[]).map(l=>l.t).join("\n").slice(0,30000);
   const q=`건축 설계 도서(건축개요·면적표)에서 숫자를 뽑아라. JSON 하나만 답하라: {"siteBuy":대지면적㎡,"bArea":건축면적㎡,"gfaT":연면적합계㎡,"gfaUp":지상(용적률산정용)연면적㎡,"gfaDown":지하연면적㎡,"fUp":지상층수,"fDown":지하층수,"fRoof":옥탑층수,"height":최고높이m,"bcr":계획건폐율%,"far":계획용적률%,"park":주차대수,"units":세대·호실수}. 없는 값은 null. 법정 한도가 아니라 계획값을 쓴다.\n\n문서 글자:\n${text||"(글자 없음, 첨부 이미지 참고)"}`;
