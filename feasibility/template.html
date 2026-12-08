@@ -12,11 +12,12 @@
 /* VOICE work: the FS workbook a 시행사 team fills in, turned into one linked form
    IDEA the FS sheets as tabs (개요·면적 → 상품 → 분양 → 사업비 → 세금 → 금융 → 수지 → 현금흐름), every number flows forward
    PICTURE result tab: revenue/cost stack and a monthly loan-balance and cumulative-cash chart; KPI strip always on top
-   COLOUR black and white, mint KPI field; red for loss and failed checks
+   COLOUR black ground (always dark, at the user's request), mint KPI type; red for loss and failed checks
    TYPE Space Grotesk 700 figures + Noto Sans KR text
    LAYOUT sticky mint KPI strip, tab row, one wide form column; phone: same order, tables scroll sideways */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a0a0a);--ink:light-dark(#0b0b0b,#f1f1f1);--mute:light-dark(#5a5a5a,#a3a3a3);--line:light-dark(#0b0b0b1f,#ffffff24);--field:light-dark(#b8f5d0,#0f1d15);--fink:light-dark(#0b0b0b,#b8f5d0);--mint:#b8f5d0;--neg:light-dark(#c8102e,#ff6b81);--panel:light-dark(#f6f6f5,#141414)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:dark;--bg:light-dark(#ffffff,#0a0a0a);--ink:light-dark(#0b0b0b,#f1f1f1);--mute:light-dark(#5a5a5a,#a3a3a3);--line:light-dark(#0b0b0b1f,#ffffff24);--field:light-dark(#b8f5d0,#0f1d15);--fink:light-dark(#0b0b0b,#b8f5d0);--mint:#b8f5d0;--neg:light-dark(#c8102e,#ff6b81);--panel:light-dark(#f6f6f5,#141414)}
+:root,:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+select option{background:#141414;color:#f1f1f1}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:150px}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,"Noto Sans KR",system-ui,sans-serif;overflow-x:clip;word-break:keep-all}
