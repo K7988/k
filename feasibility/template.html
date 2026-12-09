@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>사업성 분석 양식</title>
-<meta name="claude:search" content="부동산 개발사업 사업성 분석 양식. 개요·면적, 상품별 면적표, 공기 산식, 도면·개요 PDF·엑셀 첨부 시 면적 자동 반영, 공공데이터 실거래가 API·실거래 파일로 주변 시세 집계, 분양 일정과 계약금·중도금·잔금 수금, 사업비 항목(평당·요율·1식·월액), 법정 세금·부담금, 자기자본·브릿지론·PF를 직접 입력하면 월별 현금흐름에서 이자를 계산해 수지표, IRR, 민감도, 검증 경고를 만듭니다. 엑셀 FS(AREA·FS·SALE·CF 시트)를 하나로 옮긴 탭형 계산 양식입니다.">
+<meta name="claude:search" content="부동산 개발사업 사업성 분석 양식. 개요·면적, 상품별 면적표, 공기 산식, 공공데이터 실거래가 API·실거래 파일로 주변 시세 집계, 분양 일정과 계약금·중도금·잔금 수금, 사업비 항목(평당·요율·1식·월액), 법정 세금·부담금, 자기자본·브릿지론·PF를 직접 입력하면 월별 현금흐름에서 이자를 계산해 수지표, IRR, 민감도, 검증 경고를 만듭니다. 엑셀 FS(AREA·FS·SALE·CF 시트)를 하나로 옮긴 탭형 계산 양식입니다.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Noto+Sans+KR:wght@400;500;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
@@ -151,8 +151,8 @@ svg text{font:12.5px Inter,"Noto Sans KR",sans-serif;fill:var(--ink);paint-order
 <header class="pad"><div class="wrap">
   <h1>사업성 분석 양식</h1>
   <p class="lede">개요·면적부터 현금흐름까지 탭 순서대로 채우면 모든 값이 다음 탭으로 이어집니다. 금액 억원, 단가 만원/평, 면적 ㎡(평 병기), 1평 = 3.3058㎡.</p>
-  <p class="legend"><span><i style="background:var(--req)"></i>필수 입력</span><span><i style="background:var(--ref)"></i>근거 기준값 (세율·요율·단가 등, 고칠 수 있음)</span><span><i style="background:var(--bg)"></i>첨부 파일에서 가져온 값</span></p>
-  <div class="quick"><label class="drop big" id="qDrop"><input type="file" id="qFile" accept=".pdf,.xlsx,.xls,.csv" multiple><span><b>건축개요 올리기</b> · 개요와 면적표를 읽어 채우고, 주변 실거래가로 분양가를 잡은 뒤 바로 수지 결과를 보여 줍니다.</span></label><p class="d" id="qStat"></p></div>
+  <p class="legend"><span><i style="background:var(--req)"></i>필수 입력</span><span><i style="background:var(--ref)"></i>근거 기준값 (세율·요율·단가 등, 고칠 수 있음)</span></p>
+  <div class="quick"><button type="button" id="qGo">주변 시세 불러와 결과 보기</button> <span class="d">개요·면적표·토지비를 입력한 뒤 누르면 주변 실거래가로 분양가를 잡고 수지 결과로 이동합니다.</span><p class="d" id="qStat"></p></div>
 </div></header>
 <div class="kpi" id="kpiBar"><div class="wrap" id="kpi"></div></div>
 <nav class="tabs" aria-label="양식 단계"><div class="wrap" id="tabs"></div></nav>
@@ -160,7 +160,7 @@ svg text{font:12.5px Inter,"Noto Sans KR",sans-serif;fill:var(--ink);paint-order
 
 <section data-tab="overview">
   <h2>1. 개요·면적</h2>
-  <p>건축개요는 모두 직접 입력하거나, 도면·개요 PDF·엑셀을 첨부해 면적을 자동으로 채웁니다. 연면적은 지상·지하를 따로 넣고, 건폐율·용적률·평 환산은 자동입니다.</p>
+  <p>건축개요와 분양 면적표는 모두 직접 입력합니다. 연면적은 지상·지하를 따로 넣고, 건폐율·용적률·평 환산은 자동입니다.</p>
   <div id="ovNote"></div>
   <div id="ovF"></div>
   <div class="grid2"><div id="ovA"></div><div id="ovB"></div></div>
@@ -169,7 +169,7 @@ svg text{font:12.5px Inter,"Noto Sans KR",sans-serif;fill:var(--ink);paint-order
 
 <section data-tab="products">
   <h2>2. 상품·분양가</h2>
-  <p>상품(타입)마다 세대수와 전용·공용·기타공용·주차장 면적을 넣습니다. 개요 탭에 면적표가 든 PDF·엑셀을 첨부하면 상품 목록과 면적이 자동으로 채워지고, 그 뒤에도 직접 고칠 수 있습니다. 분양가는 시세 하한 −20%부터 상한 +30% 범위 안에서 움직입니다. 공사비는 상품별 계약면적 비중으로 연면적을 나눠 계산합니다.</p>
+  <p>상품(타입)마다 세대수와 전용·공용·기타공용·주차장 면적을 넣습니다. 면적은 개요 탭 맨 아래 분양 면적표에서 넣어도 되고, 두 곳은 같은 값입니다. 분양가는 시세 하한 −20%부터 상한 +30% 범위 안에서 움직입니다. 공사비는 상품별 계약면적 비중으로 연면적을 나눠 계산합니다.</p>
   <div id="mkt"></div>
   <div class="tools"><button type="button" id="addProd">상품 추가</button></div>
   <div id="rule" class="rulebox"></div>
@@ -436,7 +436,7 @@ const chk=(p,l)=>`<div class="row t"><label for="${id(p)}">${l}</label><input id
 const out=(k,cls="d")=>`<p class="${cls}" data-o="${k}"></p>`;
 
 function buildOverview(){buildOvGrid();
- $("ovNote").innerHTML=`<div class="note">${isSample()?"<b>지금 보이는 개요·면적표 값은 예시입니다.</b> ":""}모든 칸은 직접 입력할 수 있습니다. 파일을 못 읽으면 아래 칸과 맨 아래 분양 면적표에 바로 입력하세요. <button type="button" class="sm" id="ovClear">개요·면적표 비우고 직접 입력</button></div>`;
+ $("ovNote").innerHTML=`<div class="note">${isSample()?"<b>지금 보이는 개요·면적표 값은 예시입니다.</b> ":""}건축개요·대지·규모 칸과 맨 아래 분양 면적표에 직접 입력하세요. <button type="button" class="sm" id="ovClear">개요·면적표 비우고 직접 입력</button></div>`;
  $("ovA").innerHTML=`<fieldset><legend>건축개요</legend>${txt("ov.name","사업명")}${txt("ov.addr","대지위치 (지번: 시 구 동 번지)")}${txt("ov.use","주용도")}${sel("ov.zone","용도지역",ZONES.map(z=>[z,z]))}${txt("ov.district","지역지구·특이사항")}${sel("ov.region","광역교통 권역",[["cap","수도권"],["big","지방 대도시권"],["etc","그 밖의 지역"]])}${sel("ov.struct","구조",[["철근콘크리트구조(RC)","철근콘크리트구조(RC)"],["철골구조(S)","철골구조(S)"],["철골철근콘크리트구조(SRC)","철골철근콘크리트구조(SRC)"]])}</fieldset>
  <fieldset><legend>대지</legend>${num("ov.siteBuy","매입면적","㎡",.1)}${num("ov.siteExcl","제외면적(도로·공원 등)","㎡",.1)}${out("ov-site")}</fieldset>`;
  $("ovB").innerHTML=`<fieldset><legend>규모</legend>${num("ov.fUp","지상 층수","층")}${num("ov.fDown","지하 층수","층")}${num("ov.fRoof","옥탑 층수","층")}${num("ov.height","최고 높이","m",.1)}${num("ov.bArea","건축면적","㎡",.1)}${num("ov.gfaUp","지상 연면적","㎡",.1)}${num("ov.gfaDown","지하 연면적","㎡",.1)}${out("ov-scale")}</fieldset>
@@ -482,7 +482,7 @@ function buildFinance(){
  $("finB").innerHTML=`<fieldset><legend>조달 결과</legend><div data-o="finout"></div></fieldset>`;
 }
 function buildOvGrid(){const el=$("ovG");if(!el)return;
- el.innerHTML=`<fieldset><legend>분양 면적표 (타입별·층별)</legend><p class="d">엑셀 면적 배분표를 올리면 주거(공동주택·오피스텔)는 타입별로, 근생·업무 등은 층별로 묶여 여기에 채워집니다(면적은 세대·실당 평균). 파일을 못 읽거나 값이 틀리면 직접 넣으세요. 상품 탭과 같은 값이라 어느 쪽에서 고쳐도 함께 바뀝니다. 분양가·공사비 단가는 상품 탭에서 넣습니다.</p>
+ el.innerHTML=`<fieldset><legend>분양 면적표 (타입별·층별)</legend><p class="d">한 줄이 상품 하나입니다. 주거(공동주택·오피스텔)는 타입별로, 근생·업무 등은 층별로 한 줄씩 넣고 면적은 세대·실당 값을 넣으세요. 이름은 용도·층·전용면적으로 자동으로 붙습니다. 상품 탭과 같은 값이라 어느 쪽에서 고쳐도 함께 바뀝니다. 분양가·공사비 단가는 상품 탭에서 넣습니다.</p>
  <div class="scroll"><table class="t og"><thead><tr><th>층</th><th>용도</th><th>구분</th><th>세대(실)수</th><th>전용 ㎡</th><th>공용 ㎡</th><th>기타공용 ㎡</th><th>주차장 ㎡</th><th>계약 ㎡</th><th></th></tr></thead><tbody>${S.prods.map((p,i)=>`<tr>
  <td><input aria-label="층" class="fl" data-p="prods.${i}.fl" placeholder="—" value="${esc(p.fl||"")}"></td>
  <td><select aria-label="용도" data-p="prods.${i}.grp" data-s="1">${Object.entries(GRP).map(([k,g])=>`<option value="${k}"${p.grp===k?" selected":""}>${g.n}</option>`).join("")}</select></td>
@@ -880,7 +880,7 @@ async function readWithClaude(){const st=$("fStat");if(!claudeS||!lastFile)retur
   if(Array.isArray(r?.prods)){const L=r.prods.map(x=>({name:String(x.name||"").slice(0,40),grp:useOf(x.use||"")||useOf(x.name||"")||"apt",units:numOf(x.units)>0?numOf(x.units):1,excl:numOf(x.excl),com:numOf(x.com)||0,oth:numOf(x.oth)||0,park:numOf(x.park)||0,ctr:numOf(x.ctr)||0})).filter(x=>x.name&&x.excl>0);if(L.length){prodUndo=null;applyProds(L);drawF()}}}
  catch(e){T(st,e?.code==="not_granted"?"Claude 사용이 허용되지 않았습니다.":`Claude로 읽지 못했습니다 (${e?.message||e}).`)}
  $("fAI").disabled=false}
-$("ovF").innerHTML=`<fieldset><legend>도면·건축개요 파일 첨부 (PDF·엑셀)</legend>
+$("ovF").hidden=true;$("ovF").innerHTML=`<fieldset><legend>도면·건축개요 파일 첨부 (PDF·엑셀)</legend>
  <p class="d">건축개요, 허가 도서, 면적표 같은 PDF나 엑셀(xlsx·xls·csv)을 넣으면 대지위치(지번)·사업명·용도지역·주용도, 대지면적·건축면적·지상/지하 연면적·층수·높이, 그리고 면적표의 분양 상품(타입별 세대수·전용·공용·기타공용·주차장)을 찾아 개요와 상품 탭에 바로 적용합니다. 후보가 여럿이면 목록에서 바꾸고, 틀리면 되돌리세요. 파일은 이 브라우저 안에서만 읽습니다.</p>
  <div class="drop fbox" id="dropF"><input type="file" id="fileF" class="vh" accept=".pdf,.xlsx,.xls,.csv" multiple><button type="button" class="sm" id="fPick">파일 선택</button><span id="fHint">선택된 파일 없음 · 여기에 끌어다 놓아도 됩니다</span><ul class="flist" id="fList"></ul></div>
  <div class="tools"><button type="button" class="sm" id="fClr" hidden>올린 파일 모두 삭제</button></div>
@@ -1031,14 +1031,14 @@ $("mFetch").addEventListener("click",fetchApi);
 $("mApiKey").addEventListener("change",e=>{try{localStorage.setItem("feas-molit",e.target.value.trim())}catch(x){}});
 $("mkt").addEventListener("input",e=>{if(e.target.id==="mAddr"||e.target.id==="mLawd")setTimeout(showCodes)});
 $("mClear").addEventListener("click",()=>{TX=[];files=[];lastSel=[];M().stats=null;save();T($("mStat"),"거래 자료를 비웠습니다.");drawM()});
-async function quick(files){const q=$("qStat");T(q,"읽는 중…");
- await readFiles(files);const nP=prodLog.length,nO=Object.keys(cand).length;
+async function quick(){const q=$("qStat");
  let mk="";const key=($("mApiKey").value||"").trim();
  if(key&&codesNow().length){T(q,"주변 실거래가 불러오는 중…");await fetchApi();mk=$("mStat").textContent}else mk=key?"주소에서 시군구를 찾지 못해 시세는 건너뜀":"공공데이터포털 인증키가 없어 시세는 건너뜀 (2 상품·분양가 탭에 키 입력)";
  const m=calc();location.hash="result";
- T(q,`개요 ${nO}개 항목 · 분양 상품 ${nP}개 적용 · ${mk.slice(0,160)} → 세전 이익 ${won(m.pre)} (매출이익률 ${pc(m.ros)}). 토지비는 입력값(${S.land.mode==="unit"?`매입 평당 ${f0(S.land.unit)}만원`:`총액 ${f0(S.land.total)}억`})을 썼으니 확인하세요.`)}
-$("qFile").addEventListener("change",e=>{if(e.target.files.length)quick([...e.target.files]);e.target.value=""});
-$("qDrop").addEventListener("dragover",e=>e.preventDefault());$("qDrop").addEventListener("drop",e=>{e.preventDefault();if(e.dataTransfer.files.length)quick([...e.dataTransfer.files])});
+ T(q,`${mk.slice(0,160)} → 세전 이익 ${won(m.pre)} (매출이익률 ${pc(m.ros)}). 토지비는 입력값(${S.land.mode==="unit"?`매입 평당 ${f0(S.land.unit)}만원`:`총액 ${f0(S.land.total)}억`})을 썼으니 확인하세요.`)}
+$("qGo").addEventListener("click",async e=>{e.target.disabled=true;try{await quick()}finally{e.target.disabled=false}});
+/* 파일 첨부를 없앴으므로 예전에 가져온 값 표시(검정 칸)도 지운다 */
+S.imp={};for(const p of S.prods)delete p.imp;save();tagAll();
 M();drawM();showCodes();if(M().stats)T($("mStat"),"저장된 집계입니다. 파일을 다시 넣으면 새로 계산합니다.");
 tagAll();
 }
