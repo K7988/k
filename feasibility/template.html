@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>사업성 분석 양식</title>
-<meta name="claude:search" content="부동산 개발사업 사업성 분석 양식. 개요·면적, 상품별 면적표, 공기 산식, 도면·개요 PDF·엑셀 첨부 시 면적 자동 반영, 실거래 자료로 주변 시세 집계, 분양 일정과 계약금·중도금·잔금 수금, 사업비 항목(평당·요율·1식·월액), 법정 세금·부담금, 자기자본·브릿지론·PF를 직접 입력하면 월별 현금흐름에서 이자를 계산해 수지표, IRR, 민감도, 검증 경고를 만듭니다. 엑셀 FS(AREA·FS·SALE·CF 시트)를 하나로 옮긴 탭형 계산 양식입니다.">
+<meta name="claude:search" content="부동산 개발사업 사업성 분석 양식. 개요·면적, 상품별 면적표, 공기 산식, 도면·개요 PDF·엑셀 첨부 시 면적 자동 반영, 공공데이터 실거래가 API·실거래 파일로 주변 시세 집계, 분양 일정과 계약금·중도금·잔금 수금, 사업비 항목(평당·요율·1식·월액), 법정 세금·부담금, 자기자본·브릿지론·PF를 직접 입력하면 월별 현금흐름에서 이자를 계산해 수지표, IRR, 민감도, 검증 경고를 만듭니다. 엑셀 FS(AREA·FS·SALE·CF 시트)를 하나로 옮긴 탭형 계산 양식입니다.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Noto+Sans+KR:wght@400;500;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
@@ -668,7 +668,7 @@ function derive(){const g=k=>pick[k]!=null&&pick[k]>=0?cand[k]?.[pick[k]]?.v:und
  const d={};if(T_&&!U&&D)d.gfaUp=T_-D;if(T_&&U&&!D&&T_>U)d.gfaDown=T_-U;return d}
 function applyPicks(){if(!undo){undo=structuredClone(S.ov);impUndo=structuredClone(S.imp||{})}const d=derive();S.imp=Object.assign({},impUndo);
  for(const[k]of OVK){const i=pick[k];if(i!=null&&i>=0&&cand[k]?.[i]){const v=cand[k][i].v;S.ov[k]=typeof v==="number"?Math.round(v*100)/100:v;S.imp["ov."+k]=1}else if(d[k]!==undefined){S.ov[k]=Math.round(d[k]*100)/100;S.imp["ov."+k]=1}else if(undo&&i===-1)S.ov[k]=undo[k]}
- save();if(cur==="overview")buildOverview();if($("mAddr"))$("mAddr").value=S.ov.addr||"";tagAll();render();drawF()}
+ save();if(cur==="overview")buildOverview();if($("mAddr"))$("mAddr").value=S.ov.addr||"";showCodes();tagAll();render();drawF()}
 const fv=v=>typeof v==="number"?f2(v):String(v??"");
 function drawF(){const d=derive(),tb=$("fT");
  const row=([k,n,u],inf)=>{const c=cand[k]||[],i=pick[k]??(c.length?0:-1),dv=d[k];
@@ -706,6 +706,46 @@ $("fUndo").addEventListener("click",()=>{if(undo){S.ov=undo;S.imp=impUndo||{};un
 $("fAI").addEventListener("click",readWithClaude);
 
 /* ---------- 주변 시세 (실거래가) ---------- */
+/* 공공데이터포털 실거래가 API (아파트·오피스텔·상업업무용 매매) */
+const SGG="11110 서울특별시 종로구;11140 서울특별시 중구;11170 서울특별시 용산구;11200 서울특별시 성동구;11215 서울특별시 광진구;11230 서울특별시 동대문구;11260 서울특별시 중랑구;11290 서울특별시 성북구;11305 서울특별시 강북구;11320 서울특별시 도봉구;11350 서울특별시 노원구;11380 서울특별시 은평구;11410 서울특별시 서대문구;11440 서울특별시 마포구;11470 서울특별시 양천구;11500 서울특별시 강서구;11530 서울특별시 구로구;11545 서울특별시 금천구;11560 서울특별시 영등포구;11590 서울특별시 동작구;11620 서울특별시 관악구;11650 서울특별시 서초구;11680 서울특별시 강남구;11710 서울특별시 송파구;11740 서울특별시 강동구;12110 전라남도 목포시;12130 전라남도 여수시;12150 전라남도 순천시;12170 전라남도 나주시;12190 전라남도 광양시;12210 광주광역시 동구;12240 광주광역시 서구;12270 광주광역시 남구;12300 광주광역시 북구;12330 광주광역시 광산구;12710 전라남도 담양군;12720 전라남도 곡성군;12730 전라남도 구례군;12740 전라남도 고흥군;12750 전라남도 보성군;12760 전라남도 화순군;12770 전라남도 장흥군;12780 전라남도 강진군;12790 전라남도 해남군;12800 전라남도 영암군;12810 전라남도 무안군;12820 전라남도 함평군;12830 전라남도 영광군;12840 전라남도 장성군;12850 전라남도 완도군;12860 전라남도 진도군;12870 전라남도 신안군;26110 부산광역시 중구;26140 부산광역시 서구;26170 부산광역시 동구;26200 부산광역시 영도구;26230 부산광역시 부산진구;26260 부산광역시 동래구;26290 부산광역시 남구;26320 부산광역시 북구;26350 부산광역시 해운대구;26380 부산광역시 사하구;26410 부산광역시 금정구;26440 부산광역시 강서구;26470 부산광역시 연제구;26500 부산광역시 수영구;26530 부산광역시 사상구;26710 부산광역시 기장군;27110 대구광역시 중구;27140 대구광역시 동구;27170 대구광역시 서구;27200 대구광역시 남구;27230 대구광역시 북구;27260 대구광역시 수성구;27290 대구광역시 달서구;27710 대구광역시 달성군;27720 대구광역시 군위군;28125 인천광역시 제물포구;28155 인천광역시 영종구;28177 인천광역시 미추홀구;28185 인천광역시 연수구;28200 인천광역시 남동구;28237 인천광역시 부평구;28245 인천광역시 계양구;28275 인천광역시 서해구;28290 인천광역시 검단구;28710 인천광역시 강화군;28720 인천광역시 옹진군;30110 대전광역시 동구;30140 대전광역시 중구;30170 대전광역시 서구;30200 대전광역시 유성구;30230 대전광역시 대덕구;31110 울산광역시 중구;31140 울산광역시 남구;31170 울산광역시 동구;31200 울산광역시 북구;31710 울산광역시 울주군;36110 세종특별자치시;41111 경기도 수원시 장안구;41113 경기도 수원시 권선구;41115 경기도 수원시 팔달구;41117 경기도 수원시 영통구;41131 경기도 성남시 수정구;41133 경기도 성남시 중원구;41135 경기도 성남시 분당구;41150 경기도 의정부시;41171 경기도 안양시 만안구;41173 경기도 안양시 동안구;41192 경기도 부천시 원미구;41194 경기도 부천시 소사구;41196 경기도 부천시 오정구;41210 경기도 광명시;41220 경기도 평택시;41250 경기도 동두천시;41271 경기도 안산시 상록구;41273 경기도 안산시 단원구;41281 경기도 고양시 덕양구;41285 경기도 고양시 일산동구;41287 경기도 고양시 일산서구;41290 경기도 과천시;41310 경기도 구리시;41360 경기도 남양주시;41370 경기도 오산시;41390 경기도 시흥시;41410 경기도 군포시;41430 경기도 의왕시;41450 경기도 하남시;41461 경기도 용인시 처인구;41463 경기도 용인시 기흥구;41465 경기도 용인시 수지구;41480 경기도 파주시;41500 경기도 이천시;41550 경기도 안성시;41570 경기도 김포시;41591 경기도 화성시 만세구;41593 경기도 화성시 효행구;41595 경기도 화성시 병점구;41597 경기도 화성시 동탄구;41610 경기도 광주시;41630 경기도 양주시;41650 경기도 포천시;41670 경기도 여주시;41800 경기도 연천군;41820 경기도 가평군;41830 경기도 양평군;43111 충청북도 청주시 상당구;43112 충청북도 청주시 서원구;43113 충청북도 청주시 흥덕구;43114 충청북도 청주시 청원구;43130 충청북도 충주시;43150 충청북도 제천시;43720 충청북도 보은군;43730 충청북도 옥천군;43740 충청북도 영동군;43745 충청북도 증평군;43750 충청북도 진천군;43760 충청북도 괴산군;43770 충청북도 음성군;43800 충청북도 단양군;44131 충청남도 천안시 동남구;44133 충청남도 천안시 서북구;44150 충청남도 공주시;44180 충청남도 보령시;44200 충청남도 아산시;44210 충청남도 서산시;44230 충청남도 논산시;44250 충청남도 계룡시;44270 충청남도 당진시;44710 충청남도 금산군;44760 충청남도 부여군;44770 충청남도 서천군;44790 충청남도 청양군;44800 충청남도 홍성군;44810 충청남도 예산군;44825 충청남도 태안군;47111 경상북도 포항시 남구;47113 경상북도 포항시 북구;47130 경상북도 경주시;47150 경상북도 김천시;47170 경상북도 안동시;47190 경상북도 구미시;47210 경상북도 영주시;47230 경상북도 영천시;47250 경상북도 상주시;47280 경상북도 문경시;47290 경상북도 경산시;47730 경상북도 의성군;47750 경상북도 청송군;47760 경상북도 영양군;47770 경상북도 영덕군;47820 경상북도 청도군;47830 경상북도 고령군;47840 경상북도 성주군;47850 경상북도 칠곡군;47900 경상북도 예천군;47920 경상북도 봉화군;47930 경상북도 울진군;47940 경상북도 울릉군;48121 경상남도 창원시 의창구;48123 경상남도 창원시 성산구;48125 경상남도 창원시 마산합포구;48127 경상남도 창원시 마산회원구;48129 경상남도 창원시 진해구;48170 경상남도 진주시;48220 경상남도 통영시;48240 경상남도 사천시;48250 경상남도 김해시;48270 경상남도 밀양시;48310 경상남도 거제시;48330 경상남도 양산시;48720 경상남도 의령군;48730 경상남도 함안군;48740 경상남도 창녕군;48820 경상남도 고성군;48840 경상남도 남해군;48850 경상남도 하동군;48860 경상남도 산청군;48870 경상남도 함양군;48880 경상남도 거창군;48890 경상남도 합천군;50110 제주특별자치도 제주시;50130 제주특별자치도 서귀포시;51110 강원특별자치도 춘천시;51130 강원특별자치도 원주시;51150 강원특별자치도 강릉시;51170 강원특별자치도 동해시;51190 강원특별자치도 태백시;51210 강원특별자치도 속초시;51230 강원특별자치도 삼척시;51720 강원특별자치도 홍천군;51730 강원특별자치도 횡성군;51750 강원특별자치도 영월군;51760 강원특별자치도 평창군;51770 강원특별자치도 정선군;51780 강원특별자치도 철원군;51790 강원특별자치도 화천군;51800 강원특별자치도 양구군;51810 강원특별자치도 인제군;51820 강원특별자치도 고성군;51830 강원특별자치도 양양군;52111 전북특별자치도 전주시 완산구;52113 전북특별자치도 전주시 덕진구;52130 전북특별자치도 군산시;52140 전북특별자치도 익산시;52180 전북특별자치도 정읍시;52190 전북특별자치도 남원시;52210 전북특별자치도 김제시;52710 전북특별자치도 완주군;52720 전북특별자치도 진안군;52730 전북특별자치도 무주군;52740 전북특별자치도 장수군;52750 전북특별자치도 임실군;52770 전북특별자치도 순창군;52790 전북특별자치도 고창군;52800 전북특별자치도 부안군".split(";").map(x=>{const i=x.indexOf(" ");return{c:x.slice(0,i),n:x.slice(i+1)}});
+const SDK=[["서울","서울"],["부산","부산"],["대구","대구"],["인천","인천"],["전남광주","광주전남"],["광주","광주"],["대전","대전"],["울산","울산"],["세종","세종"],["경기","경기"],["강원","강원"],["충청북","충북"],["충북","충북"],["충청남","충남"],["충남","충남"],["전라북","전북"],["전북","전북"],["전라남","전남"],["전남","전남"],["경상북","경북"],["경북","경북"],["경상남","경남"],["경남","경남"],["제주","제주"]];
+const sdOf=s=>{const c=cpt(s);for(const[p,k]of SDK)if(c.startsWith(p))return k;return""};
+const toks=a=>String(a||"").replace(/(특별자치시|특별자치도|특별시|광역시|[가-힣]{1,4}도)(?=[가-힣])/g,"$1 ").replace(/([가-힣]+?(시|군|구))(?=[가-힣]{2,}(시|군|구|동|읍|면|리|가)(\s|\d|$))/g,"$1 ").split(/\s+/).filter(Boolean);
+function findSgg(addr){const T=toks(addr),sd=sdOf(addr),okSd=k=>!sd||sd===k||(sd==="광주전남"&&(k==="광주"||k==="전남"));
+ if(sd==="인천"){const old={"중구":["28125","28155"],"동구":["28125"],"서구":["28275","28290"]};for(const t of T)if(old[t])return SGG.filter(e=>old[t].includes(e.c))}
+ const E=SGG.map(e=>{const t=e.n.split(" ");return{...e,k:sdOf(t[0]),r:t.slice(1)}}).filter(e=>okSd(e.k));
+ let m=E.filter(e=>e.r.length&&e.r.every(x=>T.includes(x)));if(!m.length&&sd==="세종")m=E.filter(e=>e.k==="세종");
+ if(!m.length)m=E.filter(e=>e.r.length>1&&T.includes(e.r[0]));
+ if(m.length>1&&!sd)return[];return m}
+const EP={apt:"RTMSDataSvcAptTrade/getRTMSDataSvcAptTrade",ot:"RTMSDataSvcOffiTrade/getRTMSDataSvcOffiTrade",com:"RTMSDataSvcNrgTrade/getRTMSDataSvcNrgTrade"};
+const gx=(it,t)=>(it.getElementsByTagName(t)[0]?.textContent||"").trim();
+async function apiCall(kind,code,ym,page,key){
+ const u=`https://apis.data.go.kr/1613000/${EP[kind]}?serviceKey=${encodeURIComponent(key)}&LAWD_CD=${code}&DEAL_YMD=${ym}&pageNo=${page}&numOfRows=1000`;
+ let t;try{t=await (await fetch(u)).text()}catch(e){const x=new Error("net");x.net=1;throw x}
+ const x=new DOMParser().parseFromString(t,"text/xml"),au=x.getElementsByTagName("returnAuthMsg")[0]?.textContent||x.getElementsByTagName("errMsg")[0]?.textContent;
+ const rc=gx(x,"resultCode");if(au||(rc&&!/^0+$/.test(rc)))throw new Error(`${{apt:"아파트",ot:"오피스텔",com:"상업업무용"}[kind]} API: ${au||gx(x,"resultMsg")||rc}`);
+ return{items:[...x.getElementsByTagName("item")],total:+gx(x,"totalCount")||0}}
+function apiRow(kind,it,sg){if(gx(it,"cdealType"))return null;const amt=numOf(gx(it,"dealAmount"));let ty=kind,ar,name,kd="";
+ if(kind==="com"){const u=gx(it,"buildingUse");ty=u.includes("업무")?"of":/근린|판매/.test(u)?"rt":"";if(!ty)return null;ar=numOf(gx(it,"buildingAr"));name=u;kd=gx(it,"buildingType")}
+ else{ar=numOf(gx(it,"excluUseAr"));name=gx(it,kind==="apt"?"aptNm":"offiNm")}
+ if(!(amt>0&&ar>0))return null;
+ return{ty,sgg:`${sg} ${gx(it,"umdNm")}`.trim(),bun:gx(it,"jibun"),name,ar,amt,ppy:amt/(ar/PYK),ym:+gx(it,"dealYear")*100+ +gx(it,"dealMonth"),yr:numOf(gx(it,"buildYear")),kd,file:"API"}}
+function codesNow(){const m=M(),man=String(m.lawd||"").split(/[,\s]+/).filter(c=>/^\d{5}$/.test(c));
+ return man.length?man.map(c=>SGG.find(e=>e.c===c)||{c,n:c}):findSgg(S.ov.addr)}
+function showCodes(){const el=$("mCodes");if(!el)return;const c=codesNow();
+ el.textContent=c.length?`조회할 시군구: ${c.map(e=>`${e.n} (${e.c})`).join(", ")}`:"주소에서 시군구를 찾지 못했습니다. ‘시 구 동 번지’ 형식으로 넣거나 시군구 코드를 직접 넣으세요."}
+async function fetchApi(){const st=$("mStat"),key=($("mApiKey").value||"").trim(),codes=codesNow(),m=M();
+ if(!key){T(st,"공공데이터포털 인증키를 넣으세요.");return}if(!codes.length){showCodes();return}
+ const now=new Date(),n=Math.max(1,Math.min(60,N_(m.months)||24)),yms=[];for(let i=0;i<n;i++){const d=new Date(now.getFullYear(),now.getMonth()-i,1);yms.push(d.getFullYear()*100+d.getMonth()+1)}
+ const jobs=[];for(const e of codes)for(const k of Object.keys(EP))for(const ym of yms)jobs.push({e,k,ym});
+ const out=[],errs=new Set();let done=0,net=0,j=0;$("mFetch").disabled=true;
+ const work=async()=>{while(j<jobs.length){const q=jobs[j++];try{let p=1,tot=1;while((p-1)*1000<tot){const r=await apiCall(q.k,q.e.c,q.ym,p,key);tot=r.total;for(const it of r.items){const x=apiRow(q.k,it,q.e.n);if(x)out.push(x)}p++;if(!r.items.length)break}}
+   catch(er){if(er.net)net++;else errs.add(er.message)}done++;if(done%6===0)T(st,`실거래가 불러오는 중… ${done}/${jobs.length} (${out.length}건)`)}};
+ await Promise.all([work(),work(),work(),work()]);$("mFetch").disabled=false;
+ if(net===jobs.length){T(st,"이 화면에서는 외부 API를 부를 수 없습니다(claude.ai 보안 정책). 외부 주소(githack·GitHub Pages)에서 열면 작동합니다.");return}
+ TX=TX.filter(r=>r.file!=="API").concat(out);files=files.filter(f=>!f.startsWith("공공데이터"));files.push(`공공데이터 API ${out.length}건 (${codes.map(e=>e.n.split(" ").slice(-1)[0]).join("·")}, ${n}개월)`);
+ await analyze();if(Object.keys(M().stats||{}).length)applyM();
+ if(errs.size||net)T(st,st.textContent+` · 일부 실패: ${[...errs].slice(0,3).join(" / ")}${net?` 연결 실패 ${net}건`:""}`)}
 const MK={apt:"아파트",ot:"오피스텔",rt:"상가(근생·판매)",of:"오피스(업무)"};
 const GM={apt:"apt",ot:"ot",nb:"rt",of:"of",ki:"of"};
 const MD={r:1,months:24,yr:null,top:25,coll:1,dongs:"",stats:null,src:"",mode:""};
@@ -756,15 +796,15 @@ function drawM(){const m=M(),s=m.stats||{},ks=Object.keys(s);
  $("mApply").disabled=!ks.length;
  const by=t=>lastSel.filter(r=>r.ty===t).sort((a,b)=>b.ppy-a.ppy).slice(0,12);
  $("mList").innerHTML=lastSel.length?Object.keys(MK).filter(t=>by(t).length).map(t=>`<details><summary>${MK[t]} 상위 거래 ${by(t).length}건</summary><div class="scroll"><table class="t"><thead><tr><th>위치</th><th>단지·건물</th><th class="n">계약</th><th class="n">전용㎡</th><th class="n">금액(만원)</th><th class="n">만원/평</th>${by(t)[0].d!==undefined?'<th class="n">거리km</th>':""}</tr></thead><tbody>${by(t).map(r=>`<tr><td>${esc(r.sgg.split(" ").slice(-1)[0])} ${esc(r.bun)}</td><td>${esc(r.name||"—")}</td><td class="n">${esc(String(r.ym).replace(/(\d{4})(\d{2})/,"$1.$2"))}</td><td class="n">${f2(r.ar)}</td><td class="n">${f0(r.amt)}</td><td class="n">${f0(r.ppy)}</td>${r.d!==undefined?`<td class="n">${r.d.toFixed(2)}${r.apx?" (동)":""}</td>`:""}</tr>`).join("")}</tbody></table></div></details>`).join(""):""}
-function applyM(){const s=M().stats||{},m=calc(),msg=[];const r10=v=>Math.round(v/10)*10;
- for(const r of m.pr){const p=r.p,t=GM[p.grp];if(p.kind==="don"||!t||!s[t]||s[t].n<3)continue;
+function applyM(){const s=M().stats||{},m=calc(),msg=[],skip=[];const r10=v=>Math.round(v/10)*10;
+ for(const r of m.pr){const p=r.p,t=GM[p.grp];if(p.kind==="don")continue;if(!t||!s[t]||s[t].n<3){skip.push(`${p.name}(${!t?"비교 용도 없음":`${MK[t]} 거래 ${s[t]?.n||0}건`})`);continue}
   const base=p.basis==="세대당"?PYK:({"공급":r.sup,"계약":r.ctr,"전용":N_(p.excl)}[p.basis]??r.ctr);if(!(base>0&&N_(p.excl)>0))continue;
   const cv=N_(p.excl)/base*(p.basis==="세대당"?N_(p.excl)/PYK:1);
   p.lo=r10(s[t].med*cv);p.hi=r10(s[t].top*cv);p.price=p.hi;msg.push(`${p.name} ${f0(p.lo)}~${f0(p.hi)}`)}
- save();buildProducts();render();T($("mStat"),msg.length?`시세 적용: ${msg.join(" · ")} (${p0()}). 분양가는 상한값으로 두었고 슬라이더로 움직일 수 있습니다.`:"적용할 상품이 없습니다. 상품 용도(공동주택·오피스텔·근생·업무·지산)와 거래 3건 이상이 필요합니다.")}
+ save();buildProducts();render();T($("mStat"),msg.length?`시세 적용: ${msg.join(" · ")} (${p0()}). 분양가는 상한값으로 두었고 슬라이더로 움직일 수 있습니다.${skip.length?` 적용 안 함: ${skip.join(", ")} — 거래 3건 이상 필요, 기간을 늘리거나 동을 추가하세요.`:""}`:"적용할 상품이 없습니다. 상품 용도(공동주택·오피스텔·근생·업무·지산)와 거래 3건 이상이 필요합니다.")}
 const p0=()=>"전용 평당가를 각 상품의 분양가 기준 면적으로 환산";
 $("mkt").innerHTML=`<fieldset><legend>주변 시세 분석 (실거래가)</legend>
- <p class="d">국토교통부 실거래가 공개시스템(rt.molit.go.kr)에서 사업지 시군구의 아파트·오피스텔·상업업무용 매매 자료를 엑셀이나 CSV로 내려받아 넣으세요. 사업지 지번에서 반경 안의 거래만 골라 전용 평당가의 중위값을 시세 하한, 상위 수준 값을 시세 상한과 분양가로 적용합니다.</p>
+ <p class="d">사업지 주소의 시군구로 국토교통부 실거래가(공공데이터포털 API)에서 아파트·오피스텔·상업업무용 매매를 불러와, 반경(또는 동) 안 거래의 전용 평당가 중위값을 시세 하한, 상위 수준 값을 시세 상한과 분양가로 상품에 적용합니다. 실거래가 공개시스템(rt.molit.go.kr)에서 내려받은 엑셀·CSV를 넣어도 됩니다.</p>
  <div class="grid2"><div>
  <div class="row t"><label for="mAddr">사업지 지번 (시 구 동 번지)</label><input id="mAddr" data-p="ov.addr" type="text" value="${esc(S.ov.addr)}"></div>
  <div class="row"><label for="mR">반경</label><input id="mR" data-p="mkt.r" type="number" step="0.1" value="${esc(M().r)}"><span class="u">km</span></div>
@@ -775,7 +815,11 @@ $("mkt").innerHTML=`<fieldset><legend>주변 시세 분석 (실거래가)</legen
  <div class="row t"><label for="mColl">상가·오피스는 집합건물만</label><input id="mColl" data-p="mkt.coll" type="checkbox"${M().coll?" checked":""}></div>
  <div class="row t"><label for="mDong">반경 대신 쓸 동 (쉼표, 비우면 사업지 동)</label><input id="mDong" data-p="mkt.dongs" type="text" value="${esc(M().dongs)}"></div>
  <div class="row t"><label for="mKey">카카오 JavaScript 키 (반경 계산용, 이 브라우저에만 저장)</label><input id="mKey" type="text" autocomplete="off" value="${esc((()=>{try{return localStorage.getItem("feas-kakao")||""}catch(e){return""}})())}"></div>
- <div class="row t"><label for="mType">자료 종류</label><select id="mType"><option value="auto">자동 판별</option><option value="apt">아파트</option><option value="ot">오피스텔</option><option value="com">상업업무용</option></select></div>
+ <div class="row t"><label for="mApiKey">공공데이터포털 인증키 (이 브라우저에만 저장)</label><input id="mApiKey" type="password" autocomplete="off" value="${esc((()=>{try{return localStorage.getItem("feas-molit")||""}catch(e){return""}})())}"></div>
+ <div class="row t"><label for="mLawd">시군구 코드 (비우면 주소로 자동)</label><input id="mLawd" data-p="mkt.lawd" type="text" inputmode="numeric" placeholder="예: 11440" value="${esc(M().lawd||"")}"></div>
+ <p class="d" id="mCodes"></p>
+ <div class="tools"><button type="button" id="mFetch">실거래가 불러와 시세 적용</button></div>
+ <div class="row t"><label for="mType">파일 자료 종류</label><select id="mType"><option value="auto">자동 판별</option><option value="apt">아파트</option><option value="ot">오피스텔</option><option value="com">상업업무용</option></select></div>
  <label class="drop"><input type="file" id="mFile" accept=".xlsx,.xls,.csv" multiple><span>실거래 파일 선택</span></label>
  </div></div>
  <p class="d" id="mStat"></p><div class="scroll"><table class="t" id="mT"></table></div>
@@ -784,8 +828,11 @@ $("mFile").addEventListener("change",e=>{if(e.target.files.length)addTx([...e.ta
 $("mKey").addEventListener("change",e=>{try{localStorage.setItem("feas-kakao",e.target.value.trim())}catch(x){}analyze()});
 let mt=null;$("mkt").addEventListener("input",e=>{if(e.target.dataset.p&&TX.length){clearTimeout(mt);mt=setTimeout(analyze,400)}});
 $("mApply").addEventListener("click",applyM);
+$("mFetch").addEventListener("click",fetchApi);
+$("mApiKey").addEventListener("change",e=>{try{localStorage.setItem("feas-molit",e.target.value.trim())}catch(x){}});
+$("mkt").addEventListener("input",e=>{if(e.target.id==="mAddr"||e.target.id==="mLawd")setTimeout(showCodes)});
 $("mClear").addEventListener("click",()=>{TX=[];files=[];lastSel=[];M().stats=null;save();T($("mStat"),"거래 자료를 비웠습니다.");drawM()});
-M();drawM();if(M().stats)T($("mStat"),"저장된 집계입니다. 파일을 다시 넣으면 새로 계산합니다.");
+M();drawM();showCodes();if(M().stats)T($("mStat"),"저장된 집계입니다. 파일을 다시 넣으면 새로 계산합니다.");
 tagAll();
 }
 }
