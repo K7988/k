@@ -102,6 +102,7 @@ table.t{border-collapse:collapse;width:100%;font-size:14px}
 .quick{margin-top:16px;max-width:900px}.raw{max-height:320px;overflow:auto;font-size:12.5px;line-height:1.5;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px;white-space:pre-wrap}
 #pasteT{width:100%;font-size:14px;margin-top:6px}.paste summary{cursor:pointer;margin:6px 0;color:var(--mint)}.og input{min-width:74px;width:100%}.og input.fl{min-width:92px}.og tfoot td{font-weight:600;border-top:1px solid var(--line)}.og select{min-width:118px;width:100%}.og input[type=number]{min-width:84px}
 .pname{flex:1;font-size:15px;padding:0 6px}
+.lim input{width:90px;display:inline-block}.lim td{vertical-align:top}
 .note{border:1px solid var(--line);border-left:3px solid var(--mint);border-radius:8px;padding:10px 12px;margin:8px 0;font-size:14px;line-height:1.6}.note .sm{margin-left:6px}
 .vh{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;clip:rect(0 0 0 0)}.fbox{position:relative}.fbox .flist{flex:1 1 100%;margin:0}.fbox .flist:empty{display:none}.fbox .flist li span{color:var(--ink)}
 .flist{list-style:none;margin:4px 0 0;padding:0}.flist li{display:flex;align-items:center;justify-content:flex-start;gap:12px;padding:6px 0;border-bottom:1px solid var(--line)}.flist li:last-child{border-bottom:0}.flist li span{overflow-wrap:anywhere;font-size:14px}.flist i{font-style:normal;color:var(--mute);font-size:12.5px;margin-left:6px}
@@ -165,6 +166,7 @@ svg text{font:12.5px Inter,"Noto Sans KR",sans-serif;fill:var(--ink);paint-order
   <div id="ovF"></div>
   <div class="grid2"><div id="ovA"></div><div id="ovB"></div></div>
   <div id="ovG"></div>
+  <div id="ovS"></div>
 </section>
 
 <section data-tab="products">
@@ -248,10 +250,13 @@ const CAT={L:"토지비",I:"간접공사비",S:"용역비",M:"판매관리비",T
 const MET={py:"만원/평",pct:"%",lump:"1식(억)",mon:"만원/월",unit:"만원/세대"};
 const BASE={none:"—",buy:"매입면적",gfa:"연면적",gup:"지상연면적",gdn:"지하연면적",ctrx:"주차장 제외 면적",rev:"총매출",revR:"주거매출",revN:"비주거매출",land:"토지비",cons:"직접공사비",units:"세대(실)수"};
 const TIM={m0:"토지계약",pre:"인허가 기간",cons:"공사 기간(S커브)",sale:"분양 계약",rev:"분양 수금",end:"준공",all:"전 기간"};
+/* 용도지역별 법정 상한 (국토의 계획 및 이용에 관한 법률 시행령 제84조 건폐율·제85조 용적률). 실제 한도는 지자체 조례로 더 낮을 수 있다 */
+const ZLIM={"제1종전용주거지역":[50,100],"제2종전용주거지역":[50,150],"제1종일반주거지역":[60,200],"제2종일반주거지역":[60,250],"제3종일반주거지역":[50,300],"준주거지역":[70,500],"중심상업지역":[90,1500],"일반상업지역":[80,1300],"근린상업지역":[70,900],"유통상업지역":[80,1100],"전용공업지역":[70,300],"일반공업지역":[70,350],"준공업지역":[70,400],"보전녹지지역":[20,80],"생산녹지지역":[20,100],"자연녹지지역":[20,100],"보전관리지역":[20,80],"생산관리지역":[20,80],"계획관리지역":[40,100],"농림지역":[20,80],"자연환경보전지역":[20,80]};
+const limOf=ov=>{const z=ZLIM[ov.zone]||[0,0],hb=ov.bcrMax!==null&&ov.bcrMax!==""&&ov.bcrMax!==undefined,hf=ov.farMax!==null&&ov.farMax!==""&&ov.farMax!==undefined;return{bcr:hb?N_(ov.bcrMax):z[0],far:hf?N_(ov.farMax):z[1],zb:z[0],zf:z[1],ab:!hb,af:!hf}};
 const ZONES=["제1종전용주거지역","제2종전용주거지역","제1종일반주거지역","제2종일반주거지역","제3종일반주거지역","준주거지역","중심상업지역","일반상업지역","근린상업지역","유통상업지역","전용공업지역","일반공업지역","준공업지역","보전녹지지역","생산녹지지역","자연녹지지역","보전관리지역","생산관리지역","계획관리지역","농림지역","자연환경보전지역"];
 const it=(cat,name,m,v,base,t,vat,n)=>({cat,name,m,v,base,t,vat,n:n||0});
 const SAMPLE={
- ov:{name:"예시 주상복합 사업",use:"오피스텔·근린생활시설·문화시설",height:140,addr:"서울특별시 예시구 예시동 123 일원",zone:"준주거지역",district:"지구단위계획구역",region:"cap",struct:"철근콘크리트구조(RC)",siteBuy:4000,siteExcl:200,fUp:35,fDown:6,fRoof:1,bArea:2200,gfaUp:26000,gfaDown:12000,bcrMax:60,farMax:800},
+ ov:{name:"예시 주상복합 사업",use:"오피스텔·근린생활시설·문화시설",height:140,addr:"서울특별시 예시구 예시동 123 일원",zone:"준주거지역",district:"지구단위계획구역",region:"cap",struct:"철근콘크리트구조(RC)",siteBuy:4000,siteExcl:200,fUp:35,fDown:6,fRoof:1,bArea:2200,gfaUp:26000,gfaDown:12000,bcrMax:null,farMax:null},
  sch:{start:"2027-01",permitM:12,consAuto:1,consM:40,settleM:3,a:1.0,b:1.0,c:1.1,d:1.0,e:2,f:1.0},
  land:{mode:"unit",unit:7000,total:847},
  prods:[
@@ -436,12 +441,14 @@ const chk=(p,l)=>`<div class="row t"><label for="${id(p)}">${l}</label><input id
 const out=(k,cls="d")=>`<p class="${cls}" data-o="${k}"></p>`;
 
 function buildOverview(){buildOvGrid();
- $("ovNote").innerHTML=`<div class="note">${isSample()?"<b>지금 보이는 개요·면적표 값은 예시입니다.</b> ":""}건축개요·대지·규모 칸과 맨 아래 분양 면적표에 직접 입력하세요. <button type="button" class="sm" id="ovClear">개요·면적표 비우고 직접 입력</button></div>`;
+ $("ovNote").innerHTML=`<div class="note">${isSample()?"<b>지금 보이는 개요·면적표 값은 예시입니다.</b> ":""}건축개요·대지·규모 칸과 아래 분양 면적표에 직접 입력하세요. <button type="button" class="sm" id="ovClear">개요·면적표 비우고 직접 입력</button></div>`;
  $("ovA").innerHTML=`<fieldset><legend>건축개요</legend>${txt("ov.name","사업명")}${txt("ov.addr","대지위치 (지번: 시 구 동 번지)")}${txt("ov.use","주용도")}${sel("ov.zone","용도지역",ZONES.map(z=>[z,z]))}${txt("ov.district","지역지구·특이사항")}${sel("ov.region","광역교통 권역",[["cap","수도권"],["big","지방 대도시권"],["etc","그 밖의 지역"]])}${sel("ov.struct","구조",[["철근콘크리트구조(RC)","철근콘크리트구조(RC)"],["철골구조(S)","철골구조(S)"],["철골철근콘크리트구조(SRC)","철골철근콘크리트구조(SRC)"]])}</fieldset>
  <fieldset><legend>대지</legend>${num("ov.siteBuy","매입면적","㎡",.1)}${num("ov.siteExcl","제외면적(도로·공원 등)","㎡",.1)}${out("ov-site")}</fieldset>`;
- $("ovB").innerHTML=`<fieldset><legend>규모</legend>${num("ov.fUp","지상 층수","층")}${num("ov.fDown","지하 층수","층")}${num("ov.fRoof","옥탑 층수","층")}${num("ov.height","최고 높이","m",.1)}${num("ov.bArea","건축면적","㎡",.1)}${num("ov.gfaUp","지상 연면적","㎡",.1)}${num("ov.gfaDown","지하 연면적","㎡",.1)}${out("ov-scale")}</fieldset>
- <fieldset><legend>법규 한도 (계획 검토용)</legend>${num("ov.bcrMax","건폐율 한도","%",.1)}${num("ov.farMax","용적률 한도","%",.1)}</fieldset>
- <fieldset><legend>사업 일정·공기</legend><div class="row t"><label for="f_sch_start">사업 시작월(토지계약)</label><input id="f_sch_start" data-p="sch.start" type="month" value="${esc(S.sch.start)}"></div>${num("sch.permitM","인허가 기간(착공 전)","개월")}${chk("sch.consAuto","공사기간 공기 산식으로 계산")}${S.sch.consAuto?`${num("sch.a","a 말뚝(없음 .9·기성 1.0·제자리 1.1·특수 1.3~1.5)","계수",.1)}${num("sch.b","b 토질(양호 .9·보통 1.0·불량 1.1)","계수",.1)}${num("sch.c","c 구조(RC 1.1·철골 .9)","계수",.1)}${num("sch.d","d 용도(공장 .8·주거·업무 1.0·병원·호텔 1.2)","개월",.1)}${num("sch.e","e 연장 개월","개월",.5)}${num("sch.f","f 여건(양호 .9·보통 1.0·불량 1.1)","계수",.1)}`:num("sch.consM","공사기간","개월")}${num("sch.settleM","준공 후 정산 기간","개월")}${out("ov-sch")}</fieldset>`;
+ $("ovB").innerHTML=`<fieldset><legend>규모</legend>${num("ov.fUp","지상 층수","층")}${num("ov.fDown","지하 층수","층")}${num("ov.fRoof","옥탑 층수","층")}${num("ov.height","최고 높이","m",.1)}${num("ov.bArea","건축면적","㎡",.1)}${num("ov.gfaUp","지상 연면적","㎡",.1)}${num("ov.gfaDown","지하 연면적","㎡",.1)}${out("ov-scale")}
+ <div class="scroll"><table class="t lim"><thead><tr><th>구분</th><th class="n">계획 (계산)</th><th>비고: 법적 한도</th><th>판정</th></tr></thead><tbody>
+ ${[["bcr","건폐율","건축면적 ÷ 대지 실사용면적"],["far","용적률","지상 연면적 ÷ 대지 실사용면적"]].map(([k,n,f])=>`<tr><td>${n}<div class="d">${f}</div></td><td class="n" data-o="lim-${k}"></td><td><input aria-label="${n} 법적 한도" type="number" inputmode="decimal" step="1" data-p="ov.${k}Max" data-n="1" value="${has(S.ov[k+"Max"])?esc(S.ov[k+"Max"]):""}"> %<div class="d" data-o="lim-${k}-src"></div></td><td data-o="lim-${k}-ok"></td></tr>`).join("")}
+ </tbody></table></div></fieldset>`;
+ $("ovS").innerHTML=`<fieldset><legend>사업 일정·공기</legend><div class="row t"><label for="f_sch_start">사업 시작월(토지계약)</label><input id="f_sch_start" data-p="sch.start" type="month" value="${esc(S.sch.start)}"></div>${num("sch.permitM","인허가 기간(착공 전)","개월")}${chk("sch.consAuto","공사기간 공기 산식으로 계산")}${S.sch.consAuto?`${num("sch.a","a 말뚝(없음 .9·기성 1.0·제자리 1.1·특수 1.3~1.5)","계수",.1)}${num("sch.b","b 토질(양호 .9·보통 1.0·불량 1.1)","계수",.1)}${num("sch.c","c 구조(RC 1.1·철골 .9)","계수",.1)}${num("sch.d","d 용도(공장 .8·주거·업무 1.0·병원·호텔 1.2)","개월",.1)}${num("sch.e","e 연장 개월","개월",.5)}${num("sch.f","f 여건(양호 .9·보통 1.0·불량 1.1)","계수",.1)}`:num("sch.consM","공사기간","개월")}${num("sch.settleM","준공 후 정산 기간","개월")}${out("ov-sch")}</fieldset>`;
 }
 function buildProducts(){
  $("rule").innerHTML=`<fieldset><legend>분양가 허용 범위 (시세 기준)</legend>${num("rule.lo","시세 하한에서 아래로","%",1)}${num("rule.hi","시세 상한에서 위로","%",1)}</fieldset>`;
@@ -538,8 +545,9 @@ function monthLabel(t){const[y,mo]=String(S.sch.start||"2027-01").split("-").map
 function checks(m){const c=[],ov=S.ov;
  const bcr=m.useSite?N_(ov.bArea)/m.useSite:0,far=m.useSite?N_(ov.gfaUp)/m.useSite:0;
  if(m.useSite<=0)c.push(["w","대지 실사용면적이 0 이하입니다."]);
- if(N_(ov.bcrMax)&&bcr*100>N_(ov.bcrMax))c.push(["w",`건폐율 ${pc(bcr)}가 한도 ${ov.bcrMax}%를 넘습니다.`]);else c.push(["o",`건폐율 ${pc(bcr)} (한도 ${ov.bcrMax||"—"}%)`]);
- if(N_(ov.farMax)&&far*100>N_(ov.farMax))c.push(["w",`용적률(지상연면적 기준) ${pc(far)}가 한도 ${ov.farMax}%를 넘습니다.`]);else c.push(["o",`용적률(지상연면적 기준) ${pc(far)} (한도 ${ov.farMax||"—"}%)`]);
+ const LM=limOf(ov);
+ if(LM.bcr&&bcr*100>LM.bcr)c.push(["w",`건폐율 ${pc(bcr)}가 한도 ${LM.bcr}%를 넘습니다.`]);else c.push(["o",`건폐율 ${pc(bcr)} (한도 ${LM.bcr||"—"}%)`]);
+ if(LM.far&&far*100>LM.far)c.push(["w",`용적률(지상연면적 기준) ${pc(far)}가 한도 ${LM.far}%를 넘습니다.`]);else c.push(["o",`용적률(지상연면적 기준) ${pc(far)} (한도 ${LM.far||"—"}%)`]);
  const dif=m.gfa?(m.sumCtr-m.gfa)/m.gfa:0;
  c.push([Math.abs(dif)>.03?"w":"o",`상품 계약면적 합계 ${f0(m.sumCtr)}㎡ vs 연면적 ${f0(m.gfa)}㎡ (${dif>=0?"+":""}${pc(dif)}). 공사비는 연면적 기준으로 나눕니다.`]);
  {const fa=m.pr.filter(r=>has(r.p.area)).reduce((a,r)=>a+N_(r.p.area),0);if(fa>m.gfa+.01)c.push(["w",`직접 입력한 공사비 적용면적 합계 ${f0(fa)}㎡가 연면적 ${f0(m.gfa)}㎡보다 큽니다.`])}
@@ -567,7 +575,11 @@ function render(){autoNames();
  const ov=S.ov;
  /* overview */
  O("ov-site",`실사용면적 <b>${f2(m.useSite)}㎡ (${f2(pyOf(m.useSite))}평)</b> · 매입 ${f2(pyOf(ov.siteBuy))}평 · 제외 ${f2(pyOf(ov.siteExcl))}평`);
- O("ov-scale",`연면적 <b>${f2(m.gfa)}㎡ (${f2(pyOf(m.gfa))}평)</b> = 지상 ${f2(pyOf(ov.gfaUp))}평 + 지하 ${f2(pyOf(ov.gfaDown))}평 · 건축면적 ${f2(pyOf(ov.bArea))}평 · 건폐율 <b>${pc(m.useSite?ov.bArea/m.useSite:0)}</b> · 용적률 <b>${pc(m.useSite?ov.gfaUp/m.useSite:0)}</b>`);
+ O("ov-scale",`연면적 <b>${f2(m.gfa)}㎡ (${f2(pyOf(m.gfa))}평)</b> = 지상 ${f2(pyOf(ov.gfaUp))}평 + 지하 ${f2(pyOf(ov.gfaDown))}평 · 건축면적 ${f2(pyOf(ov.bArea))}평`);
+ {const LM=limOf(ov);for(const[k,v]of[["bcr",m.useSite?N_(ov.bArea)/m.useSite:0],["far",m.useSite?N_(ov.gfaUp)/m.useSite:0]]){const L=LM[k],auto=k==="bcr"?LM.ab:LM.af,zv=k==="bcr"?LM.zb:LM.zf;
+  O("lim-"+k,`<b>${pc(v)}</b>`);O("lim-"+k+"-src",auto?(zv?`${esc(ov.zone)} 법정 상한 ${zv}% 자동 (국토계획법 시행령). 조례 값이 낮으면 직접 넣으세요`:"용도지역을 고르면 자동으로 채웁니다"):`직접 입력 (법정 상한 ${zv||"—"}%)`);
+  O("lim-"+k+"-ok",!L?"—":v*100>L+1e-9?`<b style="color:var(--neg)">초과</b> (${f1(v*100-L)}%p)`:`적합 (여유 ${f1(L-v*100)}%p)`);
+  const el=document.querySelector(`[data-p="ov.${k}Max"]`);if(el)el.placeholder=zv?String(zv):"—"}};
  O("ov-sch",`토공사 ${f1(m.du.t1)} + 골조 ${f1(m.du.t2)} + 마감 ${f1(m.du.t3)}개월 → 산식 공기 <b>${f1(m.du.tot)}개월</b>. 적용: 인허가 ${m.P} + 공사 ${m.C} + 정산 ${m.Z} = <b>${m.N}개월</b> (착공 ${monthLabel(m.P)}, 준공 ${monthLabel(m.tE)}, 종료 ${monthLabel(m.N)})`);
  /* products */
  O("ovg-u",f0(m.pr.reduce((a,r)=>a+N_(r.p.units),0)));O("ovg-t",`${f2(m.sumCtr)}`);O("ovg-sum",`계약면적 합계 ${f2(m.sumCtr)}㎡(${f2(m.sumCtr/PY)}평) · 연면적 ${f2(m.gfa)}㎡ 대비 ${pc(m.gfa?m.sumCtr/m.gfa:0)}${m.gfa&&m.sumCtr>m.gfa*1.02?" <b style=\"color:var(--neg)\">· 연면적보다 큽니다. 면적표를 확인하세요</b>":""}`);
@@ -1038,7 +1050,7 @@ async function quick(){const q=$("qStat");
  T(q,`${mk.slice(0,160)} → 세전 이익 ${won(m.pre)} (매출이익률 ${pc(m.ros)}). 토지비는 입력값(${S.land.mode==="unit"?`매입 평당 ${f0(S.land.unit)}만원`:`총액 ${f0(S.land.total)}억`})을 썼으니 확인하세요.`)}
 $("qGo").addEventListener("click",async e=>{e.target.disabled=true;try{await quick()}finally{e.target.disabled=false}});
 /* 파일 첨부를 없앴으므로 예전에 가져온 값 표시(검정 칸)도 지운다 */
-S.imp={};for(const p of S.prods)delete p.imp;save();tagAll();
+S.imp={};for(const p of S.prods)delete p.imp;if(+S.ov.bcrMax===60&&+S.ov.farMax===800){S.ov.bcrMax=null;S.ov.farMax=null;BUILD[cur]?.();render()}save();tagAll();
 M();drawM();showCodes();if(M().stats)T($("mStat"),"저장된 집계입니다. 파일을 다시 넣으면 새로 계산합니다.");
 tagAll();
 }
