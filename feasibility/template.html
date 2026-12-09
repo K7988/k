@@ -91,6 +91,7 @@ table.t{border-collapse:collapse;width:100%;font-size:14px}
 .ci td{padding:4px 4px}
 .ci input,.ci select{padding:7px 6px;font-size:14.5px}
 .ci{min-width:1160px}
+.trt input{width:100%;min-width:4.5em}.trt td:first-child input{min-width:6em}
 .ci td:nth-child(10) input{width:6.5em}
 #taxT td input{width:6.5em;padding:6px}
 .rulebox{max-width:560px;margin-bottom:14px}
@@ -98,6 +99,7 @@ table.t{border-collapse:collapse;width:100%;font-size:14px}
 .drop{display:flex;align-items:center;gap:10px;flex-wrap:wrap;border:1.5px dashed var(--line);border-radius:10px;padding:12px;margin:8px 0;cursor:pointer}
 .drop input{font-size:15px;max-width:100%}
 .drop span{font-size:14px;color:var(--mute)}
+.quick{margin-top:16px;max-width:900px}.drop.big{border-color:var(--mint);border-width:2px;padding:16px}.drop.big span{font-size:15px;color:var(--ink)}.drop.big b{color:var(--mint)}
 .t caption{caption-side:bottom;text-align:left}
 details{margin:6px 0}summary{cursor:pointer;padding:6px 0;font-weight:500}
 .inst{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
@@ -143,6 +145,7 @@ svg text{font:12.5px Inter,"Noto Sans KR",sans-serif;fill:var(--ink);paint-order
   <h1>사업성 분석 양식</h1>
   <p class="lede">개요·면적부터 현금흐름까지 탭 순서대로 채우면 모든 값이 다음 탭으로 이어집니다. 금액 억원, 단가 만원/평, 면적 ㎡(평 병기), 1평 = 3.3058㎡.</p>
   <p class="legend"><span><i style="background:var(--req)"></i>필수 입력</span><span><i style="background:var(--ref)"></i>근거 기준값 (세율·요율·단가 등, 고칠 수 있음)</span><span><i style="background:var(--bg)"></i>첨부 파일에서 가져온 값</span></p>
+  <div class="quick"><label class="drop big" id="qDrop"><input type="file" id="qFile" accept=".pdf,.xlsx,.xls,.csv" multiple><span><b>건축개요 올리기</b> · 개요와 면적표를 읽어 채우고, 주변 실거래가로 분양가를 잡은 뒤 바로 수지 결과를 보여 줍니다.</span></label><p class="d" id="qStat"></p></div>
 </div></header>
 <div class="kpi" id="kpiBar"><div class="wrap" id="kpi"></div></div>
 <nav class="tabs" aria-label="양식 단계"><div class="wrap" id="tabs"></div></nav>
@@ -258,7 +261,7 @@ const SAMPLE={
   it("T","도시가스 시설분담금","unit",9,"units","cons",0),it("T","상·하수도 원인자부담금","unit",150,"units","cons",0),it("T","개발부담금","lump",0,"none","end",0),it("T","기타 분담금","lump",10,"none","cons",0),
   it("E","신탁수수료","pct",0.5,"rev","all",1),it("E","시행사 운영비","mon",1000,"none","all",1),it("E","민원처리비","pct",0.5,"rev","cons",0),it("E","일반관리비(입주관리 등)","pct",0.3,"rev","end",0),it("E","예비비","pct",0.5,"rev","cons",0)],
  tax:{landAcq:4.6,heavy:0,landHeavy:9.4,bld:3.16,bond:0.1,pubR:70,fmv:70,propRes:0.2,propNon:0.4,school:0.8,schoolUnits:100,metroCap:4,metroBig:2,metroUnits:20,stdCost:2150000,holdM:null,compTax:0,corpRate:null,ov:{}},
- fin:{eq:100,blAmt:850,blRate:9,blFee:2,pfLim:1800,pfRate:7,pfFee:2.5,pfOff:0,mzAmt:0,mzRate:12,cap:1}
+ fin:{eqPct:20,eqOv:null,blPct:10,blOv:null,blRate:9,blFee:2,pfAuto:1,pfLim:1800,tr:[{n:"선순위",sh:75,r:6.5,fee:2},{n:"중순위",sh:15,r:9,fee:3},{n:"후순위",sh:10,r:13,fee:4}],pfOff:0,mzAmt:0,mzRate:12,cap:1}
 };
 const CORP=[[2,10],[200,20],[3000,22],[Infinity,25]],LOCAL=10;
 
@@ -371,21 +374,33 @@ function calc(o={}){
  add(oTax,bldTax+bondB,W.end);add(oTax,propTax+compTax,W.all);add(oTax,school,W.sale);add(oTax,metro,W.start);add(oTax,vatNon,W.all);
  add(oOther,noInt,W.end);
  const u=z();for(let t=0;t<L;t++)u[t]=inR[t]-oLand[t]-oCons[t]-oOther[t]-oTax[t];
- /* financing */
- const E=N_(fn.eq),lim=N_(fn.pfLim),rB=N_(fn.blRate)/100,rP=N_(fn.pfRate)/100,rM=N_(fn.mzRate)/100,tPF=Math.min(N,P+Math.max(0,Math.round(N_(fn.pfOff))));
- let bl=0,pfb=0,mz=N_(fn.mzAmt),cash=0,intB=0,intP=0,intM=0,fees=0;cash+=mz;const Ib=z(),Ip=z(),Fe=z(),BL=z(),PF=z(),CA=z(),EX=z(),EQ=z();
- cash+=E;EQ[0]-=E;bl=N_(fn.blAmt);cash+=bl;Fe[0]+=bl*N_(fn.blFee)/100;
- for(let t=0;t<L;t++){
-  if(t>0){const ib=bl*rB/12,ip=pfb*rP/12,im=mz*rM/12;intB+=ib;intP+=ip;intM+=im;Ib[t]=ib+im;Ip[t]=ip;if(fn.cap){bl+=ib;pfb+=ip;mz+=im}else cash-=ib+ip+im}
-  cash+=u[t];
-  if(t===tPF&&lim>0){Fe[t]+=lim*N_(fn.pfFee)/100;const take=Math.min(bl,Math.max(0,lim-pfb));pfb+=take;bl-=take}
-  cash-=Fe[t];
-  if(cash<0&&t>=tPF&&lim>0){const d=Math.min(-cash,Math.max(0,lim-pfb));pfb+=d;cash+=d}
-  if(cash<0){EX[t]+=-cash;EQ[t]+=cash;cash=0}
-  if(t>=tPF&&cash>0){let r=Math.min(cash,pfb);pfb-=r;cash-=r;r=Math.min(cash,bl);bl-=r;cash-=r}
-  if(t===N){cash-=bl+pfb+mz;bl=0;pfb=0;mz=0;if(cash<0){EX[t]+=-cash;EQ[t]+=cash;cash=0}}
-  BL[t]=bl;PF[t]=pfb;CA[t]=cash;}
- fees=Fe.reduce((a,b)=>a+b,0);
+ /* financing: 자기자본(토지비 비율) → 브릿지(인허가 완료=착공까지) → PF 3개 트렌치 */
+ const sum=a=>a.reduce((x,y)=>x+y,0),nonLand=sum(oCons)+sum(oOther)+sum(oTax);
+ const E=has(fn.eqOv)?N_(fn.eqOv):land*N_(fn.eqPct)/100;
+ const blAmt=has(fn.blOv)?N_(fn.blOv):Math.max(0,land-E)+nonLand*N_(fn.blPct)/100;
+ const rB=N_(fn.blRate)/100,rM=N_(fn.mzRate)/100,tPF=Math.min(N,P+Math.max(0,Math.round(N_(fn.pfOff))));
+ const TRc=(fn.tr||[]).map(x=>({n:x.n,sh:N_(x.sh)/100,r:N_(x.r)/100,fee:N_(x.fee)/100}));const shT=sum(TRc.map(x=>x.sh))||1;
+ function run(lim,noFee){let bl=0,mz=N_(fn.mzAmt),cash=mz,intB=0,intM=0;const tb=TRc.map(()=>0),ti=TRc.map(()=>0),tp=TRc.map(()=>0),cap=TRc.map(x=>lim*x.sh/shT);
+  const Ib=z(),Ip=z(),Fe=z(),BL=z(),PF=z(),CA=z(),EX=z(),EQ=z();const pfb=()=>sum(tb);
+  cash+=E;EQ[0]-=E;bl=blAmt;cash+=bl;Fe[0]+=bl*N_(fn.blFee)/100;
+  const draw=d=>{let left=d;/* 비율대로 인출, 한도 찬 트렌치는 건너뜀 */
+   for(let it=0;it<4&&left>1e-9;it++){const open=TRc.map((x,k)=>cap[k]-tb[k]>1e-9?x.sh:0),so=sum(open);if(!so)break;let used=0;TRc.forEach((x,k)=>{if(!open[k])return;const a=Math.min(left*open[k]/so,cap[k]-tb[k]);tb[k]+=a;used+=a});left-=used}return d-left};
+  for(let t=0;t<L;t++){
+   if(t>0){const ib=bl*rB/12,im=mz*rM/12;let ip=0;TRc.forEach((x,k)=>{const v=tb[k]*x.r/12;ti[k]+=v;ip+=v;if(fn.cap)tb[k]+=v});intB+=ib;intM+=im;Ib[t]=ib+im;Ip[t]=ip;if(fn.cap){bl+=ib;mz+=im}else cash-=ib+ip+im;
+    if(fn.cap)TRc.forEach((x,k)=>{if(tb[k]>cap[k])cap[k]=tb[k]})}
+   cash+=u[t];
+   if(t===tPF&&lim>0){if(!noFee)TRc.forEach((x,k)=>{Fe[t]+=cap[k]*x.fee});bl-=draw(bl)}
+   cash-=Fe[t];
+   if(cash<0&&t>=tPF&&lim>0)cash+=draw(-cash);
+   if(cash<0){EX[t]+=-cash;EQ[t]+=cash;cash=0}
+   if(t>=tPF&&cash>0){for(let k=0;k<tb.length&&cash>0;k++){const r=Math.min(cash,tb[k]);tb[k]-=r;tp[k]+=r;cash-=r}const r=Math.min(cash,bl);bl-=r;cash-=r}
+   if(t===N){cash-=bl+pfb()+mz;bl=0;tb.fill(0);mz=0;if(cash<0){EX[t]+=-cash;EQ[t]+=cash;cash=0}}
+   BL[t]=bl;PF[t]=pfb();CA[t]=cash}
+  return{Ib,Ip,Fe,BL,PF,CA,EX,EQ,intB,intM,cash,ti,cap}}
+ let lim=N_(fn.pfLim);if(fn.pfAuto){/* 수수료 없이 필요 잔액을 구하고, 수수료만큼 키운 뒤 10억 단위 올림 */const wf=sum(TRc.map(x=>x.sh*x.fee))/shT;const pk=Math.max(...run(1e9,1).PF);lim=Math.ceil(pk/(1-wf)/10)*10;for(let i=0;i<3&&run(lim).EX.some((v,t)=>v>1e-6&&t>=tPF);i++)lim+=Math.max(10,Math.ceil(lim*.03/10)*10)}
+ const RN=run(lim),{Ib,Ip,Fe,BL,PF,CA,EX,EQ,intB,intM}=RN;let cash=RN.cash;
+ const intP=sum(RN.ti),TR=TRc.map((x,k)=>({n:x.n,sh:x.sh/shT,r:x.r,amt:lim*x.sh/shT,int:RN.ti[k],fee:lim*x.sh/shT*x.fee,peak:0}));
+ const fees=Fe.reduce((a,b)=>a+b,0);
  const interest=intB+intP+intM;
  const landAll=land+landTax+bondL+sumCat("L");
  const statTax=bldTax+bondB+propTax+compTax+school+metro;
@@ -393,7 +408,7 @@ function calc(o={}){
  const pre=rev-total,ctax=ovr("ctax",has(tx.corpRate)?Math.max(0,pre)*N_(tx.corpRate)/100:corp(pre)),post=pre-ctax;
  EQ[N]+=cash-ctax;
  const peak=PF.reduce((m,v,i)=>v+BL[i]>m.v?{v:v+BL[i],t:i}:m,{v:0,t:0});
- return{P,C,Z,tE,N,L,du,gfa,useSite,land,landTax,bondL,landAll,pr,sumCtr,contracts,sold,col,inR,rev,revR,revN,consD,resUnits,aptUnits,aptSup,aptRev,B,items,sumCat,indirect,bldBase,bldTax,bondB,propRate,propTax,compTax,holdM,tPF,intM,schoolOn,school,mr,metroOn,metro,dShare,vatNon,noInt,oLand,oCons,oOther,oTax,u,Ib,Ip,Fe,BL,PF,CA,EX,EQ,intB,intP,interest,fees,statTax,total,pre,ctax,post,ros:rev?pre/rev:NaN,E,extra:EX.reduce((a,b)=>a+b,0),pIrr:irr(u),eIrr:irr(EQ),peak,vatOut:pr.reduce((a,r)=>a+r.vat*sold[r.cat],0),gross:pr.reduce((a,r)=>a+r.gross*sold[r.cat],0)};
+ return{P,C,Z,tE,N,L,du,gfa,useSite,land,landTax,bondL,landAll,pr,sumCtr,contracts,sold,col,inR,rev,revR,revN,consD,resUnits,aptUnits,aptSup,aptRev,B,items,sumCat,indirect,bldBase,bldTax,bondB,propRate,propTax,compTax,holdM,tPF,intM,schoolOn,school,mr,metroOn,metro,dShare,vatNon,noInt,oLand,oCons,oOther,oTax,u,Ib,Ip,Fe,BL,PF,CA,EX,EQ,intB,intP,interest,fees,statTax,total,pre,ctax,post,ros:rev?pre/rev:NaN,E,blAmt,pfLim:lim,TR,nonLand,extra:EX.reduce((a,b)=>a+b,0),pIrr:irr(u),eIrr:irr(EQ),peak,vatOut:pr.reduce((a,r)=>a+r.vat*sold[r.cat],0),gross:pr.reduce((a,r)=>a+r.gross*sold[r.cat],0)};
 }
 function solve(fn,a,b){let fa=fn(a),fb=fn(b);if(!(fa*fb<=0))return NaN;for(let k=0;k<50;k++){const m=(a+b)/2,fm=fn(m);if(fa*fm<=0){b=m}else{a=m;fa=fm}}return(a+b)/2}
 
@@ -442,7 +457,12 @@ function buildTaxes(){
  $("taxA").innerHTML=`<fieldset><legend>세율·기준 (고칠 수 있음)</legend>${num("tax.landAcq","토지 취득세 합계","%",.01)}${chk("tax.heavy","대도시 중과 적용(과밀억제권역 5년 미만 법인 등)")}${num("tax.landHeavy","중과 시 세율","%",.1)}${num("tax.bld","보존등기 취득세 합계","%",.01)}${num("tax.bond","국민주택채권 할인 비용","%",.01)}${num("tax.pubR","공시지가/매입가","%",1)}${num("tax.fmv","공정시장가액비율","%",1)}${num("tax.propRes","재산세 주택건설용지(분리과세)","%",.01)}${num("tax.propNon","재산세 비주택 실효세율","%",.01)}${num("tax.school","학교용지부담금","%",.1)}${num("tax.schoolUnits","학교용지 대상 세대 하한","세대")}${num("tax.metroCap","광역교통 부과율 수도권","%",.1)}${num("tax.metroBig","광역교통 부과율 지방","%",.1)}${num("tax.metroUnits","광역교통 대상 세대 하한","세대")}${num("tax.stdCost","광역교통 표준건축비(고시 확인)","원/㎡",1000)}${numN("tax.holdM","재산세 보유 기간(비우면 착공~준공)","개월")}${num("tax.compTax","종합부동산세 등 기타 보유세","억원",.1)}${numN("tax.corpRate","법인세 단일 실효세율(비우면 누진)","%",.1)}</fieldset>`;
 }
 function buildFinance(){
- $("finA").innerHTML=`<fieldset><legend>자금 조달</legend>${num("fin.eq","자기자본(Equity)","억원",1)}${num("fin.blAmt","브릿지론 금액","억원",1)}${num("fin.blRate","브릿지론 금리(올인)","%",.1)}${num("fin.blFee","브릿지론 수수료","%",.1)}${num("fin.pfLim","PF 한도","억원",1)}${num("fin.pfRate","PF 금리(올인)","%",.1)}${num("fin.pfFee","PF 취급수수료(한도 대비)","%",.1)}${num("fin.pfOff","PF 실행 시점(착공 후)","개월",1)}${num("fin.mzAmt","후순위·메자닌 대출(사업 시작 시)","억원",1)}${num("fin.mzRate","후순위 금리","%",.1)}${chk("fin.cap","이자 유보(대출 잔액에 가산)")}</fieldset>`;
+ $("finA").innerHTML=`<fieldset><legend>자기자본</legend>${num("fin.eqPct","토지비 대비 자기자본","%",1)}${numN("fin.eqOv","자기자본 직접 금액(비우면 토지비 비율)","억원",1)}${out("fin-eq")}</fieldset>
+ <fieldset><legend>브릿지론 (사업 시작 → 인허가 완료·착공)</legend>${num("fin.blPct","토지비 외 사업비 중 브릿지 반영","%",1)}${numN("fin.blOv","브릿지 직접 금액(비우면 자동)","억원",1)}${num("fin.blRate","브릿지론 금리(올인)","%",.1)}${num("fin.blFee","브릿지론 수수료","%",.1)}${out("fin-bl")}</fieldset>
+ <fieldset><legend>PF (착공 시 브릿지 상환, 3개 트렌치)</legend>${chk("fin.pfAuto","PF 한도 자동(필요 자금에 맞춤)")}${S.fin.pfAuto?"":num("fin.pfLim","PF 한도 합계","억원",10)}
+ <div class="scroll"><table class="t trt"><thead><tr><th>트렌치</th><th class="n">비중 %</th><th class="n">금리 %</th><th class="n">수수료 %</th></tr></thead><tbody>${S.fin.tr.map((x,k)=>`<tr><td><input aria-label="트렌치 ${k+1} 이름" data-p="fin.tr.${k}.n" value="${esc(x.n)}"></td>${["sh","r","fee"].map(f=>`<td><input aria-label="${esc(x.n)} ${f}" type="number" inputmode="decimal" step="0.1" data-p="fin.tr.${k}.${f}" value="${esc(x[f])}"></td>`).join("")}</tr>`).join("")}</tbody></table></div>
+ ${num("fin.pfOff","PF 실행 시점(착공 후)","개월",1)}${chk("fin.cap","이자 유보(대출 잔액에 가산)")}${out("fin-tr")}</fieldset>
+ <fieldset><legend>기타 대출</legend>${num("fin.mzAmt","별도 후순위·메자닌(사업 시작 시)","억원",1)}${num("fin.mzRate","별도 후순위 금리","%",.1)}</fieldset>`;
  $("finB").innerHTML=`<fieldset><legend>조달 결과</legend><div data-o="finout"></div></fieldset>`;
 }
 const BUILD={overview:buildOverview,products:buildProducts,sales:buildSales,costs:buildCosts,taxes:buildTaxes,finance:buildFinance};
@@ -477,7 +497,7 @@ $("sample").addEventListener("click",()=>{S=structuredClone(SAMPLE);save();$("js
 $("blank").addEventListener("click",()=>{const k=structuredClone(SAMPLE);
  for(const x of["name","addr","district"])k.ov[x]="";for(const x of["siteBuy","siteExcl","fUp","fDown","fRoof","bArea","gfaUp","gfaDown"])k.ov[x]=0;
  k.prods=[{grp:"apt",kind:"sale",name:"타입 1",units:0,excl:0,com:0,oth:0,park:0,basis:"공급",lo:0,hi:0,price:0,cost:GRP.apt.c}];
- k.land={mode:"unit",unit:0,total:0};k.fin={eq:0,blAmt:0,blRate:9,blFee:2,pfLim:0,pfRate:7,pfFee:2.5,cap:1};
+ k.land={mode:"unit",unit:0,total:0};k.fin=structuredClone(SAMPLE.fin);
  for(const c of k.costs)if(c.m==="lump")c.v=0;
  S=k;save();$("json").value=JSON.stringify(S,null,1);$("jsonMsg").textContent="빈 양식입니다. 사업비 요율·세율은 일반 기준값으로 남겨 두었습니다.";render()});
 
@@ -551,7 +571,10 @@ function render(){
   ["법인세 + 지방소득세","국세청·지자체","법인세법 §55",has(tx.corpRate)?`세전이익 ${f1(m.pre)}억 × 단일 ${tx.corpRate}%`:`세전이익 ${f1(m.pre)}억, 10/20/22/25% + 지방소득세 10%`,m.ctax,m.ctax>0,"ctax"]];
  if(cur==="taxes"&&!$("taxT").contains(document.activeElement))$("taxT").innerHTML=`<thead><tr><th>항목</th><th>근거</th><th>산식</th><th class="n">억원</th><th>직접 금액(억)</th></tr></thead><tbody>${TT.map(([a,b,c,d,v,on,k])=>{const o=k&&has(tx.ov[k]);return`<tr class="${on||o?"":"off"}"><td>${a}<div class="src">${b}</div></td><td class="src">${c}</td><td class="src">${o?"직접 입력값 적용":d}</td><td class="n">${o?`<b>${f1(v)}</b>`:f1(v)}</td><td>${k?`<input aria-label="${a} 직접 금액" type="number" inputmode="decimal" step="0.1" data-p="tax.ov.${k}" data-n="1" placeholder="—" value="${o?esc(tx.ov[k]):""}">`:""}</td></tr>`}).join("")}</tbody>`;
  /* finance */
- O("finout",`<table class="t"><tbody>${[["자기자본 투입",m.E],["추가 자기자본(부족분)",m.extra],["브릿지론 이자",m.intB],["PF 이자",m.intP],["대출 수수료",m.fees],["최대 대출 잔액 ("+monthLabel(m.peak.t)+")",m.peak.v],["중도금 무이자 비용",m.noInt]].map(([a,v])=>`<tr><td>${a}</td><td class="n">${f1(v)}</td></tr>`).join("")}</tbody></table><p class="d">이자는 대출 잔액 × 연 금리 ÷ 12로 매월 계산합니다. 착공월에 PF가 브릿지론을 상환하고, 이후 수금은 PF를 먼저 갚습니다.</p>`);
+ O("fin-eq",`자기자본 <b>${f1(m.E)}억</b> = 토지비 ${f1(m.land)}억 × ${S.fin.eqPct}%${has(S.fin.eqOv)?" (직접 금액 적용)":""}`);
+ O("fin-bl",`브릿지 <b>${f1(m.blAmt)}억</b>${has(S.fin.blOv)?" (직접 금액)":` = 토지 잔금 ${f1(Math.max(0,m.land-m.E))}억 + 토지비 외 사업비 ${f1(m.nonLand)}억 × ${S.fin.blPct}%`} · 기간 ${monthLabel(0)}~${monthLabel(m.tPF)} (${m.tPF}개월) · 이자 ${f1(m.intB)}억`);
+ O("fin-tr",`PF 한도 <b>${f1(m.pfLim)}억</b>${S.fin.pfAuto?" (자동)":""}: ${m.TR.map(x=>`${esc(x.n)} ${f1(x.amt)}억(${pc(x.sh)}, ${(x.r*100).toFixed(1)}%) 이자 ${f1(x.int)}억`).join(" · ")}. 인출은 비중대로, 상환은 선순위부터.`);
+ O("finout",`<table class="t"><tbody>${[["자기자본 투입",m.E],["추가 자기자본(부족분)",m.extra],["브릿지론 금액",m.blAmt],["브릿지론 이자",m.intB],["PF 한도",m.pfLim],...m.TR.map(x=>[`PF ${x.n} 이자`,x.int]),["대출 수수료",m.fees],["최대 대출 잔액 ("+monthLabel(m.peak.t)+")",m.peak.v],["중도금 무이자 비용",m.noInt]].map(([a,v])=>`<tr><td>${a}</td><td class="n">${f1(v)}</td></tr>`).join("")}</tbody></table><p class="d">이자는 대출 잔액 × 연 금리 ÷ 12로 매월 계산합니다. 인허가가 끝나는 착공월에 PF가 브릿지론을 상환하고, 이후 수금은 PF 선순위부터 갚습니다.</p>`);
  /* result */
  if(cur==="result"){
   $("rProfit").textContent=won(m.pre);$("rProfit").style.color=m.pre<0?"var(--neg)":"";
@@ -588,7 +611,7 @@ function drawCF(m){const s=$("cfChart"),W=s.clientWidth,H=s.clientHeight;if(!W||
 const ro=new ResizeObserver(()=>{if(cur==="result")drawCF(calc())});ro.observe($("cfChart"));
 show();
 /* ---------- 입력칸 구분 ---------- */
-const REF=/^(tax\.|rule\.|mkt\.(r|months|yr|top|dongs)$|sale\.niRate$|fin\.(blRate|blFee|pfRate|pfFee|mzRate)$|sch\.(a|b|c|d|e|f|settleM)$|prods\.\d+\.(cost|area)$|costs\.\d+\.|ov\.(bcrMax|farMax|region)$)/;
+const REF=/^(tax\.|rule\.|mkt\.(r|months|yr|top|up|dongs)$|sale\.niRate$|fin\.(eqPct|blPct|blRate|blFee|mzRate|tr\.\d+\.(sh|r|fee))$|sch\.(a|b|c|d|e|f|settleM)$|prods\.\d+\.(cost|area)$|costs\.\d+\.|ov\.(bcrMax|farMax|region)$)/;
 const impOf=p=>{if(S.imp?.[p])return true;const m=p.match(/^prods\.(\d+)\.(\w+)$/);return!!(m&&S.prods[+m[1]]?.imp?.[m[2]])};
 function tagEl(el){const p=el.dataset.p;if(!p||el.type==="checkbox"||el.type==="range"||el.type==="file")return;
  const imp=impOf(p);el.classList.toggle("req",!imp&&!REF.test(p)&&!el.dataset.n);el.classList.toggle("ref",!imp&&(REF.test(p)||!!el.dataset.n))}
@@ -791,8 +814,8 @@ async function fetchApi(){const st=$("mStat"),key=($("mApiKey").value||"").trim(
  if(errs.size||net)T(st,st.textContent+` · 일부 실패: ${[...errs].slice(0,3).join(" / ")}${net?` 연결 실패 ${net}건`:""}`)}
 const MK={apt:"아파트",ot:"오피스텔",rt:"상가(근생·판매)",of:"오피스(업무)"};
 const GM={apt:"apt",ot:"ot",nb:"rt",of:"of",ki:"of"};
-const MD={r:1,months:24,yr:null,top:25,coll:1,dongs:"",stats:null,src:"",mode:""};
-const M=()=>{S.mkt=Object.assign({},MD,S.mkt||{});return S.mkt};
+const MD={v:2,r:1,months:24,yr:null,top:0,up:10,coll:1,dongs:"",stats:null,src:"",mode:""};
+const M=()=>{S.mkt=Object.assign({},MD,S.mkt||{});if(S.mkt.v!==2)Object.assign(S.mkt,{v:2,top:0,up:10});return S.mkt};
 let TX=[],files=[];
 function siteDong(){const a=String(S.ov.addr||"").replace(/(특별시|광역시|특별자치시|특별자치도|[가-힣]+도(?=[가-힣]))/g,"$1 ").replace(/([가-힣]+(시|군|구))(?=[가-힣])/g,"$1 ").replace(/([가-힣]+[0-9]*(동|가|리))(?=\s*\d)/g,"$1 ");let d="";for(const w of a.split(/\s+/))if(/^[가-힣0-9]+(동|가|리)$/.test(w))d=w;return d}
 function parseTx(rows,fname,force){let h=rows.findIndex(r=>r.some(c=>cpt(c).includes("거래금액")));if(h<0)return[];
@@ -835,7 +858,7 @@ async function analyze(){const m=M(),st=$("mStat");if(!TX.length){drawM();return
  m.stats=stats;m.mode=mode;m.src=files.join(" · ");m.at=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,"0")}-${String(now.getDate()).padStart(2,"0")}`;save();lastSel=rows;
  T(st,`${TX.length}건 중 조건에 맞는 ${rows.length}건 · ${mode}`);drawM()}
 function drawM(){const m=M(),s=m.stats||{},ks=Object.keys(s);
- $("mT").innerHTML=ks.length?`<thead><tr><th>상품</th><th class="n">거래</th><th class="n">중위 (하한 적용)</th><th class="n">상위 ${esc(m.top)}% (상한·분양가 적용)</th><th class="n">최저~최고</th></tr></thead><tbody>${ks.map(k=>`<tr><td>${MK[k]}</td><td class="n">${f0(s[k].n)}</td><td class="n">${f0(s[k].med)}</td><td class="n"><b>${f0(s[k].top)}</b></td><td class="n">${f0(s[k].min)}~${f0(s[k].max)}</td></tr>`).join("")}</tbody><caption class="d">전용면적 기준 만원/평 · ${esc(m.mode||"")} · ${esc(m.at||"")}${m.src?` · ${esc(m.src)}`:""}</caption>`:"";
+ $("mT").innerHTML=ks.length?`<thead><tr><th>상품</th><th class="n">거래</th><th class="n">중위 (참고)</th><th class="n">${+m.top?`상위 ${esc(m.top)}%`:"최상위"} → 시세 하한·분양가</th><th class="n">시세 상한 (+${esc(m.up)}%)</th><th class="n">최저~최고</th></tr></thead><tbody>${ks.map(k=>`<tr><td>${MK[k]}</td><td class="n">${f0(s[k].n)}</td><td class="n">${f0(s[k].med)}</td><td class="n"><b>${f0(s[k].top)}</b></td><td class="n">${f0(s[k].top*(1+N_(m.up)/100))}</td><td class="n">${f0(s[k].min)}~${f0(s[k].max)}</td></tr>`).join("")}</tbody><caption class="d">전용면적 기준 만원/평 · ${esc(m.mode||"")} · ${esc(m.at||"")}${m.src?` · ${esc(m.src)}`:""}</caption>`:"";
  $("mApply").disabled=!ks.length;
  const by=t=>lastSel.filter(r=>r.ty===t).sort((a,b)=>b.ppy-a.ppy).slice(0,12);
  $("mList").innerHTML=lastSel.length?Object.keys(MK).filter(t=>by(t).length).map(t=>`<details><summary>${MK[t]} 상위 거래 ${by(t).length}건</summary><div class="scroll"><table class="t"><thead><tr><th>위치</th><th>단지·건물</th><th class="n">계약</th><th class="n">전용㎡</th><th class="n">금액(만원)</th><th class="n">만원/평</th>${by(t)[0].d!==undefined?'<th class="n">거리km</th>':""}</tr></thead><tbody>${by(t).map(r=>`<tr><td>${esc(r.sgg.split(" ").slice(-1)[0])} ${esc(r.bun)}</td><td>${esc(r.name||"—")}</td><td class="n">${esc(String(r.ym).replace(/(\d{4})(\d{2})/,"$1.$2"))}</td><td class="n">${f2(r.ar)}</td><td class="n">${f0(r.amt)}</td><td class="n">${f0(r.ppy)}</td>${r.d!==undefined?`<td class="n">${r.d.toFixed(2)}${r.apx?" (동)":""}</td>`:""}</tr>`).join("")}</tbody></table></div></details>`).join(""):""}
@@ -843,17 +866,18 @@ function applyM(){const s=M().stats||{},m=calc(),msg=[],skip=[];const r10=v=>Mat
  for(const r of m.pr){const p=r.p,t=GM[p.grp];if(p.kind==="don")continue;if(!t||!s[t]||s[t].n<3){skip.push(`${p.name}(${!t?"비교 용도 없음":`${MK[t]} 거래 ${s[t]?.n||0}건`})`);continue}
   const base=p.basis==="세대당"?PYK:({"공급":r.sup,"계약":r.ctr,"전용":N_(p.excl)}[p.basis]??r.ctr);if(!(base>0&&N_(p.excl)>0))continue;
   const cv=N_(p.excl)/base*(p.basis==="세대당"?N_(p.excl)/PYK:1);
-  p.lo=r10(s[t].med*cv);p.hi=r10(s[t].top*cv);p.price=p.hi;msg.push(`${p.name} ${f0(p.lo)}~${f0(p.hi)}`)}
- save();buildProducts();render();T($("mStat"),msg.length?`시세 적용: ${msg.join(" · ")} (${p0()}). 분양가는 상한값으로 두었고 슬라이더로 움직일 수 있습니다.${skip.length?` 적용 안 함: ${skip.join(", ")} — 거래 3건 이상 필요, 기간을 늘리거나 동을 추가하세요.`:""}`:"적용할 상품이 없습니다. 상품 용도(공동주택·오피스텔·근생·업무·지산)와 거래 3건 이상이 필요합니다.")}
+  p.lo=r10(s[t].top*cv);p.hi=r10(s[t].top*cv*(1+N_(M().up)/100));p.price=p.lo;msg.push(`${p.name} ${f0(p.lo)}~${f0(p.hi)}`)}
+ save();buildProducts();render();T($("mStat"),msg.length?`시세 적용: ${msg.join(" · ")} (${p0()}). 조사 지역 최상위 값을 시세 하한으로 보고 분양가를 그 값에 두었습니다. 슬라이더로 움직일 수 있습니다.${skip.length?` 적용 안 함: ${skip.join(", ")} — 거래 3건 이상 필요, 기간을 늘리거나 동을 추가하세요.`:""}`:"적용할 상품이 없습니다. 상품 용도(공동주택·오피스텔·근생·업무·지산)와 거래 3건 이상이 필요합니다.")}
 const p0=()=>"전용 평당가를 각 상품의 분양가 기준 면적으로 환산";
 $("mkt").innerHTML=`<fieldset><legend>주변 시세 분석 (실거래가)</legend>
- <p class="d">사업지 주소의 시군구로 국토교통부 실거래가(공공데이터포털 API)에서 아파트·오피스텔·상업업무용 매매를 불러와, 반경(또는 동) 안 거래의 전용 평당가 중위값을 시세 하한, 상위 수준 값을 시세 상한과 분양가로 상품에 적용합니다. 실거래가 공개시스템(rt.molit.go.kr)에서 내려받은 엑셀·CSV를 넣어도 됩니다.</p>
+ <p class="d">사업지 주소의 시군구로 국토교통부 실거래가(공공데이터포털 API)에서 아파트·오피스텔·상업업무용 매매를 불러와, 반경(또는 동) 안 거래의 전용 평당가 최상위 값을 시세 하한이자 분양가로, 그보다 일정 비율 높은 값을 시세 상한으로 상품에 적용합니다. 실거래가 공개시스템(rt.molit.go.kr)에서 내려받은 엑셀·CSV를 넣어도 됩니다.</p>
  <div class="grid2"><div>
  <div class="row t"><label for="mAddr">사업지 지번 (시 구 동 번지)</label><input id="mAddr" data-p="ov.addr" type="text" value="${esc(S.ov.addr)}"></div>
  <div class="row"><label for="mR">반경</label><input id="mR" data-p="mkt.r" type="number" step="0.1" value="${esc(M().r)}"><span class="u">km</span></div>
  <div class="row"><label for="mMo">기간 (최근)</label><input id="mMo" data-p="mkt.months" type="number" step="1" value="${esc(M().months)}"><span class="u">개월</span></div>
  <div class="row"><label for="mYr">건축년도 이후만</label><input id="mYr" data-p="mkt.yr" data-n="1" type="number" step="1" placeholder="전체" value="${has(M().yr)?esc(M().yr):""}"><span class="u">년</span></div>
- <div class="row t"><label for="mTop">상위 수준</label><select id="mTop" data-p="mkt.top">${[10,20,25,30,50].map(v=>`<option value="${v}"${+M().top===v?" selected":""}>상위 ${v}%</option>`).join("")}</select></div>
+ <div class="row t"><label for="mTop">시세 하한으로 볼 값</label><select id="mTop" data-p="mkt.top">${[[0,"최상위 (최고 거래가)"],[5,"상위 5%"],[10,"상위 10%"],[25,"상위 25%"]].map(([v,l])=>`<option value="${v}"${+M().top===v?" selected":""}>${l}</option>`).join("")}</select></div>
+ <div class="row"><label for="mUp">시세 상한 = 하한 +</label><input id="mUp" data-p="mkt.up" type="number" step="1" value="${esc(M().up)}"><span class="u">%</span></div>
  </div><div>
  <div class="row t"><label for="mColl">상가·오피스는 집합건물만</label><input id="mColl" data-p="mkt.coll" type="checkbox"${M().coll?" checked":""}></div>
  <div class="row t"><label for="mDong">반경 대신 쓸 동 (쉼표, 비우면 사업지 동)</label><input id="mDong" data-p="mkt.dongs" type="text" value="${esc(M().dongs)}"></div>
@@ -875,6 +899,14 @@ $("mFetch").addEventListener("click",fetchApi);
 $("mApiKey").addEventListener("change",e=>{try{localStorage.setItem("feas-molit",e.target.value.trim())}catch(x){}});
 $("mkt").addEventListener("input",e=>{if(e.target.id==="mAddr"||e.target.id==="mLawd")setTimeout(showCodes)});
 $("mClear").addEventListener("click",()=>{TX=[];files=[];lastSel=[];M().stats=null;save();T($("mStat"),"거래 자료를 비웠습니다.");drawM()});
+async function quick(files){const q=$("qStat");T(q,"읽는 중…");
+ await readFiles(files);const nP=prodLog.length,nO=Object.keys(cand).length;
+ let mk="";const key=($("mApiKey").value||"").trim();
+ if(key&&codesNow().length){T(q,"주변 실거래가 불러오는 중…");await fetchApi();mk=$("mStat").textContent}else mk=key?"주소에서 시군구를 찾지 못해 시세는 건너뜀":"공공데이터포털 인증키가 없어 시세는 건너뜀 (2 상품·분양가 탭에 키 입력)";
+ const m=calc();location.hash="result";
+ T(q,`개요 ${nO}개 항목 · 분양 상품 ${nP}개 적용 · ${mk.slice(0,160)} → 세전 이익 ${won(m.pre)} (매출이익률 ${pc(m.ros)}). 토지비는 입력값(${S.land.mode==="unit"?`매입 평당 ${f0(S.land.unit)}만원`:`총액 ${f0(S.land.total)}억`})을 썼으니 확인하세요.`)}
+$("qFile").addEventListener("change",e=>{if(e.target.files.length)quick([...e.target.files]);e.target.value=""});
+$("qDrop").addEventListener("dragover",e=>e.preventDefault());$("qDrop").addEventListener("drop",e=>{e.preventDefault();if(e.dataTransfer.files.length)quick([...e.dataTransfer.files])});
 M();drawM();showCodes();if(M().stats)T($("mStat"),"저장된 집계입니다. 파일을 다시 넣으면 새로 계산합니다.");
 tagAll();
 }
