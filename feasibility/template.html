@@ -101,6 +101,7 @@ table.t{border-collapse:collapse;width:100%;font-size:14px}
 .drop span{font-size:14px;color:var(--mute)}
 .quick{margin-top:16px;max-width:900px}.raw{max-height:320px;overflow:auto;font-size:12.5px;line-height:1.5;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px;white-space:pre-wrap}
 #pasteT{width:100%;font-size:14px;margin-top:6px}.paste summary{cursor:pointer;margin:6px 0;color:var(--mint)}.og input{min-width:74px;width:100%}.og input.fl{min-width:92px}.og tfoot td{font-weight:600;border-top:1px solid var(--line)}.og select{min-width:118px;width:100%}.og td:nth-child(2) input{min-width:140px}.og input[type=number]{min-width:84px}
+.note{border:1px solid var(--line);border-left:3px solid var(--mint);border-radius:8px;padding:10px 12px;margin:8px 0;font-size:14px;line-height:1.6}.note .sm{margin-left:6px}
 .vh{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;clip:rect(0 0 0 0)}.fbox{position:relative}.fbox .flist{flex:1 1 100%;margin:0}.fbox .flist:empty{display:none}.fbox .flist li span{color:var(--ink)}
 .flist{list-style:none;margin:4px 0 0;padding:0}.flist li{display:flex;align-items:center;justify-content:flex-start;gap:12px;padding:6px 0;border-bottom:1px solid var(--line)}.flist li:last-child{border-bottom:0}.flist li span{overflow-wrap:anywhere;font-size:14px}.flist i{font-style:normal;color:var(--mute);font-size:12.5px;margin-left:6px}
 input.linked{background:#2d3a33!important;color:#9fe3c2!important;border-color:#3f7a5c!important}.lnk{color:#9fe3c2}
@@ -159,6 +160,7 @@ svg text{font:12.5px Inter,"Noto Sans KR",sans-serif;fill:var(--ink);paint-order
 <section data-tab="overview">
   <h2>1. 개요·면적</h2>
   <p>건축개요는 모두 직접 입력하거나, 도면·개요 PDF·엑셀을 첨부해 면적을 자동으로 채웁니다. 연면적은 지상·지하를 따로 넣고, 건폐율·용적률·평 환산은 자동입니다.</p>
+  <div id="ovNote"></div>
   <div id="ovF"></div>
   <div class="grid2"><div id="ovA"></div><div id="ovB"></div></div>
   <div id="ovG"></div>
@@ -433,6 +435,7 @@ const chk=(p,l)=>`<div class="row t"><label for="${id(p)}">${l}</label><input id
 const out=(k,cls="d")=>`<p class="${cls}" data-o="${k}"></p>`;
 
 function buildOverview(){buildOvGrid();
+ $("ovNote").innerHTML=`<div class="note">${isSample()?"<b>지금 보이는 개요·면적표 값은 예시입니다.</b> ":""}모든 칸은 직접 입력할 수 있습니다. 파일을 못 읽으면 아래 칸과 맨 아래 분양 면적표에 바로 입력하세요. <button type="button" class="sm" id="ovClear">개요·면적표 비우고 직접 입력</button></div>`;
  $("ovA").innerHTML=`<fieldset><legend>건축개요</legend>${txt("ov.name","사업명")}${txt("ov.addr","대지위치 (지번: 시 구 동 번지)")}${txt("ov.use","주용도")}${sel("ov.zone","용도지역",ZONES.map(z=>[z,z]))}${txt("ov.district","지역지구·특이사항")}${sel("ov.region","광역교통 권역",[["cap","수도권"],["big","지방 대도시권"],["etc","그 밖의 지역"]])}${sel("ov.struct","구조",[["철근콘크리트구조(RC)","철근콘크리트구조(RC)"],["철골구조(S)","철골구조(S)"],["철골철근콘크리트구조(SRC)","철골철근콘크리트구조(SRC)"]])}</fieldset>
  <fieldset><legend>대지</legend>${num("ov.siteBuy","매입면적","㎡",.1)}${num("ov.siteExcl","제외면적(도로·공원 등)","㎡",.1)}${out("ov-site")}</fieldset>`;
  $("ovB").innerHTML=`<fieldset><legend>규모</legend>${num("ov.fUp","지상 층수","층")}${num("ov.fDown","지하 층수","층")}${num("ov.fRoof","옥탑 층수","층")}${num("ov.height","최고 높이","m",.1)}${num("ov.bArea","건축면적","㎡",.1)}${num("ov.gfaUp","지상 연면적","㎡",.1)}${num("ov.gfaDown","지하 연면적","㎡",.1)}${out("ov-scale")}</fieldset>
@@ -508,6 +511,7 @@ document.addEventListener("input",e=>{const t=e.target,p=t.dataset?.p;if(!p)retu
  later()});
 document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
  if(b.dataset.inst){const a=S.sale[b.dataset.inst].inst,l=a[a.length-1];a.push({m:l?N_(l.m)+4:6,p:0});save();buildSales();render();return}
+ if(b.id==="ovClear"){if(!b.dataset.arm){b.dataset.arm=1;b.textContent="한 번 더 누르면 비웁니다 (토지비·요율·세율·금융은 유지)";setTimeout(()=>{if(b.isConnected){delete b.dataset.arm;b.textContent="개요·면적표 비우고 직접 입력"}},5000);return}clearOvProds(S);save();BUILD[cur]?.();render();return}
  if(b.id==="addProdO"){S.prods.push({grp:"ot",kind:"sale",name:"새 타입",units:0,excl:0,com:0,oth:0,park:0,basis:"계약",lo:0,hi:0,price:0,cost:GRP.ot.c,area:null});save();buildOvGrid();if(typeof tagAll==="function")tagAll();render();return}
  if(b.dataset.del){const ks=b.dataset.del.split("."),i=+ks.pop();get(ks.join(".")).splice(i,1);save();BUILD[cur]?.();render()}
  else if(b.dataset.add){S.costs.push(it(b.dataset.add,"새 항목","lump",0,"none","cons",0));S.costs.sort((x,y)=>Object.keys(CAT).indexOf(x.cat)-Object.keys(CAT).indexOf(y.cat));save();buildCosts();render()}
@@ -516,12 +520,14 @@ document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)r
 $("copyJ").addEventListener("click",async()=>{const t=JSON.stringify(S);$("json").value=JSON.stringify(S,null,1);try{await navigator.clipboard.writeText(t);$("jsonMsg").textContent="복사했습니다."}catch(e){$("jsonMsg").textContent="자동 복사가 막혔습니다. 위 칸의 내용을 직접 복사하세요."}});
 $("loadJ").addEventListener("click",()=>{try{const o=JSON.parse($("json").value);if(!o.ov||!Array.isArray(o.prods)||!Array.isArray(o.costs))throw 0;S=o;save();$("jsonMsg").textContent="불러왔습니다.";render()}catch(e){$("jsonMsg").textContent="형식이 맞지 않습니다. 이 양식에서 복사한 JSON인지 확인하세요."}});
 $("sample").addEventListener("click",()=>{S=structuredClone(SAMPLE);save();$("json").value=JSON.stringify(S,null,1);$("jsonMsg").textContent="예시값으로 되돌렸습니다.";render()});
-$("blank").addEventListener("click",()=>{const k=structuredClone(SAMPLE);
- for(const x of["name","addr","district"])k.ov[x]="";for(const x of["siteBuy","siteExcl","fUp","fDown","fRoof","bArea","gfaUp","gfaDown"])k.ov[x]=0;
- k.prods=[{grp:"apt",kind:"sale",name:"타입 1",units:0,excl:0,com:0,oth:0,park:0,basis:"공급",lo:0,hi:0,price:0,cost:GRP.apt.c}];
+/* 예시 개요·면적표를 비운다 (요율·세율·금융 기준값은 남김) */
+function clearOvProds(k){for(const x of["name","addr","district","use"])k.ov[x]="";for(const x of["siteBuy","siteExcl","fUp","fDown","fRoof","bArea","gfaUp","gfaDown","height"])k.ov[x]=0;
+ k.prods=[{grp:"apt",kind:"sale",name:"타입 1",fl:"",units:0,excl:0,com:0,oth:0,park:0,basis:"공급",lo:0,hi:0,price:0,cost:GRP.apt.c,area:null}];k.imp={};return k}
+const isSample=()=>S.ov.name===SAMPLE.ov.name&&S.ov.addr===SAMPLE.ov.addr;
+$("blank").addEventListener("click",()=>{const k=clearOvProds(structuredClone(SAMPLE));
  k.land={mode:"unit",unit:0,total:0};k.fin=structuredClone(SAMPLE.fin);
  for(const c of k.costs)if(c.m==="lump")c.v=0;
- S=k;save();$("json").value=JSON.stringify(S,null,1);$("jsonMsg").textContent="빈 양식입니다. 사업비 요율·세율은 일반 기준값으로 남겨 두었습니다.";render()});
+ S=k;save();$("json").value=JSON.stringify(S,null,1);$("jsonMsg").textContent="빈 양식입니다. 사업비 요율·세율은 일반 기준값으로 남겨 두었습니다.";BUILD[cur]?.();render()});
 
 /* ---------- outputs ---------- */
 const O=(k,html)=>{for(const el of document.querySelectorAll(`[data-o="${k}"]`))el.innerHTML=html};
@@ -811,13 +817,12 @@ function extractProds(lines0){const lines=prepLines(lines0);const out=[];let hea
 let prodsFound=[],prodUndo=null,prodLog=[];
 function applyProds(list){if(!list.length)return;if(!prodUndo)prodUndo=structuredClone(S.prods);
  const r2=x=>Math.round(N_(x)*100)/100,norm=s=>cpt(s).toLowerCase();
- /* 첨부 면적표가 우선: 파일의 상품으로 목록을 다시 짜고, 이름이 같은 기존 상품은 분양가·공사비 등 나머지 입력을 이어받는다. 파일에 없는 기부채납 상품만 남긴다. */
+ /* 첨부 면적표가 우선: 파일의 상품으로 목록을 다시 짜고, 이름이 같은 기존 상품은 분양가·공사비 등 나머지 입력을 이어받는다. 파일에 없는 기존 상품(예시 포함)은 남기지 않는다. */
  const old=S.prods;prodLog=[];S.prods=[];
  for(const x of list){let p=old.find(p=>norm(p.name)===norm(x.name));const add=!p;if(p)S.prods.push(p);
   if(add){p={grp:x.grp,kind:x.grp==="cu"?"don":"sale",name:x.name,units:0,excl:0,com:0,oth:0,park:0,basis:x.grp==="apt"?"공급":"계약",lo:0,hi:0,price:0,cost:GRP[x.grp].c,area:null};S.prods.push(p)}
   Object.assign(p,{fl:x.fl||"",units:r2(x.units),excl:r2(x.excl),com:r2(x.com),oth:r2(x.oth),park:r2(x.park)});p.imp={units:1,excl:1,com:1,oth:1,park:1};if(add)p.imp.name=1;
   prodLog.push({...x,st:add?"추가":"갱신"})}
- for(const p of old)if(p.kind==="don"&&!S.prods.includes(p)){S.prods.push(p);prodLog.push({name:p.name,grp:p.grp,units:N_(p.units),excl:N_(p.excl),com:N_(p.com),oth:N_(p.oth),park:N_(p.park),st:"기존 유지(기부채납)"})}
  save();if(cur==="products")buildProducts();buildOvGrid();tagAll();render();drawP();
  if(Object.keys(M().stats||{}).length)applyM()}
 function drawP(){const el=$("fP");if(!el)return;
@@ -844,7 +849,7 @@ const snapNow=()=>({ov:structuredClone(S.ov),imp:structuredClone(S.imp||{}),prod
 function restoreBase(){if(!baseSnap)return;S.ov=structuredClone(baseSnap.ov);S.imp=structuredClone(baseSnap.imp);S.prods=structuredClone(baseSnap.prods)}
 function drawFiles(){const el=$("fList");if(!el)return;el.innerHTML=upFiles.map((f,i)=>`<li><span>${esc(f.name)} <i>${f.__lines?"붙여넣기":f.size>=1048576?(f.size/1048576).toFixed(1)+"MB":Math.max(1,Math.round(f.size/1024))+"KB"}</i></span><button type="button" class="sm" data-fdel="${i}" aria-label="${esc(f.name)} 삭제">삭제</button></li>`).join("");
  $("fClr").hidden=upFiles.length<2;$("fHint").hidden=upFiles.length>0;$("fPick").textContent=upFiles.length?"파일 추가":"파일 선택"}
-async function readFiles(files){for(const f of files)if(!upFiles.some(g=>g.name===f.name&&g.size===f.size))upFiles.push(f);
+async function readFiles(files){if(!baseSnap&&isSample()){clearOvProds(S);save()}for(const f of files)if(!upFiles.some(g=>g.name===f.name&&g.size===f.size))upFiles.push(f);
  if(!baseSnap)baseSnap=snapNow();else restoreBase();drawFiles();await processFiles(upFiles)}
 async function removeFile(i){upFiles.splice(i,1);restoreBase();drawFiles();
  if(upFiles.length){await processFiles(upFiles);return}
