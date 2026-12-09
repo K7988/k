@@ -101,6 +101,7 @@ table.t{border-collapse:collapse;width:100%;font-size:14px}
 .drop span{font-size:14px;color:var(--mute)}
 .quick{margin-top:16px;max-width:900px}.raw{max-height:320px;overflow:auto;font-size:12.5px;line-height:1.5;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px;white-space:pre-wrap}
 .flist{list-style:none;margin:4px 0 0;padding:0}.flist li{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid var(--line)}.flist li span{overflow-wrap:anywhere;font-size:14px}.flist i{font-style:normal;color:var(--mute);font-size:12.5px;margin-left:6px}
+input.linked{background:#2d3a33!important;color:#9fe3c2!important;border-color:#3f7a5c!important}.lnk{color:#9fe3c2}
 .drop.big{border-color:var(--mint);border-width:2px;padding:16px}.drop.big span{font-size:15px;color:var(--ink)}.drop.big b{color:var(--mint)}
 .t caption{caption-side:bottom;text-align:left}
 details{margin:6px 0}summary{cursor:pointer;padding:6px 0;font-weight:500}
@@ -415,7 +416,7 @@ function calc(o={}){
  const pre=rev-total,ctax=ovr("ctax",has(tx.corpRate)?Math.max(0,pre)*N_(tx.corpRate)/100:corp(pre)),post=pre-ctax;
  EQ[N]+=cash-ctax;
  const peak=PF.reduce((m,v,i)=>v+BL[i]>m.v?{v:v+BL[i],t:i}:m,{v:0,t:0});
- return{P,C,Z,tE,N,L,du,gfa,useSite,land,landTax,bondL,landAll,pr,sumCtr,contracts,sold,col,inR,rev,revR,revN,consD,resUnits,aptUnits,aptSup,aptRev,B,items,sumCat,indirect,bldBase,bldTax,bondB,propRate,propTax,compTax,holdM,tPF,intM,schoolOn,school,mr,metroOn,metro,dShare,vatNon,noInt,oLand,oCons,oOther,oTax,u,Ib,Ip,Fe,BL,PF,CA,EX,EQ,intB,intP,interest,fees,statTax,total,pre,ctax,post,ros:rev?pre/rev:NaN,consAuto,consOver,E,blAmt,pfLim:lim,TR,nonLand,extra:EX.reduce((a,b)=>a+b,0),pIrr:irr(u),eIrr:irr(EQ),peak,vatOut:pr.reduce((a,r)=>a+r.vat*sold[r.cat],0),gross:pr.reduce((a,r)=>a+r.gross*sold[r.cat],0)};
+ return{P,C,Z,tE,N,L,du,gfa,useSite,land,landTax,bondL,landAll,pr,sumCtr,contracts,sold,col,inR,rev,revR,revN,consD,resUnits,aptUnits,aptSup,aptRev,B,items,sumCat,indirect,bldBase,bldTax,bondB,propRate,propTax,compTax,holdM,tPF,intM,schoolOn,school,mr,metroOn,metro,dShare,vatNon,noInt,oLand,oCons,oOther,oTax,u,Ib,Ip,Fe,BL,PF,CA,EX,EQ,intB,intP,interest,fees,statTax,total,pre,ctax,post,ros:rev?pre/rev:NaN,consAuto,consOver,cf,E,blAmt,pfLim:lim,TR,nonLand,extra:EX.reduce((a,b)=>a+b,0),pIrr:irr(u),eIrr:irr(EQ),peak,vatOut:pr.reduce((a,r)=>a+r.vat*sold[r.cat],0),gross:pr.reduce((a,r)=>a+r.gross*sold[r.cat],0)};
 }
 function solve(fn,a,b){let fa=fn(a),fb=fn(b);if(!(fa*fb<=0))return NaN;for(let k=0;k<50;k++){const m=(a+b)/2,fm=fn(m);if(fa*fm<=0){b=m}else{a=m;fa=fm}}return(a+b)/2}
 
@@ -545,7 +546,8 @@ function render(){
  O("ov-sch",`토공사 ${f1(m.du.t1)} + 골조 ${f1(m.du.t2)} + 마감 ${f1(m.du.t3)}개월 → 산식 공기 <b>${f1(m.du.tot)}개월</b>. 적용: 인허가 ${m.P} + 공사 ${m.C} + 정산 ${m.Z} = <b>${m.N}개월</b> (착공 ${monthLabel(m.P)}, 준공 ${monthLabel(m.tE)}, 종료 ${monthLabel(m.N)})`);
  /* products */
  m.pr.forEach((r,i)=>{const p=r.p;
-  O("prod-"+i,`공급 ${f2(r.sup)}㎡(${f2(r.sup/PY)}평) · 계약 ${f2(r.ctr)}㎡(${f2(r.ctr/PY)}평) · 전용률 ${pc(r.sup?p.excl/r.sup:0)}/${pc(r.ctr?p.excl/r.ctr:0)} · ${p.kind==="don"?"매출 없음":`분양가 총액 <b>${f1(r.gross)}억</b> (세대당 ${f1(p.units?r.gross/p.units*1e4:0)}만원) · ${r.taxable?`과세, 건물분 부가세 ${f1(r.vat)}억`:"부가세 면세"}`} · 공사비 <b>${f1(r.cons)}억</b> (적용면적 ${f0(r.carea)}㎡${has(p.area)?" 직접 입력":""})`);
+  O("prod-"+i,`공급 ${f2(r.sup)}㎡(${f2(r.sup/PY)}평) · 계약 ${f2(r.ctr)}㎡(${f2(r.ctr/PY)}평) · 전용률 ${pc(r.sup?p.excl/r.sup:0)}/${pc(r.ctr?p.excl/r.ctr:0)} · ${p.kind==="don"?"매출 없음":`분양가 총액 <b>${f1(r.gross)}억</b> (세대당 ${f1(p.units?r.gross/p.units*1e4:0)}만원) · ${r.taxable?`과세, 건물분 부가세 ${f1(r.vat)}억`:"부가세 면세"}`} · 공사비 <b>${f1(r.cons)}억</b> (적용면적 ${f0(r.carea)}㎡${has(p.area)?" 직접 입력":""})${m.consOver?` · <span class="lnk">적용 단가 <b>${f0(r.carea?r.cons*1e4/pyOf(r.carea)/(m.cf||1):0)}만원/평</b> ← 사업비 탭 직접공사비 입력 연동 (입력 단가 ${f0(p.cost)} 대신 적용)</span>`:""}`);
+  {const el=document.querySelector(`[data-p="prods.${i}.cost"]`);if(el){const ef=r.carea?r.cons*1e4/pyOf(r.carea)/(m.cf||1):0;el.readOnly=m.consOver;el.classList.toggle("linked",m.consOver);el.title=m.consOver?"사업비 탭의 직접공사비 직접 입력이 우선 적용 중입니다. 상품 단가를 쓰려면 그 칸을 비우세요.":"";if(m.consOver){if(el.dataset.own===undefined)el.dataset.own=el.value;if(document.activeElement!==el)el.value=Math.round(ef)}else if(el.dataset.own!==undefined){el.value=esc(p.cost);delete el.dataset.own}}}
   const rl=document.querySelector(`[data-r="${i}"]`),rg=document.querySelector(`[data-rng="${i}"]`);
   if(rl&&rg){const lo=N_(p.lo),hi=N_(p.hi);if(lo>0&&hi>=lo){const a=Math.round(lo*(1-N_(S.rule.lo)/100)/10)*10,b=Math.round(hi*(1+N_(S.rule.hi)/100)/10)*10,ps=v=>((v-a)/(b-a||1)*100).toFixed(2)+"%";
     rg.min=a;rg.max=b;rg.step=10;if(document.activeElement!==rg)rg.value=Math.min(b,Math.max(a,N_(p.price)));rg.disabled=false;
