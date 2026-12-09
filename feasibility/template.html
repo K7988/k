@@ -335,7 +335,12 @@ function calc(o={}){
  noIntArr[tE]=noInt;
  for(const r of pr)r.rev=r.sv*sold[r.cat];
  const rev=pr.reduce((a,r)=>a+r.rev,0),revR=pr.filter(r=>r.cat==="R").reduce((a,r)=>a+r.rev,0),revN=rev-revR;
- const consD=pr.reduce((a,r)=>a+r.cons,0);
+ const consAuto=pr.reduce((a,r)=>a+r.cons,0),CI=S.consIn||{};
+ /* 직접공사비 직접 입력: 총액(억) 우선, 다음 연면적 평당 단가. 비우면 상품별 단가 × 면적 자동값 */
+ const consTarget=has(CI.total)?N_(CI.total):has(CI.py)?pyOf(gfa)*N_(CI.py)/1e4*cf:null;
+ if(consTarget!==null){const sc=consAuto>0?consTarget/consAuto:0,ct=pr.reduce((a,r)=>a+r.ctrT,0);
+  for(const r of pr){const vr=r.cons?r.consVatNon/r.cons:((r.g.h&&N_(r.p.excl)<=85)||r.taxable?0:.1);r.cons=consAuto>0?r.cons*sc:(ct?consTarget*r.ctrT/ct:0);r.consVatNon=r.cons*vr}}
+ const consD=pr.reduce((a,r)=>a+r.cons,0),consOver=consTarget!==null;
  const resUnits=pr.filter(r=>r.g.res&&r.p.kind!=="don").reduce((a,r)=>a+N_(r.p.units),0);
  const apt=pr.filter(r=>r.g.h&&r.p.kind!=="don"),aptUnits=apt.reduce((a,r)=>a+N_(r.p.units),0),aptSup=apt.reduce((a,r)=>a+r.sup*N_(r.p.units),0),aptRev=apt.reduce((a,r)=>a+r.rev,0);
  const ctrx=pr.reduce((a,r)=>a+(r.ctr-N_(r.p.park))*N_(r.p.units),0);
@@ -408,7 +413,7 @@ function calc(o={}){
  const pre=rev-total,ctax=ovr("ctax",has(tx.corpRate)?Math.max(0,pre)*N_(tx.corpRate)/100:corp(pre)),post=pre-ctax;
  EQ[N]+=cash-ctax;
  const peak=PF.reduce((m,v,i)=>v+BL[i]>m.v?{v:v+BL[i],t:i}:m,{v:0,t:0});
- return{P,C,Z,tE,N,L,du,gfa,useSite,land,landTax,bondL,landAll,pr,sumCtr,contracts,sold,col,inR,rev,revR,revN,consD,resUnits,aptUnits,aptSup,aptRev,B,items,sumCat,indirect,bldBase,bldTax,bondB,propRate,propTax,compTax,holdM,tPF,intM,schoolOn,school,mr,metroOn,metro,dShare,vatNon,noInt,oLand,oCons,oOther,oTax,u,Ib,Ip,Fe,BL,PF,CA,EX,EQ,intB,intP,interest,fees,statTax,total,pre,ctax,post,ros:rev?pre/rev:NaN,E,blAmt,pfLim:lim,TR,nonLand,extra:EX.reduce((a,b)=>a+b,0),pIrr:irr(u),eIrr:irr(EQ),peak,vatOut:pr.reduce((a,r)=>a+r.vat*sold[r.cat],0),gross:pr.reduce((a,r)=>a+r.gross*sold[r.cat],0)};
+ return{P,C,Z,tE,N,L,du,gfa,useSite,land,landTax,bondL,landAll,pr,sumCtr,contracts,sold,col,inR,rev,revR,revN,consD,resUnits,aptUnits,aptSup,aptRev,B,items,sumCat,indirect,bldBase,bldTax,bondB,propRate,propTax,compTax,holdM,tPF,intM,schoolOn,school,mr,metroOn,metro,dShare,vatNon,noInt,oLand,oCons,oOther,oTax,u,Ib,Ip,Fe,BL,PF,CA,EX,EQ,intB,intP,interest,fees,statTax,total,pre,ctax,post,ros:rev?pre/rev:NaN,consAuto,consOver,E,blAmt,pfLim:lim,TR,nonLand,extra:EX.reduce((a,b)=>a+b,0),pIrr:irr(u),eIrr:irr(EQ),peak,vatOut:pr.reduce((a,r)=>a+r.vat*sold[r.cat],0),gross:pr.reduce((a,r)=>a+r.gross*sold[r.cat],0)};
 }
 function solve(fn,a,b){let fa=fn(a),fb=fn(b);if(!(fa*fb<=0))return NaN;for(let k=0;k<50;k++){const m=(a+b)/2,fm=fn(m);if(fa*fm<=0){b=m}else{a=m;fa=fm}}return(a+b)/2}
 
@@ -439,7 +444,7 @@ function saleBox(k,t){const b=`sale.${k}`;return`<fieldset><legend>${t}</legend>
 function buildSales(){$("saleR").innerHTML=saleBox("R","주거 (공동주택·오피스텔)");$("saleN").innerHTML=saleBox("N","비주거 (근생·업무 등)")}
 function buildCosts(){
  $("landBox").innerHTML=`<fieldset><legend>토지비 (직접 입력)</legend>${sel("land.mode","입력 방식",[["unit","매입면적 평당 단가"],["total","총액"]])}${S.land.mode==="unit"?num("land.unit","평당 매입가(매입면적 기준)","만원/평",10):num("land.total","토지 매입 총액","억원",1)}${out("land")}</fieldset>`;
- $("consBox").innerHTML=`<fieldset><legend>직접공사비 (상품 탭에서 계산)</legend>${out("cons")}<p class="d">상품별 공사비 단가는 공사비 전제표 기준값(2026년 4분기, 연면적 기준, 부가세 별도)에서 시작합니다: 공동주택 740, 오피스텔 760, 근생 720, 업무 960, 지산 620, 숙박 850만원/평. 초고층·하이엔드는 고값을 쓰세요.</p></fieldset>`;
+ $("consBox").innerHTML=`<fieldset><legend>직접공사비</legend>${numN("consIn.total","직접공사비 총액 직접 입력","억원",1)}${numN("consIn.py","또는 연면적 평당 단가 직접 입력","만원/평",5)}${out("cons")}<p class="d">두 칸을 비우면 상품 탭의 상품별 공사비 단가 × 면적으로 자동 계산합니다(공사비 전제표 기준값: 공동주택 740, 오피스텔 760, 근생 720, 업무 960, 지산 620, 숙박 850만원/평, 2026년 4분기·연면적·부가세 별도). 총액을 넣으면 총액이, 단가만 넣으면 연면적 × 단가가 우선 적용되고 상품별로는 자동값 비율대로 나눕니다.</p></fieldset>`;
  const rows=[];
  for(const[ck,cn]of Object.entries(CAT)){
   rows.push(`<tr class="grp"><td colspan="8">${cn}</td><td class="n" data-o="cat-${ck}"></td><td></td><td><button type="button" class="sm" data-add="${ck}">추가</button></td></tr>`);
@@ -554,7 +559,7 @@ function render(){
   $("stripD").textContent=`${monthLabel(0)} ~ ${monthLabel(m.N)} · 최대 월 수금 ${f1(mx)}억 · 착공 ${monthLabel(m.P)} · 준공 ${monthLabel(m.tE)}`}
  /* costs */
  O("land",`토지비 <b>${f1(m.land)}억</b> (매입면적 평당 ${f0(m.land*1e4/(pyOf(ov.siteBuy)||1))}만원, 실사용 평당 ${f0(m.land*1e4/(pyOf(m.useSite)||1))}만원) · 취득세·채권 ${f1(m.landTax+m.bondL)}억 · 토지 부대 포함 <b>${f1(m.landAll)}억</b>`);
- O("cons",`<b>${f1(m.consD)}억</b> = 연면적 ${f0(pyOf(m.gfa))}평 × 평균 ${f0(m.consD*1e4/(pyOf(m.gfa)||1))}만원/평<br>${m.pr.map(r=>`${esc(r.p.name)} ${f1(r.cons)}억`).join(" · ")}`);
+ O("cons",`${m.consOver?`<b>${f1(m.consD)}억 (직접 입력 적용)</b> · 자동 계산값 ${f1(m.consAuto)}억 · 연면적 평당 ${f0(m.consD*1e4/(pyOf(m.gfa)||1))}만원<br>`:""}${m.consOver?"":`<b>${f1(m.consD)}억</b> = `}연면적 ${f0(pyOf(m.gfa))}평 × 평균 ${f0(m.consD*1e4/(pyOf(m.gfa)||1))}만원/평<br>${m.pr.map(r=>`${esc(r.p.name)} ${f1(r.cons)}억`).join(" · ")}`);
  m.items.forEach((x,i)=>{const c=x.c;O("item-"+i,x.over?`<b>${f1(x.a)}</b><div class="src">계산 ${f1(x.auto)}</div>`:f1(x.a));O("basis-"+i,c.m==="py"?`${f0(m.B[c.base])}평 × ${c.v}`:c.m==="pct"?`${f1(m.B[c.base])}억 × ${c.v}%`:c.m==="mon"?`${c.v}만 × ${N_(c.n)||m.N}개월`:c.m==="unit"?`${f0(m.resUnits)}세대 × ${c.v}만`:"1식")});
  for(const k of Object.keys(CAT))O("cat-"+k,f1(m.sumCat(k)));
  /* taxes */
