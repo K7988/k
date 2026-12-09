@@ -100,7 +100,8 @@ table.t{border-collapse:collapse;width:100%;font-size:14px}
 .drop input{font-size:15px;max-width:100%}
 .drop span{font-size:14px;color:var(--mute)}
 .quick{margin-top:16px;max-width:900px}.raw{max-height:320px;overflow:auto;font-size:12.5px;line-height:1.5;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px;white-space:pre-wrap}
-#pasteT{width:100%;font-size:14px;margin-top:6px}.paste summary{cursor:pointer;margin:6px 0;color:var(--mint)}.og input{min-width:74px;width:100%}.og input.fl{min-width:92px}.og tfoot td{font-weight:600;border-top:1px solid var(--line)}.og select{min-width:118px;width:100%}.og td:nth-child(2) input{min-width:140px}.og input[type=number]{min-width:84px}
+#pasteT{width:100%;font-size:14px;margin-top:6px}.paste summary{cursor:pointer;margin:6px 0;color:var(--mint)}.og input{min-width:74px;width:100%}.og input.fl{min-width:92px}.og tfoot td{font-weight:600;border-top:1px solid var(--line)}.og select{min-width:118px;width:100%}.og input[type=number]{min-width:84px}
+.pname{flex:1;font-size:15px;padding:0 6px}
 .note{border:1px solid var(--line);border-left:3px solid var(--mint);border-radius:8px;padding:10px 12px;margin:8px 0;font-size:14px;line-height:1.6}.note .sm{margin-left:6px}
 .vh{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;clip:rect(0 0 0 0)}.fbox{position:relative}.fbox .flist{flex:1 1 100%;margin:0}.fbox .flist:empty{display:none}.fbox .flist li span{color:var(--ink)}
 .flist{list-style:none;margin:4px 0 0;padding:0}.flist li{display:flex;align-items:center;justify-content:flex-start;gap:12px;padding:6px 0;border-bottom:1px solid var(--line)}.flist li:last-child{border-bottom:0}.flist li span{overflow-wrap:anywhere;font-size:14px}.flist i{font-style:normal;color:var(--mute);font-size:12.5px;margin-left:6px}
@@ -444,7 +445,7 @@ function buildOverview(){buildOvGrid();
 }
 function buildProducts(){
  $("rule").innerHTML=`<fieldset><legend>분양가 허용 범위 (시세 기준)</legend>${num("rule.lo","시세 하한에서 아래로","%",1)}${num("rule.hi","시세 상한에서 위로","%",1)}</fieldset>`;
- $("prods").innerHTML=S.prods.map((p,i)=>`<div class="card"><div class="hd"><select aria-label="구분" data-p="prods.${i}.kind" data-s="1">${Object.entries(KIND).map(([k,n])=>`<option value="${k}"${p.kind===k?" selected":""}>${n}</option>`).join("")}</select><select aria-label="용도" data-p="prods.${i}.grp" data-s="1">${Object.entries(GRP).map(([k,g])=>`<option value="${k}"${p.grp===k?" selected":""}>${g.n}</option>`).join("")}</select><input aria-label="타입명" data-p="prods.${i}.name" value="${esc(p.name)}"><button type="button" class="x" data-del="prods.${i}" aria-label="상품 삭제">×</button></div>
+ $("prods").innerHTML=S.prods.map((p,i)=>`<div class="card"><div class="hd"><select aria-label="구분" data-p="prods.${i}.kind" data-s="1">${Object.entries(KIND).map(([k,n])=>`<option value="${k}"${p.kind===k?" selected":""}>${n}</option>`).join("")}</select><select aria-label="용도" data-p="prods.${i}.grp" data-s="1">${Object.entries(GRP).map(([k,g])=>`<option value="${k}"${p.grp===k?" selected":""}>${g.n}</option>`).join("")}</select><b class="pname" data-o="pname-${i}">${esc(p.name)}</b><button type="button" class="x" data-del="prods.${i}" aria-label="상품 삭제">×</button></div>
  <div class="fl">${[["units","세대(실)수"],["excl","전용 ㎡"],["com","공용 ㎡"],["oth","기타공용 ㎡"],["park","주차장 ㎡"]].map(([k,l])=>`<label>${l}<input type="number" inputmode="decimal" step="0.01" data-p="prods.${i}.${k}" value="${esc(p[k])}"></label>`).join("")}
  ${p.kind!=="don"?`<label>분양가 기준<select data-p="prods.${i}.basis" data-s="1">${["계약","공급","전용","세대당"].map(b=>`<option${p.basis===b?" selected":""}>${b}</option>`).join("")}</select></label>${(u=>[["lo","시세 하한 "+u],["hi","시세 상한 "+u],["price","분양가 "+u]])(p.basis==="세대당"?"만원/세대":"만원/평").map(([k,l])=>`<label>${l}<input type="number" inputmode="decimal" step="10" data-p="prods.${i}.${k}" value="${esc(p[k])}"></label>`).join("")}`:""}
  <label>공사비 만원/평<input type="number" inputmode="decimal" step="5" data-p="prods.${i}.cost" value="${esc(p.cost)}"></label><label>공사비 적용면적 ㎡<input type="number" inputmode="decimal" step="0.01" data-p="prods.${i}.area" data-n="1" placeholder="자동(연면적 배분)" value="${has(p.area)?esc(p.area):""}"></label></div>
@@ -482,12 +483,12 @@ function buildFinance(){
 }
 function buildOvGrid(){const el=$("ovG");if(!el)return;
  el.innerHTML=`<fieldset><legend>분양 면적표 (타입별·층별)</legend><p class="d">엑셀 면적 배분표를 올리면 주거(공동주택·오피스텔)는 타입별로, 근생·업무 등은 층별로 묶여 여기에 채워집니다(면적은 세대·실당 평균). 파일을 못 읽거나 값이 틀리면 직접 넣으세요. 상품 탭과 같은 값이라 어느 쪽에서 고쳐도 함께 바뀝니다. 분양가·공사비 단가는 상품 탭에서 넣습니다.</p>
- <div class="scroll"><table class="t og"><thead><tr><th>층</th><th>타입명</th><th>용도</th><th>구분</th><th>세대(실)수</th><th>전용 ㎡</th><th>공용 ㎡</th><th>기타공용 ㎡</th><th>주차장 ㎡</th><th>계약 ㎡</th><th></th></tr></thead><tbody>${S.prods.map((p,i)=>`<tr>
- <td><input aria-label="층" class="fl" data-p="prods.${i}.fl" placeholder="—" value="${esc(p.fl||"")}"></td><td><input aria-label="타입명" data-p="prods.${i}.name" value="${esc(p.name)}"></td>
+ <div class="scroll"><table class="t og"><thead><tr><th>층</th><th>용도</th><th>구분</th><th>세대(실)수</th><th>전용 ㎡</th><th>공용 ㎡</th><th>기타공용 ㎡</th><th>주차장 ㎡</th><th>계약 ㎡</th><th></th></tr></thead><tbody>${S.prods.map((p,i)=>`<tr>
+ <td><input aria-label="층" class="fl" data-p="prods.${i}.fl" placeholder="—" value="${esc(p.fl||"")}"></td>
  <td><select aria-label="용도" data-p="prods.${i}.grp" data-s="1">${Object.entries(GRP).map(([k,g])=>`<option value="${k}"${p.grp===k?" selected":""}>${g.n}</option>`).join("")}</select></td>
  <td><select aria-label="구분" data-p="prods.${i}.kind" data-s="1">${Object.entries(KIND).map(([k,n])=>`<option value="${k}"${p.kind===k?" selected":""}>${n}</option>`).join("")}</select></td>
  ${["units","excl","com","oth","park"].map(k=>`<td><input aria-label="${k}" type="number" inputmode="decimal" step="0.01" data-p="prods.${i}.${k}" value="${esc(p[k])}"></td>`).join("")}
- <td class="n" data-o="ovg-${i}"></td><td><button type="button" class="x" data-del="prods.${i}" aria-label="${esc(p.name)} 삭제">×</button></td></tr>`).join("")}</tbody><tfoot><tr><td colspan="4">합계</td><td class="n" data-o="ovg-u"></td><td colspan="5"></td><td class="n" data-o="ovg-t"></td><td></td></tr></tfoot></table></div><p class="d" data-o="ovg-sum"></p>
+ <td class="n" data-o="ovg-${i}"></td><td><button type="button" class="x" data-del="prods.${i}" aria-label="${esc(p.name)} 삭제">×</button></td></tr>`).join("")}</tbody><tfoot><tr><td colspan="3">합계</td><td class="n" data-o="ovg-u"></td><td colspan="5"></td><td class="n" data-o="ovg-t"></td><td></td></tr></tfoot></table></div><p class="d" data-o="ovg-sum"></p>
  <div class="tools"><button type="button" class="sm" id="addProdO">타입 추가</button></div></fieldset>`}
 const BUILD={overview:buildOverview,products:buildProducts,sales:buildSales,costs:buildCosts,taxes:buildTaxes,finance:buildFinance};
 const TABS=[["overview","1 개요·면적"],["products","2 상품·분양가"],["sales","3 분양 일정"],["costs","4 사업비"],["taxes","5 세금"],["finance","6 금융"],["result","7 수지·판단"],["cashflow","8 현금흐름"],["data","9 저장"]];
@@ -553,7 +554,11 @@ function checks(m){const c=[],ov=S.ov;
  c.push(["i",m.metroOn?`광역교통시설부담금 대상(부과율 ${m.mr}%).`:"광역교통시설부담금 대상 아님(대도시권 주택건설사업만)."]);
  return c}
 
-function render(){
+/* 상품 이름은 따로 받지 않고 용도·층·전용면적으로 붙인다 */
+function nameOf(p){const g=GRP[p.grp]?.n||"상품";const fl=String(p.fl||"").trim();const ex=N_(p.excl);
+ return[p.kind==="don"?g+"(기부채납)":g,fl,ex>0?`전용 ${Math.round(ex*100)/100}㎡`:""].filter(Boolean).join(" ")}
+function autoNames(){const seen={};for(const p of S.prods){let n=nameOf(p);seen[n]=(seen[n]||0)+1;if(seen[n]>1)n+=` (${seen[n]})`;p.name=n}}
+function render(){autoNames();
  const m=calc();
  /* KPI */
  const warn=checks(m).filter(x=>x[0]==="w").length;
@@ -566,7 +571,7 @@ function render(){
  O("ov-sch",`토공사 ${f1(m.du.t1)} + 골조 ${f1(m.du.t2)} + 마감 ${f1(m.du.t3)}개월 → 산식 공기 <b>${f1(m.du.tot)}개월</b>. 적용: 인허가 ${m.P} + 공사 ${m.C} + 정산 ${m.Z} = <b>${m.N}개월</b> (착공 ${monthLabel(m.P)}, 준공 ${monthLabel(m.tE)}, 종료 ${monthLabel(m.N)})`);
  /* products */
  O("ovg-u",f0(m.pr.reduce((a,r)=>a+N_(r.p.units),0)));O("ovg-t",`${f2(m.sumCtr)}`);O("ovg-sum",`계약면적 합계 ${f2(m.sumCtr)}㎡(${f2(m.sumCtr/PY)}평) · 연면적 ${f2(m.gfa)}㎡ 대비 ${pc(m.gfa?m.sumCtr/m.gfa:0)}${m.gfa&&m.sumCtr>m.gfa*1.02?" <b style=\"color:var(--neg)\">· 연면적보다 큽니다. 면적표를 확인하세요</b>":""}`);
- m.pr.forEach((r,i)=>{const p=r.p;O("ovg-"+i,`${f2(r.ctr)} <span class="d">× ${f0(p.units)} = ${f0(r.ctrT)}</span>`);
+ m.pr.forEach((r,i)=>{const p=r.p;O("pname-"+i,esc(p.name));O("ovg-"+i,`${f2(r.ctr)} <span class="d">× ${f0(p.units)} = ${f0(r.ctrT)}</span>`);
   O("prod-"+i,`공급 ${f2(r.sup)}㎡(${f2(r.sup/PY)}평) · 계약 ${f2(r.ctr)}㎡(${f2(r.ctr/PY)}평) · 전용률 ${pc(r.sup?p.excl/r.sup:0)}/${pc(r.ctr?p.excl/r.ctr:0)} · ${p.kind==="don"?"매출 없음":`분양가 총액 <b>${f1(r.gross)}억</b> (세대당 ${f1(p.units?r.gross/p.units*1e4:0)}만원) · ${r.taxable?`과세, 건물분 부가세 ${f1(r.vat)}억`:"부가세 면세"}`} · 공사비 <b>${f1(r.cons)}억</b> (적용면적 ${f0(r.carea)}㎡${has(p.area)?" 직접 입력":""})${m.consOver?` · <span class="lnk">적용 단가 <b>${f0(r.carea?r.cons*1e4/pyOf(r.carea)/(m.cf||1):0)}만원/평</b> ← 사업비 탭 직접공사비 입력 연동 (입력 단가 ${f0(p.cost)} 대신 적용)</span>`:""}`);
   {const el=document.querySelector(`[data-p="prods.${i}.cost"]`);if(el){const ef=r.carea?r.cons*1e4/pyOf(r.carea)/(m.cf||1):0;el.readOnly=m.consOver;el.classList.toggle("linked",m.consOver);el.title=m.consOver?"사업비 탭의 직접공사비 직접 입력이 우선 적용 중입니다. 상품 단가를 쓰려면 그 칸을 비우세요.":"";if(m.consOver){if(el.dataset.own===undefined)el.dataset.own=el.value;if(document.activeElement!==el)el.value=Math.round(ef)}else if(el.dataset.own!==undefined){el.value=esc(p.cost);delete el.dataset.own}}}
   const rl=document.querySelector(`[data-r="${i}"]`),rg=document.querySelector(`[data-rng="${i}"]`);
@@ -819,14 +824,14 @@ function applyProds(list){if(!list.length)return;if(!prodUndo)prodUndo=structure
  const r2=x=>Math.round(N_(x)*100)/100,norm=s=>cpt(s).toLowerCase();
  /* 첨부 면적표가 우선: 파일의 상품으로 목록을 다시 짜고, 이름이 같은 기존 상품은 분양가·공사비 등 나머지 입력을 이어받는다. 파일에 없는 기존 상품(예시 포함)은 남기지 않는다. */
  const old=S.prods;prodLog=[];S.prods=[];
- for(const x of list){let p=old.find(p=>norm(p.name)===norm(x.name));const add=!p;if(p)S.prods.push(p);
+ for(const x of list){const nx=nameOf({...x,kind:x.grp==="cu"?"don":"sale",excl:Math.round(N_(x.excl)*100)/100});let p=old.find(p=>!S.prods.includes(p)&&p.grp===x.grp&&norm(nameOf(p))===norm(nx));const add=!p;if(p)S.prods.push(p);
   if(add){p={grp:x.grp,kind:x.grp==="cu"?"don":"sale",name:x.name,units:0,excl:0,com:0,oth:0,park:0,basis:x.grp==="apt"?"공급":"계약",lo:0,hi:0,price:0,cost:GRP[x.grp].c,area:null};S.prods.push(p)}
   Object.assign(p,{fl:x.fl||"",units:r2(x.units),excl:r2(x.excl),com:r2(x.com),oth:r2(x.oth),park:r2(x.park)});p.imp={units:1,excl:1,com:1,oth:1,park:1};if(add)p.imp.name=1;
   prodLog.push({...x,st:add?"추가":"갱신"})}
  save();if(cur==="products")buildProducts();buildOvGrid();tagAll();render();drawP();
  if(Object.keys(M().stats||{}).length)applyM()}
 function drawP(){const el=$("fP");if(!el)return;
- el.innerHTML=prodLog.length?`<caption class="d"><b>② 분양 면적표</b> → 개요 탭 맨 아래 면적표와 상품 탭에 적용. 찾은 상품 ${prodLog.length}개 (주거는 타입별, 근생·업무는 층별로 묶음 · ㎡, 세대·실당 평균)</caption><thead><tr><th>상품</th><th>층</th><th>용도</th><th class="n">세대·실</th><th class="n">전용</th><th class="n">공용</th><th class="n">기타공용</th><th class="n">주차장</th><th class="n">계약</th><th>적용</th></tr></thead><tbody>${prodLog.map(x=>`<tr><td>${esc(x.name)}</td><td>${esc(x.fl||"")}</td><td>${GRP[x.grp].n}</td><td class="n">${f0(x.units)}</td><td class="n">${f2(x.excl)}</td><td class="n">${f2(x.com)}</td><td class="n">${f2(x.oth)}</td><td class="n">${f2(x.park)}</td><td class="n">${f2(x.excl+x.com+x.oth+x.park)}</td><td>${x.st}</td></tr>`).join("")}</tbody>`:""}
+ el.innerHTML=prodLog.length?`<caption class="d"><b>② 분양 면적표</b> → 개요 탭 맨 아래 면적표와 상품 탭에 적용. 찾은 상품 ${prodLog.length}개 (주거는 타입별, 근생·업무는 층별로 묶음 · ㎡, 세대·실당 평균)</caption><thead><tr><th>상품</th><th>층</th><th>용도</th><th class="n">세대·실</th><th class="n">전용</th><th class="n">공용</th><th class="n">기타공용</th><th class="n">주차장</th><th class="n">계약</th><th>적용</th></tr></thead><tbody>${prodLog.map(x=>`<tr><td>${esc(nameOf({...x,kind:x.grp==="cu"?"don":"sale"}))}</td><td>${esc(x.fl||"")}</td><td>${GRP[x.grp].n}</td><td class="n">${f0(x.units)}</td><td class="n">${f2(x.excl)}</td><td class="n">${f2(x.com)}</td><td class="n">${f2(x.oth)}</td><td class="n">${f2(x.park)}</td><td class="n">${f2(x.excl+x.com+x.oth+x.park)}</td><td>${x.st}</td></tr>`).join("")}</tbody>`:""}
 const OVK=[["addr","대지위치(지번)",""],["name","사업명",""],["zone","용도지역",""],["use","주용도",""],["siteBuy","대지면적(매입면적)","㎡"],["bArea","건축면적","㎡"],["gfaUp","지상 연면적","㎡"],["gfaDown","지하 연면적","㎡"],["fUp","지상 층수","층"],["fDown","지하 층수","층"],["fRoof","옥탑 층수","층"],["height","최고 높이","m"]];
 const INFO=[["gfaT","연면적 합계","㎡"],["bcr","건폐율(계획)","%"],["far","용적률(계획)","%"],["park","주차대수","대"],["units","세대·호실 수","세대"]];
 let lastGrids=[],impUndo=null,cand={},pick={},undo=null,lastFile=null,lastLines=null;
