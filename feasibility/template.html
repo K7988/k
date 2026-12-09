@@ -99,7 +99,8 @@ table.t{border-collapse:collapse;width:100%;font-size:14px}
 .drop{display:flex;align-items:center;gap:10px;flex-wrap:wrap;border:1.5px dashed var(--line);border-radius:10px;padding:12px;margin:8px 0;cursor:pointer}
 .drop input{font-size:15px;max-width:100%}
 .drop span{font-size:14px;color:var(--mute)}
-.quick{margin-top:16px;max-width:900px}.drop.big{border-color:var(--mint);border-width:2px;padding:16px}.drop.big span{font-size:15px;color:var(--ink)}.drop.big b{color:var(--mint)}
+.quick{margin-top:16px;max-width:900px}.flist{list-style:none;margin:4px 0 0;padding:0}.flist li{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid var(--line)}.flist li span{overflow-wrap:anywhere;font-size:14px}.flist i{font-style:normal;color:var(--mute);font-size:12.5px;margin-left:6px}
+.drop.big{border-color:var(--mint);border-width:2px;padding:16px}.drop.big span{font-size:15px;color:var(--ink)}.drop.big b{color:var(--mint)}
 .t caption{caption-side:bottom;text-align:left}
 details{margin:6px 0}summary{cursor:pointer;padding:6px 0;font-weight:500}
 .inst{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
@@ -746,12 +747,23 @@ function drawF(){const d=derive(),tb=$("fT");
   return`<tr><td>${n}</td><td>${c.length?`<select data-fk="${k}" aria-label="${n} 후보">${inf?"":`<option value="-1"${i===-1?" selected":""}>적용 안 함</option>`}${opts}</select>`:dv!==undefined?esc(f2(dv))+" "+u:"—"}</td><td class="src">${why}</td><td class="n">${inf?"참고":esc(fv(S.ov[k]))}</td></tr>`};
  tb.innerHTML=Object.keys(cand).length?`<thead><tr><th>항목</th><th>찾은 값</th><th>근거 (문서의 줄)</th><th class="n">양식 값</th></tr></thead><tbody>${OVK.map(r=>row(r,0)).join("")}${INFO.filter(([k])=>cand[k]).map(r=>row(r,1)).join("")}</tbody>`:"";
  $("fUndo").hidden=!(undo||prodUndo);$("fAI").hidden=!(claudeS&&lastFile)}
-async function readFiles(files){const st=$("fStat");cand={};pick={};lastLines=[];prodUndo=null;prodLog=[];
+/* 올린 파일 목록: 추가·삭제할 때마다 첨부 전 상태로 되돌린 뒤 남은 파일 전체를 다시 읽는다 */
+let upFiles=[],baseSnap=null;
+const snapNow=()=>({ov:structuredClone(S.ov),imp:structuredClone(S.imp||{}),prods:structuredClone(S.prods)});
+function restoreBase(){if(!baseSnap)return;S.ov=structuredClone(baseSnap.ov);S.imp=structuredClone(baseSnap.imp);S.prods=structuredClone(baseSnap.prods)}
+function drawFiles(){const el=$("fList");if(!el)return;el.innerHTML=upFiles.map((f,i)=>`<li><span>${esc(f.name)} <i>${f.size>=1048576?(f.size/1048576).toFixed(1)+"MB":Math.max(1,Math.round(f.size/1024))+"KB"}</i></span><button type="button" class="sm" data-fdel="${i}" aria-label="${esc(f.name)} 삭제">삭제</button></li>`).join("");
+ $("fClr").hidden=upFiles.length<2}
+async function readFiles(files){for(const f of files)if(!upFiles.some(g=>g.name===f.name&&g.size===f.size))upFiles.push(f);
+ if(!baseSnap)baseSnap=snapNow();else restoreBase();drawFiles();await processFiles(upFiles)}
+async function removeFile(i){upFiles.splice(i,1);restoreBase();drawFiles();
+ if(upFiles.length){await processFiles(upFiles);return}
+ baseSnap=null;cand={};pick={};undo=null;prodUndo=null;prodLog=[];lastFile=null;lastLines=[];save();BUILD[cur]?.();if($("mAddr"))$("mAddr").value=S.ov.addr||"";showCodes();tagAll();render();drawF();drawP();T($("fStat"),"올린 파일을 모두 지우고 첨부 전 값으로 되돌렸습니다.")}
+async function processFiles(files){const st=$("fStat");cand={};pick={};lastLines=[];prodUndo=null;prodLog=[];
  for(const f of files){T(st,`${f.name} 읽는 중…`);try{const r=await linesOf(f);lastFile=f;lastLines.push(...r.lines);
    const c=extract(r.lines,f.name);for(const k in c)(cand[k]??=[]).push(...c[k]);
    T(st,`${f.name}: ${r.kind} ${r.pages}${r.kind==="PDF"?"쪽":"개 시트"}, 글자 줄 ${r.lines.length}개에서 ${Object.keys(cand).length}개 항목을 찾았습니다.${r.kind==="PDF"&&r.lines.length<5?" 글자가 거의 없는 스캔 PDF입니다. ‘Claude로 다시 읽기’를 쓰거나 값을 직접 넣으세요.":""}`)}
   catch(e){T(st,`${f.name}: 읽지 못했습니다 (${e.message||e}).`)}}
- for(const k in cand)pick[k]=0;undo=null;if(Object.keys(cand).length)applyPicks();else drawF();
+ for(const k in cand)pick[k]=0;undo=null;if(Object.keys(cand).length)applyPicks();else{save();BUILD[cur]?.();tagAll();render();drawF()}drawP();
  prodsFound=extractProds(lastLines);if(prodsFound.length){applyProds(prodsFound);T(st,st.textContent+` 면적표에서 분양 상품 ${prodsFound.length}개를 찾아 상품 탭에 적용했습니다.`)}drawF()}
 async function readWithClaude(){const st=$("fStat");if(!claudeS||!lastFile)return;$("fAI").disabled=true;
  try{T(st,"Claude가 문서를 읽는 중…");const lim=await claudeS.limits?.().catch(()=>({}))||{};let imgs=[];
@@ -768,9 +780,12 @@ async function readWithClaude(){const st=$("fStat");if(!claudeS||!lastFile)retur
 $("ovF").innerHTML=`<fieldset><legend>도면·건축개요 파일 첨부 (PDF·엑셀)</legend>
  <p class="d">건축개요, 허가 도서, 면적표 같은 PDF나 엑셀(xlsx·xls·csv)을 넣으면 대지위치(지번)·사업명·용도지역·주용도, 대지면적·건축면적·지상/지하 연면적·층수·높이, 그리고 면적표의 분양 상품(타입별 세대수·전용·공용·기타공용·주차장)을 찾아 개요와 상품 탭에 바로 적용합니다. 후보가 여럿이면 목록에서 바꾸고, 틀리면 되돌리세요. 파일은 이 브라우저 안에서만 읽습니다.</p>
  <label class="drop" id="dropF"><input type="file" id="fileF" accept=".pdf,.xlsx,.xls,.csv" multiple><span>파일 선택 또는 여기에 끌어다 놓기</span></label>
+ <ul class="flist" id="fList"></ul><div class="tools"><button type="button" class="sm" id="fClr" hidden>올린 파일 모두 삭제</button></div>
  <p class="d" id="fStat"></p><div class="scroll"><table class="t" id="fT"></table></div><div class="scroll"><table class="t" id="fP"></table></div>
  <div class="tools"><button type="button" class="sm" id="fUndo" hidden>적용 되돌리기</button><button type="button" class="sm" id="fAI" hidden>Claude로 다시 읽기</button></div></fieldset>`;
-$("fileF").addEventListener("change",e=>{if(e.target.files.length)readFiles([...e.target.files])});
+$("fileF").addEventListener("change",e=>{if(e.target.files.length)readFiles([...e.target.files]);e.target.value=""});
+$("fList").addEventListener("click",e=>{const b=e.target.closest("[data-fdel]");if(b)removeFile(+b.dataset.fdel)});
+$("fClr").addEventListener("click",async()=>{upFiles=[];await removeFile(-1)});
 for(const[el,ev]of[["dropF","dragover"],["dropF","drop"]])$(el).addEventListener(ev,e=>{e.preventDefault();if(ev==="drop"&&e.dataTransfer.files.length)readFiles([...e.dataTransfer.files])});
 $("fT").addEventListener("change",e=>{const k=e.target.dataset.fk;if(!k)return;pick[k]=+e.target.value;applyPicks()});
 $("fUndo").addEventListener("click",()=>{if(undo){S.ov=undo;S.imp=impUndo||{};undo=null}if(prodUndo){S.prods=prodUndo;prodUndo=null;prodLog=[];drawP()}save();BUILD[cur]?.();tagAll();render();drawF()});
