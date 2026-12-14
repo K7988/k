@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>2027 라이프스타일 리포트</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Noto+Sans+KR:wght@400;500;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+@page{size:A4;margin:0}
+:root{--bg:#0a0a0a;--ink:#f1f1f1;--mute:#a3a3a3;--line:#ffffff24;--mint:#b8f5d0;--field:#0f1d15;--panel:#141414;--neg:#ff6b81}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{font:10pt/1.6 Inter,"Noto Sans KR",sans-serif;word-break:keep-all}
+.page{width:210mm;min-height:297mm;padding:16mm 15mm 14mm;page-break-after:always;position:relative;background:var(--bg)}
+.page:last-child{page-break-after:auto}
+.foot{position:absolute;left:15mm;right:15mm;bottom:7mm;display:flex;justify-content:space-between;font-size:7.5pt;color:var(--mute);border-top:1px solid var(--line);padding-top:4px}
+h1{font:700 30pt/1.1 "Space Grotesk","Noto Sans KR",sans-serif;letter-spacing:-.02em;margin:0}
+h2{font:700 16pt/1.25 "Space Grotesk","Noto Sans KR",sans-serif;margin:0 0 6px}
+h2 .no{color:var(--mint);margin-right:8px}
+h3{font-size:11pt;margin:14px 0 5px;font-weight:700}
+p{margin:0 0 8px}
+.lede{color:var(--mute);font-size:10.5pt}
+.kpi{background:var(--field);color:var(--mint);border-radius:8px;display:grid;grid-template-columns:repeat(5,1fr);gap:4px 12px;padding:10px 14px;margin:14px 0}
+.kpi b{display:block;font:700 17pt/1.1 "Space Grotesk",sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.kpi span{font-size:7.8pt;line-height:1.35;display:block}
+table{border-collapse:collapse;width:100%;font-size:8.6pt;margin:6px 0 10px}
+th,td{padding:5px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-weight:600;font-size:8pt;color:var(--mute);white-space:nowrap;border-bottom:1.5px solid var(--ink)}
+td.n{font-variant-numeric:tabular-nums;white-space:nowrap}
+tr{page-break-inside:avoid}
+.tag{display:inline-block;font-size:7.2pt;padding:1px 6px;border-radius:999px;border:1px solid var(--mint);color:var(--mint);white-space:nowrap}
+.tag.x{border-color:var(--mute);color:var(--mute)}
+.note{border:1px solid var(--line);border-left:3px solid var(--mint);border-radius:6px;padding:7px 10px;margin:8px 0;font-size:9pt;background:var(--panel)}
+.out{font-size:9.2pt}
+.out b{color:var(--mint)}
+.src{font-size:7.8pt;color:var(--mute)}
+a{color:var(--mint);text-decoration:none}
+.cover{display:flex;flex-direction:column}
+.cover .eyebrow{font:500 9pt "Space Grotesk",sans-serif;color:var(--mint);letter-spacing:.12em;text-transform:uppercase;margin-bottom:10mm}
+.toc{margin-top:8mm;columns:2;column-gap:10mm;font-size:9.5pt}
+.toc div{padding:4px 0;border-bottom:1px solid var(--line);break-inside:avoid}
+.toc span{color:var(--mint);font:700 9.5pt "Space Grotesk",sans-serif;margin-right:8px}
+svg text{font-family:Inter,"Noto Sans KR",sans-serif}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sec{page-break-inside:avoid;margin-bottom:12px}
+</style>
+</head>
+<body>
+
+<!-- 1. 표지 -->
+<section class="page cover">
+  <div class="eyebrow">Lifestyle Report 2027 · 공식 통계 기반</div>
+  <h1>2027 라이프스타일 리포트</h1>
+  <p class="lede" style="font-size:13pt;margin-top:6px">데이터로 본 세대별 변화와 건축설계 시사점</p>
+  <p class="lede">작성일 2026.12.14 · 국가데이터처·질병관리청·문화체육관광부 공표 원문 기준</p>
+  <div class="kpi">
+    <div><b>36.1%</b><span>1인 가구 비중<br>2024</span></div>
+    <div><b>21.6%</b><span>65세 이상 인구 비중<br>2026</span></div>
+    <div><b>0.80명</b><span>합계출산율<br>2025 확정</span></div>
+    <div><b>39.5%</b><span>비만 유병률<br>2025</span></div>
+    <div><b>+13.7%</b><span>음·식료품 온라인 거래<br>2026.10 전년동월비</span></div>
+  </div>
+  <div class="note">2027년 한국의 라이프스타일은 '혼자, 오래, 온라인으로' 사는 방향입니다. 반면 비만은 늘고 유산소 신체활동은 줄어, '관리하려는 마음'과 '실제 몸' 사이의 격차가 커졌습니다. 공식 통계가 아닌 수치는 <span class="tag x">공식 아님</span>으로 표시했습니다.</div>
+  <div class="toc">
+    <div><span>01</span>핵심 요약</div>
+    <div><span>02</span>인구·가구 구조</div>
+    <div><span>03</span>10대</div>
+    <div><span>04</span>20대</div>
+    <div><span>05</span>30대</div>
+    <div><span>06</span>40~50대</div>
+    <div><span>07</span>60대 이상</div>
+    <div><span>08</span>세대 공통 트렌드</div>
+    <div><span>09</span>의료·헬스케어</div>
+    <div><span>10</span>미용·뷰티</div>
+    <div><span>11</span>식자재·식생활</div>
+    <div><span>12</span>건축설계 공간별 제안</div>
+    <div><span>13</span>출처 및 유의사항</div>
+  </div>
+  <div class="foot"><span>2027 라이프스타일 리포트</span><span>1</span></div>
+</section>
+
+<!-- 2. 요약 + 인구 -->
+<section class="page">
+  <div class="sec">
+  <h2><span class="no">01</span>핵심 요약</h2>
+  <table>
+    <tr><th>연령대</th><th>2027 키워드</th><th>대표 데이터</th></tr>
+    <tr><td>10대</td><td>부모 세대 복고 회귀</td><td>생활체육 참여율 43.2%(최저), 15~19세 지속적 여가 +14.3%p. 복고 취향은 민간 차트 자료로 확인</td></tr>
+    <tr><td>20대</td><td>덜 마시지만 덜 움직임</td><td>남자 20대 월간폭음률 −8.0%p, 유산소 신체활동 −11.2%p</td></tr>
+    <tr><td>30대</td><td>맞벌이 표준, 시간 빈곤</td><td>맞벌이 63.3%(최고), 남자 비만 59.0%(+9.9%p)</td></tr>
+    <tr><td>40~50대</td><td>만성질환 경고등과 자기 관리</td><td>50대 지속적 여가 45.5%(최고), 남자 40대 고위험음주 −7.0%p</td></tr>
+    <tr><td>60대 이상</td><td>디지털 액티브 시니어</td><td>인터넷 이용률 79.2%, 삶 만족 33.7%</td></tr>
+  </table>
+  </div>
+  <div class="sec">
+  <h2><span class="no">02</span>인구·가구 구조</h2>
+  <p>2024년 1인 가구는 804만 5천 가구로 전체의 36.1%입니다. 혼자 사는 사람의 최대 집단은 청년이 아니라 70세 이상(19.8%)입니다.</p>
+  <div class="two">
+    <div>
+      <svg viewBox="0 0 340 190" width="100%" role="img" aria-label="1인 가구 비중 추이">
+        <text x="0" y="14" fill="#f1f1f1" font-size="11" font-weight="700">1인 가구 비중, 5년 새 4.4%p 상승</text>
+        <g id="bars"></g>
+      </svg>
+      <p class="src">국가데이터처, 2025 통계로 보는 1인가구 · 2020~2024</p>
+    </div>
+    <div>
+      <table>
+        <tr><th>지표</th><th>수치</th></tr>
+        <tr><td>65세 이상 인구</td><td class="n">1,112만 5천 명 · 21.6% (2026)</td></tr>
+        <tr><td>고령인구 비중 전망</td><td>2036년 30%, 2050년 40% 돌파</td></tr>
+        <tr><td>출생아 수 · 합계출산율</td><td class="n">25만 4천 3백 명(+6.7%) · 0.80명 (2025 확정)</td></tr>
+        <tr><td>1인 가구 월평균 소비지출</td><td class="n">168만 9천 원 (전체 가구의 58.4%)</td></tr>
+        <tr><td>1인 가구 연령 구성</td><td>70세 이상 19.8%, 29세 이하 17.8%</td></tr>
+      </table>
+    </div>
+  </div>
+  <p class="out"><b>시사점</b> 2027년 소비의 기본 단위는 '가족'에서 '개인'으로 옮겨 갑니다. 소용량·구독·1인 외식·돌봄 서비스가 모든 연령대의 공통 수요가 됩니다.</p>
+  </div>
+  <div class="foot"><span>2027 라이프스타일 리포트</span><span>2</span></div>
+</section>
+
+<!-- 3. 10대 20대 -->
+<section class="page">
+  <div class="sec">
+  <h2><span class="no">03</span>10대: 부모 세대의 취향으로 돌아가는 '경험해 본 적 없는 복고'</h2>
+  <p>10대의 복고 회귀를 직접 측정한 국가 공식 통계는 아직 없습니다. 공식 통계로는 화면 속 여가가 많고 몸을 쓰는 활동이 적다는 점이 확인되고, 복고 취향은 민간 차트 데이터로 보완했습니다.</p>
+  <table>
+    <tr><th>구분</th><th>데이터</th><th>출처</th></tr>
+    <tr><td><span class="tag">공식</span></td><td>10대 생활체육 참여율 43.2%로 전 연령 중 최저. 20~60대는 65% 안팎</td><td class="src">문체부, 2025 국민생활체육조사</td></tr>
+    <tr><td><span class="tag">공식</span></td><td>15~19세 지속적 여가활동 비율 39.5%, 1년 새 +14.3%p(최대폭)</td><td class="src">문체부, 2025 국민여가활동조사</td></tr>
+    <tr><td><span class="tag">공식</span></td><td>모바일·OTT 시청 53.1%(+5.1%p), TV 시청 58.8%(−4.0%p) · 만 15세 이상 전체</td><td class="src">같은 자료</td></tr>
+    <tr><td><span class="tag x">공식 아님</span></td><td>음원 차트 상위 100곡 중 옛 노래 비중 40%(2024) → 47%(2025) → 57%(2026년 1~10월)</td><td class="src">Korea JoongAng Daily 보도</td></tr>
+    <tr><td><span class="tag x">공식 아님</span></td><td>2003년 곡이 숏폼 챌린지로 틱톡 차트 1위, 1997년 곡 리메이크 잇따름</td><td class="src">더팩트·일간스포츠 보도</td></tr>
+    <tr><td><span class="tag x">공식 아님</span></td><td>1990년대 음악 붐은 10대 자녀를 둔 밀레니얼 부모의 영향(해외)</td><td class="src">Luminate</td></tr>
+  </table>
+  <p class="out"><b>2027 전망</b> 숏폼을 통한 1990~2000년대 곡의 재유행과 부모·자녀가 같은 콘텐츠를 공유하는 소비가 이어집니다. 10대의 낮은 신체활동은 학교·주거 단지에 일상 운동 공간이 필요하다는 근거입니다.</p>
+  </div>
+  <div class="sec">
+  <h2><span class="no">04</span>20대: 덜 마시지만 덜 움직이는 세대</h2>
+  <p>질병관리청 2025년 국민건강영양조사의 요약은 "20·30대 음주 개선, 흡연·신체활동·식생활 일부 지표 악화"입니다.</p>
+  <div class="two">
+    <div>
+      <svg viewBox="0 0 340 200" width="100%" role="img" aria-label="20대 건강 지표 변화">
+        <text x="0" y="14" fill="#f1f1f1" font-size="11" font-weight="700">술은 줄고, 운동도 줄었다 (2024→2025, %p)</text>
+        <g id="div"></g>
+      </svg>
+      <p class="src">질병관리청, 2025년 국민건강영양조사</p>
+    </div>
+    <div>
+      <table>
+        <tr><th>지표</th><th>2025</th></tr>
+        <tr><td>에너지 부족 섭취자 분율</td><td>20대 최고 (남 47.7%, 여 48.9%)</td></tr>
+        <tr><td>저체중 유병률</td><td>여자 20대 19.9% (최고)</td></tr>
+        <tr><td>지방 에너지 섭취</td><td>20·30대 상한 30% 초과</td></tr>
+        <tr><td>혼술 경험 <span class="tag x">공식 아님</span></td><td>20대 39.1% (3개월 내)</td></tr>
+      </table>
+    </div>
+  </div>
+  <p class="out"><b>2027 전망</b> 무알코올·저음주 사교는 더 넓어지고, 운동을 일상 동선에 끼워 넣는 서비스와 공간(집 앞 트랙, 출퇴근길 러닝)이 수요를 받습니다.</p>
+  </div>
+  <div class="foot"><span>2027 라이프스타일 리포트</span><span>3</span></div>
+</section>
+
+<!-- 4. 30대 40~50대 -->
+<section class="page">
+  <div class="sec">
+  <h2><span class="no">05</span>30대: 맞벌이가 기본값인 '시간 빈곤' 세대</h2>
+  <table>
+    <tr><th>지표</th><th>수치</th><th>출처</th></tr>
+    <tr><td>맞벌이 비중(가구주 30~39세)</td><td class="n">63.3% (40~49세 61.3%)</td><td class="src">국가데이터처, 2025 하반기 지역별고용조사</td></tr>
+    <tr><td>18세 미만 자녀 가구 맞벌이</td><td>60.4%(+1.9%p), 막내 6세 이하 +3.3%p</td><td class="src">같은 자료</td></tr>
+    <tr><td>1인 가구 취업 비중(30~39세)</td><td class="n">87.0% (최고)</td><td class="src">같은 자료</td></tr>
+    <tr><td>남자 30대 비만 유병률</td><td class="n">59.0% (+9.9%p)</td><td class="src">질병관리청, 2025 국민건강영양조사</td></tr>
+    <tr><td>외로움 경험률</td><td>여자 30대 9.7% (최고, 전체 6.4%)</td><td class="src">같은 자료</td></tr>
+    <tr><td>생활체육 참여율</td><td class="n">30대 67.8% (최고)</td><td class="src">문체부, 2025 국민생활체육조사</td></tr>
+  </table>
+  <p class="out"><b>해석</b> 운동 참여율이 가장 높은데도 남자 비만이 급증해, 운동하는 사람과 못 하는 사람의 격차가 커지고 있습니다. <b>2027 전망</b> 가사를 사는 소비가 늘고, 집·직장·어린이집 근처에서 짧게 해결하는 운동·돌봄 서비스가 중요해집니다.</p>
+  </div>
+  <div class="sec">
+  <h2><span class="no">06</span>40~50대: 만성질환 경고등과 '관리하는 중년'</h2>
+  <table>
+    <tr><th>지표</th><th>수치</th><th>출처</th></tr>
+    <tr><td>남자 비만 유병률</td><td>40대 53.3%, 50대 54.0%(+5.9%p)</td><td class="src">질병관리청, 2025 국민건강영양조사</td></tr>
+    <tr><td>여자 40대 비만 유병률</td><td>+5.9%p</td><td class="src">같은 자료</td></tr>
+    <tr><td>남자 40대 고위험음주율</td><td>−7.0%p (전체 12.6%)</td><td class="src">같은 자료</td></tr>
+    <tr><td>지속적 여가활동 비율</td><td>50대 45.5%(+5.7%p, 최고), 40대 44.3%(+4.6%p)</td><td class="src">문체부, 2025 국민여가활동조사</td></tr>
+    <tr><td>러닝·조깅 참여율(전 연령)</td><td>5.2%(+2.0%p), 등산 참여 비중 +5.0%p</td><td class="src">문체부, 2025 여가·생활체육조사</td></tr>
+    <tr><td>러닝 업종 매출 중 40대 비중 <span class="tag x">공식 아님</span></td><td>31% → 35%</td><td class="src">BC카드</td></tr>
+  </table>
+  <p class="out"><b>2027 전망</b> 러닝·등산·건강검진·체중 관리 등 자기 관리 지출이 늘고, 측정·코칭을 결합한 '의료형 웰니스' 서비스가 성장합니다.</p>
+  </div>
+  <div class="foot"><span>2027 라이프스타일 리포트</span><span>4</span></div>
+</section>
+
+<!-- 5. 60대 이상 + 공통 -->
+<section class="page">
+  <div class="sec">
+  <h2><span class="no">07</span>60대 이상: 디지털에 익숙하지만 만족은 낮은 액티브 시니어</h2>
+  <div class="kpi" style="grid-template-columns:repeat(4,1fr)">
+    <div><b>79.2%</b><span>인터넷 이용률 2025</span></div>
+    <div><b>4.93억</b><span>고령자 가구 순자산 2025</span></div>
+    <div><b>537.6만</b><span>1인당 진료비(원) 2024</span></div>
+    <div><b style="color:#ff6b81">33.7%</b><span>삶에 만족 2025 (−1.8%p)</span></div>
+  </div>
+  <table>
+    <tr><th>지표</th><th>수치</th><th>기준</th></tr>
+    <tr><td>메신저 이용률</td><td>96.0% (카카오톡 99.5%)</td><td>2025</td></tr>
+    <tr><td>연금 수급률 · 월평균 수급액</td><td>91.2% · 73만 7천 원</td><td>2024</td></tr>
+    <tr><td>건강검진 수검률</td><td>68.9% (−0.4%p)</td><td>2024</td></tr>
+    <tr><td>평생교육 참여율(65~79세)</td><td>26.0%</td><td>2025</td></tr>
+    <tr><td>70대 이상 생활체육 참여율</td><td>59.5% (+1.8%p)</td><td>2025, 문체부</td></tr>
+    <tr><td>사회적 지지율</td><td>20대 98.6% → 70대 이상 87.8%</td><td>2025, 질병관리청</td></tr>
+  </table>
+  <p class="src">출처: 국가데이터처, 2026 고령자 통계(2026.10.1.) 외 표기</p>
+  <p class="out"><b>2027 전망</b> 부족한 것은 관계와 만족감입니다. 혼자서도 남과 어울릴 수 있는 운동·학습·식사 프로그램과 공간이 성장 영역입니다.</p>
+  </div>
+  <div class="sec">
+  <h2><span class="no">08</span>세대 공통 트렌드</h2>
+  <table>
+    <tr><th>트렌드</th><th>근거(공식 통계)</th><th>비즈니스 시사점</th></tr>
+    <tr><td>개인 단위 생활</td><td>1인 가구 36.1%, 여가 동반자 '혼자' 56.6%</td><td>1인 서비스는 청년보다 시니어 상품</td></tr>
+    <tr><td>마시지 않지만 움직이지도 않음</td><td>고위험음주율 12.6%(−1.0%p), 유산소 실천율 49.5% 하락</td><td>운동을 일상 동선에 넣는 공간·서비스</td></tr>
+    <tr><td>비만의 확산</td><td>비만 유병률 34.8% → 39.5%(10년)</td><td>체중 관리·건강식·의료형 웰니스</td></tr>
+    <tr><td>화면 속 여가</td><td>모바일·OTT 시청 53.1%, 온라인쇼핑 모바일 79.0%</td><td>모든 공간이 콘텐츠·쇼핑 매체</td></tr>
+    <tr><td>만족도의 세대 격차</td><td>여가 만족도 64.0%(최고), 고령자 삶 만족 33.7%</td><td>시니어의 관계·만족 수요</td></tr>
+  </table>
+  </div>
+  <div class="foot"><span>2027 라이프스타일 리포트</span><span>5</span></div>
+</section>
+
+<!-- 6. 의료 미용 식자재 -->
+<section class="page">
+  <div class="sec">
+  <h2><span class="no">09</span>의료·헬스케어: 비만·만성질환이 넓히는 생활권 건강관리</h2>
+  <p>비만 유병률은 10년 새 34.8%→39.5%, 고콜레스테롤혈증은 16.7%→24.5%로 늘었습니다(질병관리청, 2016~2025).</p>
+  <table>
+    <tr><th>연령대</th><th>데이터</th><th>2027 라이프스타일</th></tr>
+    <tr><td>20대</td><td>에너지 부족 섭취 최고, 여자 20대 저체중 19.9%</td><td>영양 균형 관리</td></tr>
+    <tr><td>30대</td><td>남자 비만 59.0%, 여자 외로움 9.7%</td><td>체중·마음을 함께 다루는 프로그램</td></tr>
+    <tr><td>40~50대</td><td>남자 만성질환 10년간 증가, 남자 고혈압 28.2%(+1.9%p)</td><td>검진 후 생활습관 코칭</td></tr>
+    <tr><td>65세 이상</td><td>1인당 진료비 537만 6천 원, 검진 수검률 68.9%</td><td>생활권 돌봄</td></tr>
+    <tr><td>전체 <span class="tag x">공식 아님</span></td><td>GLP-1 비만치료제 이용 경험 10.3% (KB금융)</td><td>약과 데이터로 하는 체중 관리</td></tr>
+  </table>
+  </div>
+  <div class="sec">
+  <h2><span class="no">10</span>미용·뷰티: 온라인으로 사고, 시니어가 더 쓰는 피부 관리</h2>
+  <p>2026년 10월 화장품 온라인 거래액은 1조 2,419억 원으로 전년동월비 +11.0%, 전체 온라인쇼핑(+6.7%)보다 빠릅니다(국가데이터처, 잠정). 연령별 미용 지출의 공식 통계는 없어 카드 데이터로 보완했습니다.</p>
+  <table>
+    <tr><th>구분</th><th>데이터</th></tr>
+    <tr><td><span class="tag x">공식 아님</span></td><td>1인당 피부미용실 이용액 2022→2024: 60대 +21%, 70대 +42%. 60대(26만 4천 원)가 20대(16만 9천 원)보다 56% 많음 (비씨카드)</td></tr>
+    <tr><td><span class="tag x">공식 아님</span></td><td>피부과 100만 원 이상 결제 +31.2% (신한카드)</td></tr>
+  </table>
+  </div>
+  <div class="sec">
+  <h2><span class="no">11</span>식자재·식생활: 온라인으로 사고, 과일은 덜 먹는 식탁</h2>
+  <table>
+    <tr><th>흐름</th><th>데이터</th><th>출처</th></tr>
+    <tr><td>식품 온라인 구매</td><td>음·식료품 +13.7%(구성비 14.1%), 음식서비스 +6.2%(15.4%, 1위)</td><td class="src">온라인쇼핑동향 2026.10</td></tr>
+    <tr><td>모바일 주문</td><td>전체 79.0%, 음식서비스 98.9%</td><td class="src">같은 자료</td></tr>
+    <tr><td>과일 섭취 감소</td><td>169.0g → 107.7g(−36%), 음료류 +34%</td><td class="src">국민건강영양조사 2016~2025</td></tr>
+    <tr><td>지방 섭취 증가</td><td>지방 에너지 섭취분율 28.7%</td><td class="src">같은 자료 2025</td></tr>
+    <tr><td>편의점·대형마트 <span class="tag x">원문 미확인</span></td><td>편의점 식품 +7.8%, 대형마트 식품 −12.8% (2026.6)</td><td class="src">산업부 인용 기사</td></tr>
+  </table>
+  </div>
+  <div class="foot"><span>2027 라이프스타일 리포트</span><span>6</span></div>
+</section>
+
+<!-- 7. 건축 -->
+<section class="page">
+  <h2><span class="no">12</span>건축설계 공간별 제안</h2>
+  <p>저장에서 수령으로, 따로 가는 운동에서 동선 속 운동으로, 넓이에서 성능으로, 세대 분리에서 세대 공유로. 근거는 모두 앞의 공식 통계이며, 아이디어는 기획 단계 제안입니다.</p>
+  <h3>주거 내부</h3>
+  <table>
+    <tr><th>공간</th><th>근거</th><th>설계 아이디어</th></tr>
+    <tr><td>수령 현관</td><td>음·식료품 온라인 +13.7%, 모바일 79.0%</td><td>복도에서 넣고 집 안에서 꺼내는 양방향 냉장·상온 수납벽, 분리수거대</td></tr>
+    <tr><td>조립형 키친</td><td>1인 가구 36.1%, 배달 온라인 거래 1위</td><td>서랍형 소형 냉장고와 데우기·담기 작업대, 오픈 신선 선반(과일 섭취 −36%)</td></tr>
+    <tr><td>회복 포드</td><td>여자 30대 외로움 9.7%, 여가 목적 '안정·휴식' 23.5%</td><td>작은 방에 차음·차광·온습도 제어 성능 집중</td></tr>
+    <tr><td>홈 케어 욕실</td><td>화장품 온라인 +11.0%, 65세 이상 21.6%</td><td>파우더 존, 고연색 조명, 무단차 바닥과 손잡이</td></tr>
+    <tr><td>움직이는 거실</td><td>유산소 실천율 49.5% 하락, 남자 30~50대 절반 이상 비만</td><td>가변 가구, 홈트 기구 벽면 수납, 운동 영상 벽면</td></tr>
+    <tr><td>가족 리스닝 라운지</td><td>OTT·모바일 53.1%, 여가 동반 '가족' 29.4%로 감소</td><td>부모·10대가 함께 쓰는 화면·스피커 코너</td></tr>
+  </table>
+  <h3>공동주택 공용부</h3>
+  <table>
+    <tr><th>공간</th><th>근거</th><th>설계 아이디어</th></tr>
+    <tr><td>단지 순환 트랙</td><td>러닝·조깅 +2.0%p, 10대 체육 43.2%</td><td>출입구·놀이터·정류장을 잇는 루프, 락커·샤워·계측 키오스크</td></tr>
+    <tr><td>소셜 다이닝</td><td>70세 이상 1인 가구 19.8%, 고령자 만족 33.7%</td><td>예약형 다이닝룸과 세대 혼합 저녁 라운지</td></tr>
+    <tr><td>무인 냉장 수령실</td><td>음·식료품 온라인 +13.7%</td><td>동별 1층 냉장·냉동 보관함, 배달·주민 동선 분리</td></tr>
+    <tr><td>건강 라운지</td><td>비만 39.5%, 고령자 검진 68.9%로 하락</td><td>엘리베이터 홀에 체성분·혈압 측정, 원격상담 부스</td></tr>
+  </table>
+  <h3>상업·의료·커뮤니티 시설</h3>
+  <table>
+    <tr><th>시설</th><th>근거</th><th>설계 아이디어</th></tr>
+    <tr><td>마이크로 그로서리</td><td>음·식료품 온라인 +13.7%, 모바일 79.0%</td><td>앞은 소분 코너, 뒤는 배송 피킹 공간, 라이더 출입구</td></tr>
+    <tr><td>메디-뷰티 복합시설</td><td>고령자 순자산 4.93억, 화장품 온라인 +11.0%</td><td>피부과·에스테틱·운동실 한 층 연결, 시니어 배려 동선</td></tr>
+    <tr><td>생활권 웰니스 클리닉</td><td>남자 40·50대 만성질환 증가, 30대 비만 59.0%</td><td>라운지형 대기실, 상담·측정·운동실 연결, 야간 동선</td></tr>
+    <tr><td>공공체육시설 복합화</td><td>체육 장소 중 공공시설 81%, 미참여 이유 '시간 부족' 61.3%</td><td>체육관에 보건소 분소·교육실·돌봄실 결합</td></tr>
+    <tr><td>세대 혼합 커뮤니티센터</td><td>15~19세 지속 여가 +14.3%p, 65~79세 평생교육 26.0%</td><td>10대·시니어 공동 음악·사진·디지털 워크숍실, 전층 무장애</td></tr>
+  </table>
+  <div class="foot"><span>2027 라이프스타일 리포트</span><span>7</span></div>
+</section>
+
+<!-- 8. 출처 -->
+<section class="page">
+  <h2><span class="no">13</span>출처 및 데이터 유의사항</h2>
+  <p>공식 통계는 아래 기관의 공표 원문(PDF·HWPX)을 직접 내려받아 확인했습니다.</p>
+  <table>
+    <tr><th>기관</th><th>통계명</th><th>기준 시점</th><th>공표</th></tr>
+    <tr><td>국가데이터처</td><td><a href="https://mods.go.kr/board.es?mid=a10301010000&bid=10820&list_no=442130&act=view&mainXml=Y">2025 통계로 보는 1인가구</a></td><td>2024</td><td>2025.12.9.</td></tr>
+    <tr><td>국가데이터처</td><td><a href="https://mods.go.kr/board.es?mid=a10301010000&bid=10820&list_no=447294&act=view&mainXml=Y">2026 고령자 통계</a></td><td>2024~2026</td><td>2026.10.1.</td></tr>
+    <tr><td>국가데이터처</td><td><a href="https://mods.go.kr/board.es?act=view&bid=211&list_no=445516&mid=a10301010000">2025 하반기 지역별고용조사 맞벌이·1인 가구 취업 현황</a></td><td>2025.10</td><td>2026.6</td></tr>
+    <tr><td>국가데이터처</td><td><a href="https://mods.go.kr/board.es?act=view&bid=204&list_no=446625&mid=a10301010000">2025년 출생 통계</a></td><td>2025 확정</td><td>2026.8</td></tr>
+    <tr><td>국가데이터처</td><td><a href="https://mods.go.kr/board.es?act=view&bid=241&list_no=448176&mainXml=Y&mid=a10301010000">2026년 10월 온라인쇼핑동향</a></td><td>2026.10 잠정</td><td>2026.12</td></tr>
+    <tr><td>질병관리청</td><td><a href="https://www.kdca.go.kr/bbs/kdca/42/310041/download.do">2025년 국민건강영양조사 결과</a></td><td>2025</td><td>2026.9.30.</td></tr>
+    <tr><td>문화체육관광부</td><td><a href="https://www.mcst.go.kr/site/s_notice/press/pressView.jsp?pSeq=22169">2025 국민문화예술·여가활동 조사</a></td><td>2024.8~2025.7</td><td>2025.12.26.</td></tr>
+    <tr><td>문화체육관광부</td><td><a href="https://www.mcst.go.kr/site/s_notice/press/pressView.jsp?pSeq=22201">2025년 국민생활체육조사</a></td><td>2025</td><td>2026.1.19.</td></tr>
+  </table>
+  <h3>유의사항</h3>
+  <table>
+    <tr><td>공식 통계가 아닌 자료</td><td>음원 차트 비중, 카드사 소비 데이터(BC·비씨·신한), KB금융 웰니스 보고서, 민간 설문, 해외 조사(Luminate). 본문에 '공식 아님'으로 표시</td></tr>
+    <tr><td>원문 미확인</td><td>산업통상자원부 유통업체 매출동향(2026.6)은 기사 인용만 확인</td></tr>
+    <tr><td>공식 통계 부재</td><td>10대의 음악 취향, 연령별 미용 지출</td></tr>
+    <tr><td>통계 간 기준 차이</td><td>1인 가구: 통계로 보는 1인가구 804만 5천(2024), 지역별고용조사 821만 5천(2025.10)</td></tr>
+    <tr><td>전망·제안</td><td>'2027 전망'과 건축설계 제안은 위 통계에 근거한 해석이며, 법규·사업성 검토는 포함하지 않음</td></tr>
+  </table>
+  <div class="foot"><span>2027 라이프스타일 리포트</span><span>8</span></div>
+</section>
+
+<script>
+// 1인 가구 비중 막대 (rows → bars)
+const one=[{y:'2020',v:31.7},{y:'2021',v:33.4},{y:'2022',v:34.5},{y:'2023',v:35.5},{y:'2024',v:36.1}];
+const g=document.getElementById('bars'),NS='http://www.w3.org/2000/svg';
+const el=(t,a,txt)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(txt!=null)e.textContent=txt;return e};
+const base=170,top0=34,max=40,bw=44,gap=20;
+one.forEach((r,i)=>{const h=(r.v/max)*(base-top0),x=14+i*(bw+gap),last=i===one.length-1;
+ g.append(el('rect',{x,y:base-h,width:bw,height:h,fill:last?'#b8f5d0':'#5a5a5a',rx:2}));
+ g.append(el('text',{x:x+bw/2,y:base-h-5,'text-anchor':'middle','font-size':10.5,'font-weight':700,fill:last?'#b8f5d0':'#f1f1f1'},r.v+'%'));
+ g.append(el('text',{x:x+bw/2,y:base+13,'text-anchor':'middle','font-size':9.5,fill:'#a3a3a3'},r.y));});
+g.append(el('line',{x1:8,x2:332,y1:base,y2:base,stroke:'#ffffff55'}));
+// 20대 변화 (%p) 발산 막대
+const ch=[{k:'월간폭음률 남 20대',v:-8.0},{k:'월간폭음률 여 20대',v:-6.2},{k:'유산소 신체활동 남 20대',v:-11.2},{k:'유산소 신체활동 여 20대',v:-7.6},{k:'담배제품 사용 남 20대',v:3.7},{k:'담배제품 사용 여 20대',v:2.6}];
+const d=document.getElementById('div'),zx=215,sc=7;
+ch.forEach((r,i)=>{const y=30+i*27,w=Math.abs(r.v)*sc,good=(r.k.startsWith('월간')&&r.v<0),x=r.v<0?zx-w:zx;
+ d.append(el('text',{x:0,y:y+12,'font-size':9,fill:'#a3a3a3'},r.k));
+ d.append(el('rect',{x,y,width:w,height:16,fill:good?'#b8f5d0':'#ff6b81','fill-opacity':good?0.9:0.75,rx:2}));
+ d.append(el('text',{x:r.v<0?zx+4:x+w+4,y:y+12,'text-anchor':'start','font-size':9.5,'font-weight':700,fill:'#f1f1f1'},(r.v>0?'+':'')+r.v.toFixed(1)));});
+d.append(el('line',{x1:zx,x2:zx,y1:24,y2:196,stroke:'#ffffff66'}));
+d.append(el('text',{x:340,y:196,'text-anchor':'end','font-size':8,fill:'#a3a3a3'},'민트 = 개선, 빨강 = 악화'));
+</script>
+</body>
+</html>
