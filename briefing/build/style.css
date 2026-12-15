@@ -172,3 +172,26 @@ header{min-height:69pt}
 .kc .str2{font-size:6.8pt;color:#9a8fc0;font-weight:400;margin-left:4pt;white-space:nowrap}
 .kc .str2 span{color:#7b3fd0;letter-spacing:1px}
 .cols .col.r .kw.kc+.kw.kc{margin-top:-2pt}
+/* v6: 이사급 — 통섭·수주 대응 */
+.kc .kin{font-size:7.6pt;line-height:11.8pt;color:#2f2a55;margin-bottom:4pt}
+.kc .kin b{color:#ec3d8c;margin-right:3pt}
+.kc .pred b{margin-right:2pt}
+.ug li .cl,.uses h4 .cl{font-style:normal;font-weight:500;font-size:6.6pt;color:#8a5a9b;background:#f3e9f7;border-radius:2pt;padding:0 3pt;margin-left:2pt;white-space:nowrap}
+.uses h4 .cl{background:none;padding:0;font-weight:400;color:#9a8fc0}
+.uses.brief .ug ul li{display:inline}
+.uses.brief .ug ul li+li:before{content:" · "}
+.ug li .cl{white-space:normal}
+/* Σ Director's View */
+.dv{border-left:2px solid #7b3fd0;padding:2pt 0 2pt 10pt;margin-bottom:12pt}
+.dv h5{font-size:10.5pt;font-weight:800;color:#14172e;line-height:15pt}
+.dv .d1{font-size:8.6pt;line-height:14pt;color:#14172e;font-weight:500;margin:2pt 0 3pt}
+.dv .d2{font-size:7.4pt;line-height:11.5pt;color:#5a5f73;margin-bottom:3pt}
+.dv .d3{font-size:8pt;line-height:13pt;color:#2f2a55}
+.dv b{color:#ec3d8c;margin-right:3pt}
+.dvt td{font-size:7.4pt;line-height:11pt;padding:4.6pt 4pt;vertical-align:top}
+.dvt td.k{font-weight:700;color:#14172e;white-space:nowrap}
+.dvt td.kk{color:#7b3fd0;font-size:6.9pt}
+.dvt td.q{color:#2f2a55;font-weight:500}
+.dvx{margin-top:10pt;font-size:7.6pt;line-height:12pt;color:#4a4f63;background:#f4f5f9;border-radius:4pt;padding:7pt 9pt}
+.dvx b{color:#ec3d8c;margin-right:3pt}
+.col h4{margin-bottom:8pt}

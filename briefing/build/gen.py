@@ -2,6 +2,7 @@
 """데이터 기사 브리핑 2026.12.15 업그레이드판(v2) HTML 생성기."""
 import html, json, pathlib, re
 from ideas import IDEAS
+from director import KX
 
 HERE = pathlib.Path(__file__).parent
 SEL = HERE / "photos" / "selected.json"
@@ -30,10 +31,14 @@ def kpis(items):
 
 
 def keyword(name, en, period, strength, definition, evid, pred, tag="NEW KEYWORD", note=None):
-    """간결형 키워드 카드: 정의 · 근거 한 줄 · 예측. 바로 밑에 용도별 설계 아이디어가 붙는다."""
+    """이사급 키워드 카드: 정의 · 근거 한 줄 · 통섭 인사이트 · 수주 대응. 바로 밑에 용도별 설계 아이디어."""
+    if name in KX:
+        definition, ins, order = KX[name]
+    else:
+        ins, order = "", pred
     ev = " · ".join(evid)
     return f'''<div class="kw kc"><div class="kwh"><span class="tag">{tag}</span><span class="kwn">{e(name)}</span><span class="kwe">{e(en)}</span><span class="per">확산 {e(period)}</span></div>
-<p class="kwd">{definition}</p><p class="kev"><b>근거</b> {ev}</p><p class="pred"><b>2027 예측</b> {pred} <span class="str2">근거 강도 <span>{strength}</span></span></p></div>'''
+<p class="kwd">{definition}</p><p class="kev"><b>근거</b> {ev}</p><p class="kin"><b>통섭</b> {ins}</p><p class="pred"><b>수주 대응</b> {order} <span class="str2">근거 강도 <span>{strength}</span></span></p></div>'''
 
 
 KWS = {"01": ["유예된 아이방"], "02": ["딥 실버"], "03": ["키트 키친"], "04": ["리턴 워커", "케어 컨버전"],
@@ -50,13 +55,13 @@ def idea_box(kws, detail=True):
         its = [it for it in IDEAS.get(u, []) if it[1] in kws]
         if its:
             if detail:
-                li = "".join(f"<li><b>{e(t)}</b> — {d}</li>" for _, _, t, d, _ in its)
+                li = "".join(f"<li><b>{e(t)}</b> — {d} <i class='cl'>발주 {e(c)}</i></li>" for _, _, t, d, c in its)
             else:
-                li = "<li>" + " · ".join(f"<b>{e(t)}</b>" for _, _, t, _, _ in its) + "</li>"
+                li = "".join(f"<li><b>{e(t)}</b> <i class='cl'>{e(c)}</i></li>" for _, _, t, _, c in its)
             groups.append(f'<div class="ug"><span class="ut {USE_CLS[u]}">{e(u)}</span><ul>{li}</ul></div>')
     if not groups:
         return ""
-    return f'<div class="uses{" brief" if not detail else ""}"><h4>용도별 설계 아이디어 (C)</h4>{"".join(groups)}</div>'
+    return f'<div class="uses{" brief" if not detail else ""}"><h4>용도별 설계 아이디어 (C) <i class=\"cl\">· 발주 = 먼저 찾아갈 발주처</i></h4>{"".join(groups)}</div>'
 
 
 def article(press, date, head, link, sub=None):
@@ -120,6 +125,36 @@ P.append(f'''<section class="page"><header><div class="num">00<small>Index</smal
 <div><h4>큰 줄기 ② 생활의 경로</h4><p>온라인쇼핑의 79%가 모바일, 음식 주문은 98.9%가 모바일이다. 물가지수에 구독료·충전료가 들어온다. 매장·부엌·현관의 역할이 바뀐다.</p></div>
 <div><h4>큰 줄기 ③ 산업의 인프라</h4><p>반도체가 수출의 절반을 넘고, 인천공항은 국제선 연 7,800만 명을 바라본다. 데이터센터·공항은 ‘전력과 연결’을 선점하는 쪽이 이긴다.</p></div></div>
 <footer><span></span><span>{FOOT} · §P§</span></footer></section>''')
+
+# ---------- Σ Director's View ----------
+TH = [
+ ("① 면적에서 ‘용량’으로", "전력(kW) · 돌봄(인력 1명당 세대) · 배송(처리량)이 새 가치 단위가 된다.",
+  "DC 신청 수도권 71%·충전료 물가 편입 / 85세+ 2037년 200만·돌봄 일자리 +13.3만 / 온라인 79% 모바일",
+  "‘용량 선확보’를 설계 상품으로 — 지금의 소액 비용, 나중의 옵션 가치(전환·증설)로 설득한다."),
+ ("② 신축에서 ‘전환’으로", "성장 시장은 새로 짓는 일이 아니라 바꾸는 일이다.",
+  "건설업 일자리 −11.3만(역대 최대 감소) / 지방 오피스 공실 20%대 / 물류센터 공급 과잉",
+  "법규 해석(시설군·피난·승강기) + 수익률 시나리오를 함께 내는 ‘자산 진단’이 설계 수주의 입구."),
+ ("③ 평균에서 ‘중앙값’으로", "상품은 평형이 아니라 월 부담 상한에서 역산하고, 재원은 섞는다.",
+  "순자산 중앙값 2.43억 / 1인가구 자산 39.8% / 영세 퇴직연금 13.2% / 주택 인출 2.16조",
+  "설계가 금융 구조(지분적립·혼합 점유·관리비 상한)를 담아야 한다 — 평면이 곧 사업 구조."),
+]
+OR = [
+ ("공공 (LH·SH·지자체)", "5년 시나리오 평면 · 소형+공용+돌봄 표준 모델", "유예된 아이방 · 씬 쿠션 솔로", "정책 평가표 항목으로 말한다"),
+ ("자산운용사 · 리츠", "공실 오피스 돌봄 전환 진단 · 에너지 등급 상향", "케어 컨버전 · 에너지 헤지", "NOI·매각가 시뮬레이션"),
+ ("시행사 · 디벨로퍼", "월 주거비 상한 역산 · 처리량 기준 1층 MD", "미디언 하우스 · 픽업 프런트", "분양 리스크를 원가로 낮춘다"),
+ ("하이퍼스케일러 · DC", "계통 접속 우선 부지 검토 · 폐열 출구 설계", "그리드 퍼스트", "전력 확보 일정 = 사업 일정"),
+ ("물류 리츠 · 유통사", "DC 전환 대비 셸 · 도심 콜드체인 MFC", "그리드 퍼스트 · 키트 키친", "공급 과잉 자산의 출구 전략"),
+ ("공항공사 · 배후 개발사", "환승 체류 존 · 플라이인 미팅+레지던스", "트랜짓 스테이", "환승객 1인당 체류 매출"),
+ ("보험사 · 요양법인", "돌봄 스태프 코어 · 노후 단지 에이징 인 플레이스", "딥 실버 · 리턴 워커", "인력 1명당 돌보는 세대 수"),
+ ("지자체 체육·보건", "건강 순환 루프 · 포켓 짐 · 학교 시설 공유", "포켓 무브 · 라이트 연대", "예방의료 비용 절감"),
+]
+th = "".join(f'<div class="dv"><h5>{a}</h5><p class="d1">{b}</p><p class="d2"><b>데이터</b> {c}</p><p class="d3"><b>설계사의 수</b> {d}</p></div>' for a, b, c, d in TH)
+orr = "".join(f'<tr><td class="k">{e(a)}</td><td>{e(b)}</td><td class="kk">{e(c)}</td><td class="q">“{e(d)}”</td></tr>' for a, b, c, d in OR)
+P.append(f"""<section class="page"><header><div class="num">Σ<small>Director's View</small></div><h2>오늘의 숫자를 가로지르면,<br>건축의 가치 단위가 ㎡에서 ‘용량’으로 바뀐다.<br>수주는 신축보다 전환·운영·금융에서 열린다.</h2></header>
+<div class="cols"><div class="col l"><h4>통섭 인사이트 — 열네 개 키워드를 묶는 세 개의 구조 변화</h4>{th}</div>
+<div class="col r"><h4>발주처별 오더 대응 — 지금 꺼낼 제안과 첫 미팅의 언어</h4><table class="idx dvt"><thead><tr><th>발주처</th><th>지금 꺼낼 제안</th><th>근거 키워드</th><th>첫 미팅의 언어</th></tr></thead><tbody>{orr}</tbody></table>
+<div class="dvx"><b>피할 함정</b> 반도체 호황 지표로 고가 상품 기획(칩 이코노미 블라인드) · 데이터 없는 ‘실버’ 일반론 · 레퍼런스 이미지 위주의 제안 — 발주처는 숫자와 사업 구조로 설득된다.</div></div></div>
+<footer><span class="fs">(C) 작성자 해석 · 근거 수치는 각 장 참조 · 정책: 통합돌봄법(2026.3 시행), 분산에너지 활성화 특별법(2024.6 시행)</span><span>{FOOT} · §P§</span></footer></section>""")
 
 # ---------- 3. 01 Newlyweds ----------
 P.append(page("01", "Newlyweds", "신혼부부가 10년 만에 늘었다.<br>그러나 절반은 아이가 없고,<br>열 쌍 중 여섯 쌍은 맞벌이다.",
@@ -238,11 +273,11 @@ P.append(page("08", "Chips & Data Centers", "반도체가 처음으로 수출의
  kpis([("51.8%", "반도체 / 전체 수출"), ("+379.5%", "컴퓨터·주변기기"), ("71%", "DC 신청 중 수도권"), ("10건", "DC 공급 승인(736건 중)")])
  + keyword("그리드 퍼스트", "Grid-first Siting", "2027~2032", "●●●○",
    "데이터센터·대형 시설의 입지가 땅값·고객 거리보다 <b>전력 접속 가능성(변전소·송전 여유)</b>으로 먼저 결정되는 현상.",
-   ["AI 서버 수요로 컴퓨터·주변기기 수출 +379.5%", "DC 신청 수도권 71% vs 승인 10건(참고)", "수도권 송전망 연 60% 시간 혼잡(참고)"],
+   ["컴퓨터·주변기기 +379.5%", "DC 신청 수도권 71% vs 승인 10건", "송전망 연 60% 시간 혼잡(참고)"],
    "부지 검토의 첫 장이 ‘계통 접속 검토서’가 되고, 비수도권 변전소 인근 DC 캠퍼스가 늘어난다.", tag="NEW KEYWORD · v2")
  + keyword("칩 이코노미 블라인드", "Chip Blind", "2027", "●●○○",
    "반도체 수출 호황이 숫자로는 역대 최대지만, <b>소수 품목·소수 기업</b>에 집중돼 생활 체감으로 번지지 않는 착시.",
-   ["반도체 = 전체 수출의 51.8%", "중견 ICT 수출 감소(중소는 +21%) — ‘중소 부진’이 아닌 <b>집중</b>이 근거"],
+   ["반도체 = 수출의 51.8%", "중견 감소·중소 +21% = <b>집중</b>"],
    "호황 지표만 보고 고가 상품을 기획하면 실패한다. 체감 지표(중앙값)를 기준으로.", tag="KEYWORD · 해석 수정"),
  "관련 보도: 비즈니스포스트·ZDNet·뉴데일리·중소기업투데이(12.14.) · 경향신문(11.15.)·뉴스웨이(10.6.) 데이터센터 전력 · 원문 미대조", 10,
  fix="v1 ‘중소·중견 −1.7% = 중소기업 체감 부진’ 해석 수정: 중소기업만은 +21.0%. 칩 이코노미 블라인드 근거를 ‘수출 집중도’로 교체. 데이터센터 키워드 ‘그리드 퍼스트’ 신설."))
@@ -319,7 +354,7 @@ KM = [
  ("12", "씬 쿠션 솔로 ★", "Thin-cushion Solo", "완충이 얇은 채 혼자 나이 드는 가구", "증가분 84.4%가 60세+, 5인 미만 연금 13.2%", "●●●○", "2027~2032", "상"),
 ]
 kb = "".join(f'<tr><td class="n">{a}</td><td class="k">{e(b)}<small>{e(c)}</small></td><td>{e(d)}</td><td>{e(f)}</td><td class="s">{g}</td><td>{h}</td><td class="p p{i[0]}">{i}</td></tr>' for a, b, c, d, f, g, h, i in KM)
-P.append(f'''<section class="page"><header><div class="num">13<small>Keyword Map</small></div><h2>오늘의 데이터가 만든 열네 개의 단어.<br>가장 먼저 도면에 들어올 단어는<br>미디언 하우스·픽업 프런트·그리드 퍼스트·씬 쿠션 솔로.</h2></header>
+P.append(f'''<section class="page"><header><div class="num">13<small>Keyword Map</small></div><h2>오늘의 데이터가 만든 열네 개의 단어.<br>수주로 가장 먼저 이어질 단어는<br>미디언 하우스·케어 컨버전·그리드 퍼스트·씬 쿠션 솔로.</h2></header>
 <table class="idx km"><thead><tr><th>장</th><th>키워드</th><th>한 줄 정의</th><th>데이터 근거</th><th>근거 강도</th><th>확산</th><th>우선</th></tr></thead><tbody>{kb}</tbody></table>
 <footer><span></span><span>{FOOT} · §P§</span></footer></section>''')
 
@@ -336,7 +371,8 @@ CH = [
  ("09", "신규 장: 항공·관광 → 트랜짓 스테이"),
  ("10", "기부 가구 19.4%·GDP 0.66% 근거에서 내림(❓)"),
  ("11·12", "신규 장: 생활체육(참고) → 포켓 무브 / 정오 공표분으로 솔로 리타이어 → 씬 쿠션 솔로"),
- ("공통", "표지 ‘9개’ → 실제 개수로 정리(14개), 장 번호 연속화, 모든 장에 용도별(주거·상업·오피스·공항·물류·DC·스포츠·의료복지) 설계 아이디어 추가(물류 신설), 사진·매트릭스 장 삭제, 표지 제목 변경"),
+ ("공통", "키워드 14개로 정리, 용도 8분류(물류 신설), 사진·매트릭스 장 삭제, 표지 제목 변경"),
+ ("v6", "이사급 재작성: 키워드마다 통섭 인사이트·수주 대응 추가, 아이디어에 발주처 명시, Σ 장(구조 변화 3 + 발주처별 오더 대응) 신설"),
 ]
 ch = "".join(f"<tr><td class='n'>{a}</td><td>{b}</td></tr>" for a, b in CH)
 SRC = [
@@ -354,11 +390,11 @@ SRC = [
  "추가(12:00): 한국경제 hankyung.com/article/2026121508647 · 이투데이 etoday.co.kr/news/view/2660968, 2661031 · 파이낸셜뉴스 fnnews.com/news/202612151122107177 · 디지털타임스 dt.co.kr/article/12100693",
 ]
 src = "".join(f"<li>{e(s)}</li>" for s in SRC)
-P.append(f'''<section class="page"><header><div class="num">14<small>Changelog & Sources</small></div><h2>v1 → v3에서 바뀐 것,<br>그리고 대조에 쓴 기사.<br>새 수치는 모두 보도 대조(B등급)다.</h2></header>
+P.append(f'''<section class="page"><header><div class="num">14<small>Changelog & Sources</small></div><h2>v1 → v6에서 바뀐 것,<br>그리고 대조에 쓴 기사.<br>새 수치는 모두 보도 대조(B등급)다.</h2></header>
 <div class="cols"><div class="col l"><h4 class="h4">v1 → v2 변경 이력</h4><table class="idx ch"><tbody>{ch}</tbody></table>
 <p class="mxn">❓ 표시는 ‘틀렸다’가 아니라 ‘이번 보도 대조에서 찾지 못했다’는 뜻이다. 원문 보도자료를 확인하면 복원할 수 있다.</p><div class="nt"><h4>단어를 고른 기준</h4><p>키워드마다 수치 2개 이상을 근거로 붙이고, 확인 못 한 수치(❓)는 근거에서 뺐다. 근거 강도 ●는 등급(A/B)·수치 개수·행태 연결의 직접성으로 매겼다. 키워드 자체는 C.</p></div>
-<div class="nt"><h4>검증 일정</h4><p>12.16(수) 08:00 11월 고용동향 → 리턴 워커. 12.18(금) 물가지수 개편 최종 → 키트 키친(*재판정). 12월 중 부동산원·국토부 주택 통계 → 미디언 하우스.</p></div>
-<div class="nt"><h4>해석 유의</h4><p>수출·유가·전력 같은 거시 지표는 가구 행태와 직접 잇기 어렵다. 에너지 헤지 하우스·칩 이코노미 블라인드는 배경 키워드로 쓰고, 그리드 퍼스트는 데이터센터·대형시설 입지에만 쓴다.</p></div></div>
+<div class="nt"><h4>검증 일정</h4><p>12.16(수) 08:00 11월 고용동향 → 리턴 워커. 12.18(금) 물가지수 개편 최종 → 키트 키친(*재판정). 12월 중 부동산원·국토부 주택 통계 → 미디언 하우스. 거시 지표(유가·수출)는 가구 행태와 직접 잇지 않고 배경 키워드로만 쓴다.</p></div>
+</div>
 <div class="col r"><h4 class="h4">출처</h4><ul class="src2">{src}</ul></div></div>
 <footer><span></span><span>{FOOT} · §P§</span></footer></section>''')
 
