@@ -163,3 +163,12 @@ header{min-height:69pt}
 .uses.brief{padding:7pt 11pt 5pt;margin-bottom:0}
 .uses.brief .ug{padding:0.5pt 0}
 .uses.brief h4{margin-bottom:3pt}
+/* v5: 간결 키워드 카드 + 바로 밑 설계 아이디어 */
+.kw.kc{margin-bottom:8pt;padding:8pt 11pt 7pt}
+.kc .kwd{margin-bottom:4pt}
+.kc .kev{font-size:7.4pt;line-height:11.5pt;color:#5a5f73;margin-bottom:4pt}
+.kc .kev b{color:#7b3fd0;margin-right:3pt}
+.kc .pred{margin-bottom:0}
+.kc .str2{font-size:6.8pt;color:#9a8fc0;font-weight:400;margin-left:4pt;white-space:nowrap}
+.kc .str2 span{color:#7b3fd0;letter-spacing:1px}
+.cols .col.r .kw.kc+.kw.kc{margin-top:-2pt}

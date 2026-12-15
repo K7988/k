@@ -30,17 +30,16 @@ def kpis(items):
 
 
 def keyword(name, en, period, strength, definition, evid, pred, tag="NEW KEYWORD", note=None):
-    li = "".join(f"<li>{x}</li>" for x in evid)
-    n = f'<p class="kwnote">{note}</p>' if note else ""
-    return f'''<div class="kw"><div class="kwh"><span class="tag">{tag}</span><span class="kwn">{e(name)}</span><span class="kwe">{e(en)}</span><span class="per">확산 {e(period)}</span></div>
-<p class="kwd">{definition}</p><ul>{li}</ul><p class="pred"><b>2027 예측</b> {pred}</p>
-<div class="str">근거 강도 <span>{strength}</span></div>{n}</div>'''
+    """간결형 키워드 카드: 정의 · 근거 한 줄 · 예측. 바로 밑에 용도별 설계 아이디어가 붙는다."""
+    ev = " · ".join(evid)
+    return f'''<div class="kw kc"><div class="kwh"><span class="tag">{tag}</span><span class="kwn">{e(name)}</span><span class="kwe">{e(en)}</span><span class="per">확산 {e(period)}</span></div>
+<p class="kwd">{definition}</p><p class="kev"><b>근거</b> {ev}</p><p class="pred"><b>2027 예측</b> {pred} <span class="str2">근거 강도 <span>{strength}</span></span></p></div>'''
 
 
 KWS = {"01": ["유예된 아이방"], "02": ["딥 실버"], "03": ["키트 키친"], "04": ["리턴 워커", "케어 컨버전"],
        "05": ["미디언 하우스"], "06": ["픽업 프런트"], "07": ["에너지 헤지 하우스"], "08": ["그리드 퍼스트", "칩 이코노미 블라인드"],
        "09": ["트랜짓 스테이"], "10": ["라이트 연대"], "11": ["포켓 무브"], "12": ["씬 쿠션 솔로"]}
-LEFT = {"04", "08"}
+LEFT = set()
 BRIEF = {"04", "08", "06", "07"}
 
 
@@ -241,7 +240,7 @@ P.append(page("08", "Chips & Data Centers", "반도체가 처음으로 수출의
    "데이터센터·대형 시설의 입지가 땅값·고객 거리보다 <b>전력 접속 가능성(변전소·송전 여유)</b>으로 먼저 결정되는 현상.",
    ["AI 서버 수요로 컴퓨터·주변기기 수출 +379.5%", "DC 신청 수도권 71% vs 승인 10건(참고)", "수도권 송전망 연 60% 시간 혼잡(참고)"],
    "부지 검토의 첫 장이 ‘계통 접속 검토서’가 되고, 비수도권 변전소 인근 DC 캠퍼스가 늘어난다.", tag="NEW KEYWORD · v2")
- + keyword("칩 이코노미 블라인드", "Chip-economy Blind", "2027", "●●○○",
+ + keyword("칩 이코노미 블라인드", "Chip Blind", "2027", "●●○○",
    "반도체 수출 호황이 숫자로는 역대 최대지만, <b>소수 품목·소수 기업</b>에 집중돼 생활 체감으로 번지지 않는 착시.",
    ["반도체 = 전체 수출의 51.8%", "중견 ICT 수출 감소(중소는 +21%) — ‘중소 부진’이 아닌 <b>집중</b>이 근거"],
    "호황 지표만 보고 고가 상품을 기획하면 실패한다. 체감 지표(중앙값)를 기준으로.", tag="KEYWORD · 해석 수정"),
@@ -313,7 +312,7 @@ KM = [
  ("06", "픽업 프런트 ★", "Pickup Front", "1층이 매장에서 수령·배달 전면으로", "모바일 79.0%, 음식 98.9%, 패션 −11.6%", "●●●○", "2027~2029", "상"),
  ("07", "에너지 헤지 하우스", "Energy Hedge House", "에너지 비용 변동을 고정하는 건물", "두바이유 −17.9%(월), 수입물가 +6.8%(년)", "●●○○", "2027~2030", "하"),
  ("08", "그리드 퍼스트 ★", "Grid-first Siting", "전력 접속이 입지를 먼저 정한다", "컴퓨터·주변기기 +379.5%, DC 수도권 신청 71%", "●●●○", "2027~2032", "상"),
- ("08", "칩 이코노미 블라인드", "Chip-economy Blind", "수출 집중과 생활 체감의 괴리", "반도체 51.8%, 중견 감소·중소 +21%", "●●○○", "2027", "하"),
+ ("08", "칩 이코노미 블라인드", "Chip Blind", "수출 집중과 생활 체감의 괴리", "반도체 51.8%, 중견 감소·중소 +21%", "●●○○", "2027", "하"),
  ("09", "트랜짓 스테이 ★", "Transit Stay", "환승객이 도시에 반나절~1박 머문다", "환승 +39%, 국제선 연 7,800만", "●●●○", "2027~2030", "중"),
  ("10", "라이트 연대", "Light Solidarity", "가볍게 들어가고 나오는 나눔·공유", "참여율 26.1% 반등, 기부 의향 39.6%↓", "●●○○", "2027~2028", "중"),
  ("11", "포켓 무브 ★", "Pocket Move", "생활 동선 위 10~15분 운동", "참여율 62.9%, 장애 요인 시간 61.3%", "●●○○", "2027~2029", "중"),
