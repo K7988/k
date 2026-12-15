@@ -156,3 +156,10 @@ h4{margin-bottom:4.2pt}
 .kr{padding:4pt 0}
 .kt .ph{height:34pt}
 .krs{margin-top:-6pt}
+/* v4: 거버닝 메시지 3줄 · 좌우 폭 축소 */
+header h2{max-width:400pt}
+header{min-height:69pt}
+.u-log{background:#8a5a2b}
+.uses.brief{padding:7pt 11pt 5pt;margin-bottom:0}
+.uses.brief .ug{padding:0.5pt 0}
+.uses.brief h4{margin-bottom:3pt}
