@@ -1,103 +1,158 @@
-@font-face{font-family:P;src:url(Pretendard-Regular.woff2);font-weight:400}
-@font-face{font-family:P;src:url(Pretendard-Medium.woff2);font-weight:500}
-@font-face{font-family:P;src:url(Pretendard-SemiBold.woff2);font-weight:600}
-@font-face{font-family:P;src:url(Pretendard-Bold.woff2);font-weight:700}
-@font-face{font-family:P;src:url(Pretendard-ExtraBold.woff2);font-weight:800}
+/* 원본(데이터 기사 브리핑 2026.12.15 v1) 실측값 기준: 단위 pt, 페이지 841.92 × 595 pt */
+@import url(fonts/sans/300.css);@import url(fonts/sans/400.css);@import url(fonts/sans/500.css);@import url(fonts/sans/700.css);@import url(fonts/sans/800.css);
+@import url(fonts/serif/600.css);@import url(fonts/serif/700.css);
+@import url(fonts/inter/400.css);@import url(fonts/inter/600.css);@import url(fonts/inter/700.css);@import url(fonts/inter/800.css);
 @page{size:297mm 210mm;margin:0}
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:P,sans-serif;color:#1c1f2e;font-size:8.2pt;line-height:1.5;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-.page{width:297mm;height:210mm;padding:11mm 13mm 9mm;position:relative;overflow:hidden;page-break-after:always;background:#fff}
+body{font-family:'Noto Sans KR',sans-serif;color:#1c1f2e;font-size:8.2pt;line-height:1.74;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.num,.kpi b,.cvk b,.bv,.ad,.lnk{font-family:Inter,'Noto Sans KR',sans-serif}
 b{font-weight:700}
-header{display:flex;gap:7mm;align-items:center;border-bottom:1px solid #e3e5ec;padding-bottom:3.5mm;margin-bottom:2.5mm}
-.num{font-size:26pt;font-weight:800;color:#1c1f4a;line-height:1;min-width:30mm;border-right:2px solid #ec3d8c;padding-right:5mm}
-.num small{display:block;font-size:6.5pt;font-weight:500;color:#8a90a2;margin-top:1.5mm;letter-spacing:.02em}
-header h2{font-size:13.5pt;font-weight:700;line-height:1.4;color:#14172e}
-.src{font-size:7pt;color:#4a4f63;background:#f4f5f9;padding:1.6mm 3mm;border-radius:1.5mm;margin-bottom:3mm}
-.g{display:inline-block;font-size:6.5pt;font-weight:700;color:#fff;border-radius:1mm;padding:0 1.6mm;margin-left:1mm;vertical-align:1px}
+.page{width:297mm;height:210mm;padding:30pt 42.5pt 0;position:relative;overflow:hidden;page-break-after:always;background:#fff}
+/* 머리: 번호 22.5pt / 제목 13.5pt·행간 19.5pt / 영문 6pt */
+header{display:flex;gap:0;align-items:flex-start;border-bottom:1px solid #e3e5ec;padding-bottom:12pt;margin-bottom:14pt;min-height:58pt}
+.num{font-size:22.5pt;font-weight:800;color:#1c1f4a;line-height:1;width:62pt;padding-top:1pt}
+.num small{display:block;font-family:'Noto Sans KR';font-size:6pt;font-weight:400;color:#8a90a2;margin-top:12pt;line-height:1.2}
+header h2{font-size:13.5pt;font-weight:700;line-height:19.5pt;color:#14172e;border-left:2px solid #ec3d8c;padding-left:11pt;margin-top:4pt}
+.src{font-size:7.8pt;line-height:1.5;color:#4a4f63;background:#f4f5f9;padding:5pt 10.8pt;border-radius:4pt;margin-bottom:20pt}
+.g{display:inline-block;font-size:6.5pt;font-weight:700;color:#fff;border-radius:2.5pt;padding:0 4.5pt;margin-left:3pt;vertical-align:1px;line-height:1.6}
 .gA{background:#3c6df0}.gB{background:#7b3fd0}.gC{background:#9aa3b5}.gR{background:#9aa3b5}.gP{background:#ec3d8c}
-.cols{display:grid;grid-template-columns:1fr 1fr;gap:6mm}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:0 32pt}
 .col{min-width:0}
-.art{border-left:3px solid #ec3d8c;padding:0 0 0 3mm;margin-bottom:3mm}
-.ah{display:flex;justify-content:space-between;font-size:7pt}
+/* 기사 카드: 매체 7.1 / 제목 세리프 11.6 / 링크 6.9 / 관련 7.0 */
+.art{margin-bottom:22pt}
+.ah{display:flex;justify-content:space-between;font-size:7.1pt;line-height:1.5}
 .press{color:#ec3d8c;font-weight:700}.ad{color:#8a90a2}
-.art h3{font-size:10.5pt;font-weight:700;margin:.6mm 0;line-height:1.35}
-.lnk{font-size:6.6pt;color:#3c6df0}
-.sub{font-size:6.6pt;color:#6a6f82;margin-top:.5mm}
-h4{font-size:8pt;font-weight:700;color:#1c1f4a;margin-bottom:1.2mm}
-h4:before{content:"";display:inline-block;width:2mm;height:2mm;background:#ec3d8c;margin-right:1.5mm;vertical-align:0}
-.sum p{font-size:7.8pt;line-height:1.6;color:#2b2f42}
-.sum{margin-bottom:3mm}
-.chart{margin-bottom:2.5mm}
-.bar{display:grid;grid-template-columns:28mm 1fr 13mm;align-items:center;gap:2mm;margin:.9mm 0;font-size:7pt}
+.art h3{font-family:'Noto Serif KR',serif;font-size:11.6pt;font-weight:700;margin:3pt 0 2pt;line-height:1.36}
+.lnk{font-size:6.9pt;color:#3c6df0;line-height:1.7}
+.sub{font-size:7pt;color:#4a4f63;line-height:1.7;margin-top:5pt;font-weight:500}
+/* 소제목 9pt, 본문 8.8pt 행간 16.5pt */
+h4{font-size:9pt;font-weight:700;color:#1c1f4a;line-height:1.3;margin-bottom:8pt}
+h4:before{content:"■";color:#ec3d8c;margin-right:4pt;font-size:8pt}
+.sum{margin-bottom:12pt}
+.sum p{font-size:8.8pt;line-height:16.5pt;color:#2b2f42}
+.chart{margin-bottom:12pt}
+.bar{display:grid;grid-template-columns:92pt 1fr 38pt;align-items:center;gap:6pt;height:19.3pt;font-size:7.6pt}
 .bl{text-align:right;color:#4a4f63}
-.bt{height:3.2mm;background:#f0f1f5;border-radius:.6mm;overflow:hidden}
+.bt{height:11pt;background:#f0f1f5;border-radius:1.5pt;overflow:hidden}
 .bt i{display:block;height:100%}
-.bv{font-weight:700}
-.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:2mm;margin-bottom:2.5mm}
-.kpi{border-top:2px solid #1c1f4a;padding-top:1mm}
-.kpi b{display:block;font-size:13.5pt;font-weight:800;color:#ec3d8c;line-height:1.15}
-.kpi span{font-size:6.6pt;color:#5a5f72}
-.kw{border:1.5px solid #7b3fd0;border-radius:2mm;padding:2.5mm 3.5mm;margin-bottom:2.5mm;background:#fbf9ff}
-.kwh{display:flex;align-items:center;gap:2mm;margin-bottom:1mm;flex-wrap:wrap}
-.tag{background:#7b3fd0;color:#fff;font-size:5.8pt;font-weight:700;padding:.4mm 1.6mm;border-radius:.8mm;letter-spacing:.06em}
-.kwn{font-size:12.5pt;font-weight:800;color:#7b3fd0}
-.kwe{font-size:7.5pt;color:#7b3fd0;font-weight:500}
-.per{margin-left:auto;font-size:6.6pt;color:#ec3d8c;border:1px solid #ec3d8c;border-radius:3mm;padding:0 2mm}
-.kwd{font-size:7.6pt;margin-bottom:.8mm}
-.kw ul{padding-left:4mm;font-size:7.2pt;margin-bottom:.8mm}
-.pred{font-size:7.3pt;color:#3a2f6e}
+.bv{font-weight:700;font-size:7.6pt}
+/* KPI: 숫자 Inter 14.2 / 라벨 7.1 */
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:0 8pt;margin-bottom:16pt}
+.kpi{border-top:2px solid #1c1f4a;padding-top:4pt}
+.kpi b{display:block;font-size:14.2pt;font-weight:700;color:#ec3d8c;line-height:1.35}
+.kpi span{font-size:7.1pt;color:#5a5f72;line-height:1.4;display:block}
+/* 키워드 카드: 이름 14.2 / 정의 8.2·행간 13.5 / 근거 7.9·행간 12.7 / 예측 8.1·행간 12.8 */
+.kw{border:1.5px solid #7b3fd0;border-radius:5pt;padding:9pt 11pt 9pt;margin-bottom:14pt;background:#fbf9ff}
+.kwh{display:flex;align-items:baseline;gap:6pt;margin-bottom:5pt;flex-wrap:wrap;line-height:1.3}
+.tag{background:#7b3fd0;color:#fff;font-family:Inter,'Noto Sans KR';font-size:6.4pt;font-weight:700;padding:1pt 4.5pt;border-radius:2pt;letter-spacing:.08em;align-self:center}
+.kwn{font-size:14.2pt;font-weight:800;color:#7b3fd0}
+.kwe{font-family:Inter;font-size:8.2pt;color:#7b3fd0}
+.per{margin-left:auto;font-size:7pt;color:#ec3d8c;border:1px solid #ec3d8c;border-radius:8pt;padding:0 6pt;align-self:center}
+.kwd{font-size:8.2pt;line-height:13.5pt;margin-bottom:4pt}
+.kw ul{padding-left:11pt;font-size:7.9pt;line-height:12.7pt;margin-bottom:6pt}
+.pred{font-size:8.1pt;line-height:12.8pt;color:#3a2f6e}
 .pred b{color:#7b3fd0}
-.str{font-size:6.6pt;color:#6a6f82;margin-top:.6mm}
+.str{font-size:7pt;color:#6a6f82;margin-top:3pt;line-height:1.4}
 .str span{color:#7b3fd0;letter-spacing:.05em}
-.kwnote{font-size:6.5pt;color:#ec3d8c;margin-top:.5mm}
-.uses{border:1px solid #f3c2da;background:#fff6fa;border-radius:2mm;padding:2.2mm 3mm;margin-bottom:2.5mm}
-.uses h4{margin-bottom:1.3mm}
-.use{display:grid;grid-template-columns:15mm 1fr;gap:2mm;align-items:start;margin:.7mm 0}
-.use p{font-size:7.1pt;line-height:1.45}
-.ut{display:inline-block;font-size:6.3pt;font-weight:700;color:#fff;border-radius:.8mm;padding:.2mm 1.4mm;text-align:center;white-space:nowrap}
-.use .ut{width:100%}
+.kwnote{font-size:7pt;color:#ec3d8c;margin-top:2pt;line-height:1.5}
+/* 용도별 설계 아이디어: 소제목 9 / 항목 8.2·행간 14.3 */
+.uses{border:1px solid #f3c2da;background:#fff6fa;border-radius:5pt;padding:9pt 11pt 7pt;margin-bottom:12pt}
+.ug{display:grid;grid-template-columns:44pt 1fr;gap:7pt;align-items:start;padding:2pt 0}
+.ug+.ug{border-top:1px dashed #f0cfe0}
+.ug ul{list-style:none;font-size:8.2pt;line-height:14.3pt}
+.ug li:before{content:"· ";color:#ec3d8c;font-weight:700}
+.ug li i{font-style:normal;color:#9a8fc0;font-size:6.8pt}
+.ut{display:inline-block;font-size:6.8pt;font-weight:700;color:#fff;border-radius:2pt;padding:1pt 4pt;text-align:center;white-space:nowrap;line-height:1.5;margin-top:2pt}
+.ug .ut{width:100%}
 .u-res{background:#3c6df0}.u-com{background:#ec3d8c}.u-off{background:#1c1f4a}.u-air{background:#0f9bb5}.u-dc{background:#5b6170}.u-spo{background:#2aa15a}.u-care{background:#c77a12}
-.fix{font-size:6.8pt;background:#fff8e6;border-left:3px solid #f0a800;padding:1.5mm 2.5mm;color:#5b4a14}
+.uref{font-size:6.8pt;color:#9a8fc0;margin-top:3pt;line-height:1.4}
+.fix{font-size:7.4pt;line-height:12.5pt;background:#fff8e6;border-left:3px solid #f0a800;padding:5pt 9pt;color:#5b4a14}
 .fix b{color:#b77d00}
-footer{position:absolute;left:13mm;right:13mm;bottom:4.5mm;display:flex;justify-content:space-between;gap:6mm;font-size:6pt;color:#9aa0b0}
-footer .fs{max-width:60%}
-/* cover */
-.cover{background:linear-gradient(135deg,#0e1433 0%,#141a45 55%,#3a1f78 100%);color:#fff}
-.cv{padding:22mm 12mm 0}
-.eyebrow{color:#ff4fa0;font-size:8pt;font-weight:700;letter-spacing:.25em}
-.eyebrow b{color:#fff;background:#ec3d8c;padding:.3mm 2mm;border-radius:1mm;letter-spacing:.1em}
-.cv h1{font-size:28pt;font-weight:800;line-height:1.3;margin:6mm 0 4mm}
-.lead{font-size:10pt;color:#d8dbef}.lead b{color:#fff}
-.cvk{display:grid;grid-template-columns:repeat(4,1fr);gap:8mm;margin:14mm 0 8mm}
-.cvk div{border-top:1px solid #5b6190;padding-top:2.5mm}
-.cvk b{font-size:22pt;color:#ff4fa0;font-weight:800;display:block;line-height:1.1}
-.cvk span{font-size:7.5pt;color:#c9cce4}
-.note{font-size:7pt;color:#aeb2d0;line-height:1.7}.note b{color:#fff}
+/* 바닥글: 출처 6.2 / 쪽 6.0, 하단 21pt */
+footer{position:absolute;left:42.5pt;right:42.5pt;bottom:15pt;display:flex;justify-content:space-between;align-items:flex-end;gap:20pt;font-size:6pt;line-height:1.4;color:#9aa0b0}
+footer .fs{font-size:6.2pt;max-width:62%}
+footer .pg{margin-left:auto;text-align:right}
+/* 표지: 영문 9 / 제목 28.5·행간 36.7 / 리드 10.5 / 숫자 22.5 / 라벨 7.5·행간 11.2 / 주석 7.1·행간 12 */
+.cover{background:linear-gradient(135deg,#0e1433 0%,#141a45 55%,#3a1f78 100%);color:#fff;padding:0}
+.cv{padding:84pt 62.4pt 0}
+.eyebrow{color:#ff4fa0;font-family:Inter,'Noto Sans KR';font-size:9pt;font-weight:700;letter-spacing:.28em;line-height:1.3}
+.eyebrow b{color:#fff;background:#ec3d8c;padding:1pt 6pt;border-radius:2pt;letter-spacing:.1em}
+.cv h1{font-size:28.5pt;font-weight:800;line-height:36.7pt;margin:21pt 0 16pt}
+.lead{font-size:10.5pt;color:#d8dbef;line-height:1.6}.lead b{color:#fff}
+.cvk{display:grid;grid-template-columns:repeat(4,1fr);gap:0 28pt;margin:44pt 0 26pt;width:590pt}
+.cvk div{border-top:1px solid #5b6190;padding-top:9pt}
+.cvk b{font-size:22.5pt;color:#ff4fa0;font-weight:700;display:block;line-height:1.2;margin-bottom:4pt}
+.cvk span{font-size:7.5pt;color:#c9cce4;line-height:11.2pt;display:block}
+.note{font-size:7.1pt;color:#aeb2d0;line-height:12pt;width:690pt}.note b{color:#fff}
 .cover footer{color:#7f84a8}
-/* tables */
+/* 표: 본문 7.8, 행 간격 24pt (목차) / 35pt (키워드 지도) */
 table{border-collapse:collapse;width:100%}
-.idx th{font-size:6.8pt;color:#8a90a2;text-align:left;border-bottom:1.5px solid #1c1f4a;padding:1.3mm 1.5mm;font-weight:600}
-.idx td{font-size:7.4pt;border-bottom:1px solid #eceef3;padding:1.35mm 1.5mm;vertical-align:top}
-.idx td.n{font-weight:800;color:#ec3d8c;width:8mm}
+.idx th{font-size:7.8pt;color:#8a90a2;text-align:left;border-bottom:1.5px solid #1c1f4a;padding:0 5pt 6pt;font-weight:500;line-height:1.3}
+.idx td{font-size:7.8pt;line-height:1.45;border-bottom:1px solid #eceef3;padding:5.5pt 5pt;vertical-align:top}
+.idx td.n{font-family:Inter;font-weight:700;color:#ec3d8c;width:30pt}
 .idx td.k{font-weight:700;color:#7b3fd0}
-.idx td.k small{display:block;font-weight:500;font-size:6.2pt;color:#9a8fc0}
+.idx td.k small{display:block;font-family:Inter;font-weight:400;font-size:6.7pt;color:#9a8fc0;margin-top:2pt}
+.km td{padding:5pt 5pt;font-size:7.6pt}
 .idx td.s{color:#7b3fd0;letter-spacing:.04em;white-space:nowrap}
 .idx td.p{font-weight:800;text-align:center}
 .p상{color:#ec3d8c}.p중{color:#7b3fd0}.p하{color:#9aa3b5}
-.three{display:grid;grid-template-columns:repeat(3,1fr);gap:6mm;margin-top:4mm}
-.three p{font-size:7.4pt;color:#3a3f52}
-.mini th,.mini td{font-size:7pt;padding:1.2mm 1.5mm;border-bottom:1px solid #eceef3;text-align:left;vertical-align:top}
-.mini th{color:#8a90a2;border-bottom:1.5px solid #1c1f4a}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:0 26pt;margin-top:22pt;padding:0 11pt}
+.three h4{margin-bottom:6pt}
+.three p{font-size:8.2pt;line-height:14.3pt;color:#3a3f52}
+.mini th,.mini td{font-size:7.6pt;line-height:1.5;padding:4pt 4pt;border-bottom:1px solid #eceef3;text-align:left;vertical-align:top}
+.mini th{color:#8a90a2;border-bottom:1.5px solid #1c1f4a;font-weight:500}
 .mini td:first-child{font-weight:700;white-space:nowrap;color:#1c1f4a}
 .mini td:last-child{white-space:nowrap;color:#7b3fd0}
-.mx th{padding:1.4mm 1mm;border-bottom:1.5px solid #1c1f4a;text-align:left;font-size:6.8pt}
-.mx th .ut{font-size:6.8pt}
-.mx td{font-size:6.9pt;padding:1.25mm 1mm;border-bottom:1px solid #eceef3;vertical-align:top}
+.mx th{padding:0 3pt 6pt;border-bottom:1.5px solid #1c1f4a;text-align:left;font-size:7.8pt}
+.mx td{font-size:7.4pt;line-height:1.4;padding:4.6pt 3pt;border-bottom:1px solid #eceef3;vertical-align:top}
 .mx td.k{font-weight:700;color:#7b3fd0;white-space:nowrap}
 .mx td.dash{color:#c9ccd6;text-align:center}
-.mxn{font-size:6.8pt;color:#6a6f82;margin-top:3mm}
-.h4{margin:1mm 0 2mm}
-.ch td{font-size:7.3pt}
-.ch td.n{width:12mm}
-.src2{padding-left:4mm;font-size:6.7pt;color:#3a3f52;line-height:1.55;word-break:break-all}
-.src2 li{margin-bottom:1.1mm}
+.mxn{font-size:7.1pt;line-height:12pt;color:#6a6f82;margin-top:9pt}
+.ch td{font-size:7.8pt}
+.ch td.n{width:34pt}
+.src2{padding-left:11pt;font-size:6.9pt;color:#3a3f52;line-height:1.55;word-break:break-all}
+.src2 li{margin-bottom:3pt}
+/* 용도별 아이디어 사진 페이지 */
+.ucards{display:grid;grid-template-columns:repeat(4,1fr);gap:14pt 14pt}
+.uc{border:1px solid #e3e5ec;border-radius:5pt;overflow:hidden;background:#fff;display:flex;flex-direction:column}
+.uc .ph{height:112pt;background:#eef0f5 center/cover no-repeat;position:relative}
+.uc .ph span{position:absolute;left:5pt;top:5pt;background:rgba(20,23,46,.78);color:#fff;font-size:6.2pt;padding:0 4pt;border-radius:2pt;line-height:1.6}
+.uc .bd{padding:7pt 9pt 6pt;flex:1;display:flex;flex-direction:column}
+.uc .kwl{font-size:6.8pt;color:#7b3fd0;font-weight:700;line-height:1.4}
+.uc h5{font-size:9pt;font-weight:700;color:#14172e;line-height:1.35;margin:2pt 0 3pt}
+.uc p{font-size:7.6pt;line-height:12.5pt;color:#3a3f52}
+.uc .cr{margin-top:auto;padding-top:4pt;font-size:5.6pt;line-height:1.35;color:#9aa0b0;word-break:break-all}
+.uhead{display:flex;align-items:center;gap:8pt;margin:-4pt 0 12pt}
+.uhead .ut{font-size:9pt;padding:2pt 8pt}
+.uhead p{font-size:8.2pt;color:#4a4f63;line-height:1.5}
+.km td.k small{display:inline;margin:0 0 0 5pt}
+.km td{padding:5.2pt 5pt}
+.nt{margin-top:12pt}.nt h4{margin-bottom:4pt}.nt p{font-size:8.2pt;line-height:14.3pt;color:#3a3f52}
+.mx td{padding:4.2pt 3pt}
+header{min-height:50pt;padding-bottom:6pt;margin-bottom:8pt}
+.ch td{padding:3.6pt 5pt}
+/* 원본 위치 보정(실측 대조) */
+.page{padding-top:27.5pt}
+.cover{padding-top:0}
+header{margin-bottom:13.5pt}
+.art{margin-bottom:26pt}
+h4{margin-bottom:4.2pt}
+.sum{margin-bottom:6.8pt}
+.uses h4{margin-bottom:6pt}
+/* 13장: 용도별 묶음 + 주요 사진(작게) */
+.krs{display:flex;flex-direction:column;gap:0}
+.kr{display:grid;grid-template-columns:150pt 1fr 250pt;gap:14pt;align-items:center;padding:5.5pt 0;border-top:1px solid #e3e5ec}
+.kr:last-child{border-bottom:1px solid #e3e5ec}
+.kl .ut{font-size:8pt;padding:1pt 7pt}
+.kl p{font-size:7.4pt;line-height:11pt;color:#4a4f63;margin-top:3pt}
+.km2 p{font-size:7.6pt;line-height:12pt;color:#3a3f52}
+.km2 .n{font-size:6.8pt;color:#7b3fd0;font-weight:700;line-height:1.4}
+.kp{display:flex;gap:8pt}
+.kt{width:121pt;margin:0}
+.kt .ph{height:40pt;border-radius:3pt;background:#eef0f5 center/cover no-repeat}
+.kt figcaption{font-size:6.6pt;line-height:1.35;margin-top:2pt;color:#14172e}
+.kt figcaption b{display:block;font-weight:700}
+.kt figcaption span{display:block;font-size:5.4pt;color:#9aa0b0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kr{padding:4pt 0}
+.kt .ph{height:34pt}
+.krs{margin-top:-6pt}
