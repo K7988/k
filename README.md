@@ -6,22 +6,27 @@
 지도 상단의 **브이월드 3D**를 누르면 브이월드 WebGL 3D 지도(실제 건물 모델)로 전환됩니다.
 
 ## 사용법
-1. 로컬 웹서버로 엽니다. 브이월드 인증키는 등록한 서비스 URL에서만 동작하므로 파일을 더블클릭(file://)해서 열면 안 됩니다.
-   ```
-   python3 -m http.server 8000
-   ```
-   그다음 브라우저에서 http://localhost:8000/market-analysis.html 을 엽니다.
-2. **API 설정**에 아래 키를 입력합니다 (브라우저 localStorage에만 저장).
-   - 브이월드 인증키 (vworld.kr → 인증키 발급, 서비스 URL에 `http://localhost:8000` 등록)
-     : 항공사진/일반 지도 타일, 브이월드 3D, 지번 → 좌표, 좌표 → 법정동코드
-   - 카카오 REST API 키 (선택): 브이월드 지오코딩이 실패할 때 대신 사용
-   - 공공데이터포털 인증키(Decoding): 국토교통부 실거래가 API 4종 활용신청 필요
-     - 아파트 매매 `RTMSDataSvcAptTrade`
-     - 아파트 분양권전매 `RTMSDataSvcSilvTrade` (분양가 시리즈)
-     - 오피스텔 매매 `RTMSDataSvcOffiTrade`
-     - 상업업무용 부동산 매매 `RTMSDataSvcNrgTrade` (건축물 용도로 상가/오피스/호텔 분류)
-   - CORS 프록시(선택): 보통 불필요합니다 (apis.data.go.kr은 localhost에서의 브라우저 호출을 허용)
-3. 지번 입력 → **분석 실행**. 키 없이 화면만 보려면 **샘플 데이터로 보기**(가상 데이터, 지도에 표시됨).
+배포본(`dist/market-analysis.html`, 인증키 내장)을 **더블클릭해서 브라우저로 엽니다.** 설정 화면 없이 지번 입력 → 분석 실행.
+
+배포본 만들기 (키는 환경변수로 전달, `dist/`는 git에 올리지 않음):
+```
+DATA_GO_KR_KEY=공공데이터포털_인증키 python3 build.py
+# 선택: VWORLD_KEY=브이월드_인증키 KAKAO_KEY=카카오_REST_키
+```
+
+### 위치 판정 방식
+- **기본(키 없음)**: 내장된 전국 법정동 중심 좌표로 판정합니다. 대상지 소재 동과, 중심이 반경 안에 있는 법정동의
+  거래를 집계합니다(근사). 지도를 클릭하면 그 위치를 대상지로 다시 분석합니다.
+- **정밀(VWORLD_KEY 또는 KAKAO_KEY 내장)**: 거래 지번마다 좌표를 구해 실제 거리로 판정하고, 브이월드 항공사진·지적도·3D를 씁니다.
+  브이월드 키는 등록한 서비스 URL에서만 동작하므로 이 경우 `python3 -m http.server 8000`으로 띄워 여는 것을 권장합니다.
+
+### 공공데이터포털 활용신청 필요 API (국토교통부)
+아파트 매매 · 아파트 분양권전매 · 오피스텔 매매 · 상업업무용 부동산 매매 실거래가.
+신청되지 않은 API는 화면에 "활용신청 필요"로 표시됩니다.
+
+### 법정동 중심 좌표표
+`data/emd_centroids.json` (OpenStreetMap Nominatim으로 사전 계산, © OpenStreetMap contributors)을
+`python3 tools/embed_emd.py`로 HTML에 내장합니다.
 
 ## 자료 우선순위
 | 구분 | 우선순위 | 수집 방법 |
