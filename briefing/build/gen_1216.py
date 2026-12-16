@@ -19,6 +19,7 @@ P.append(f'''<section class="page cover"><div class="cv">
 <div><b>4+1</b><span>트렌드 키워드<br>신규 4 + 어제 키워드 판정 1</span></div>
 <div><b>{sum(len(v) for v in IDEAS.values())}</b><span>용도별 설계 아이디어<br>발주처 명시</span></div>
 <div><b>4</b><span>어제 키워드 검증<br>리턴 워커 · 케어 컨버전 등</span></div></div>
+<p class="author">작성 · 희림종합건축사사무소 개발사업본부</p>
 <p class="note">작성 기준: 2026년 12월 16일 오전 9시(한국 시각)까지 공표된 통계와 그 보도. 키워드는 작성자가 데이터에서 만든 예측 용어다(C).<br>
 등급: <b>A</b> 공표 원문 직접 확인 · <b>B</b> 언론 보도로 확인(원문 미대조) · <b>C</b> 작성자 해석·계산 · <b>참고</b> 이전 공표</p>
 </div><footer><span></span><span>{FOOT} · §P§</span></footer></section>''')
