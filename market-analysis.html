@@ -67,6 +67,17 @@
   .range .tick{position:absolute;top:3px;width:2px;height:16px;border-radius:1px}
   .range .pt{position:absolute;top:9px;width:4px;height:4px;border-radius:50%;opacity:.55;transform:translateX(-2px)}
   .card .sub{font-size:11.5px;color:var(--muted);margin-top:6px;display:flex;justify-content:space-between}
+  .srcbadge{display:inline-block;font-size:10.5px;padding:1px 6px;border-radius:4px;background:var(--accent-weak);color:var(--accent);font-weight:600;margin-left:4px}
+  .alt{font-size:11.5px;color:var(--muted);margin-top:6px;line-height:1.55}
+  .bench{margin-top:9px;border-top:1px dashed var(--line);padding-top:8px}
+  .bench .bt{font-size:11.5px;font-weight:700;color:var(--muted);margin-bottom:4px}
+  .bench table td{padding:3px 4px;font-size:11.5px;border-bottom:0}
+  .bench .others{color:var(--muted);font-size:10.5px}
+  .prio{font-size:11.5px;line-height:1.6;background:var(--bg);border-radius:8px;padding:8px 10px;margin-top:10px;color:var(--muted)}
+  .prio b{color:var(--text)}
+  .imp{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}
+  .imp .btn-ghost{text-align:center}
+  .linkbtn{background:none;border:0;color:var(--accent);font-size:11px;padding:0;text-decoration:underline}
   .empty{font-size:12.5px;color:var(--muted);text-align:center;padding:20px 0}
   /* 거래 목록 */
   table{width:100%;border-collapse:collapse;font-size:12px}
@@ -150,8 +161,19 @@
       </div>
       <div class="row" style="margin-top:8px">
         <button class="btn-ghost" id="demoBtn">샘플 데이터로 보기</button>
-        <label class="btn-ghost" style="text-align:center">분양가 CSV 추가<input type="file" id="csvIn" accept=".csv" hidden></label>
         <button class="btn-ghost" id="exportBtn" disabled>결과 CSV 저장</button>
+      </div>
+      <div class="prio">
+        <b>자료 우선순위</b><br>
+        · 주거(아파트·오피스텔·분양): <b>국토교통부</b> → 네이버부동산 → 부동산114<br>
+        · 상업용(오피스·상가·호텔): <b>CBRE</b> → 세빌스 → JLL → 쿠시먼앤드웨이크필드 (시장 리서치) + 국토교통부 실거래<br>
+        국토교통부는 API로 자동 수집하며, 네이버부동산·부동산114·리서치사 자료는 공개 API가 없어 CSV로 추가합니다.
+        <div class="imp">
+          <label class="btn-ghost">시세·호가 CSV 추가<input type="file" id="csvIn" accept=".csv" hidden></label>
+          <label class="btn-ghost">리서치 CSV 추가<input type="file" id="benchIn" accept=".csv" hidden></label>
+          <button class="linkbtn" id="tplMarket">시세·호가 양식 받기</button>
+          <button class="linkbtn" id="tplBench">리서치 양식 받기</button>
+        </div>
       </div>
       <div class="status" id="status">지번을 입력하고 분석을 실행하세요.</div>
       <div class="progress" id="progress"><i></i></div>
@@ -162,6 +184,7 @@
         <div class="subject" id="subject"></div>
 
         <h2>유형별 가격 분포
+          <span class="seg" id="mixSeg" title="출처 우선: 우선순위가 가장 높은 출처의 자료만으로 통계 산출"><button data-m="prio" class="on">출처 우선</button><button data-m="all">전체 합산</button></span>
           <span class="seg" id="unitSeg">
             <button data-u="py" class="on">평당가</button><button data-u="total">거래금액</button>
           </span>
@@ -173,13 +196,14 @@
           <table>
             <thead><tr>
               <th data-k="cat">유형</th><th data-k="name">단지/건물</th><th data-k="date">계약일</th>
-              <th data-k="area" class="num">면적㎡</th><th data-k="price" class="num">금액</th><th data-k="py" class="num">평당가</th><th data-k="dist" class="num">거리</th>
+              <th data-k="area" class="num">면적㎡</th><th data-k="price" class="num">금액</th><th data-k="py" class="num">평당가</th><th data-k="dist" class="num">거리</th><th data-k="srcKey">출처</th>
             </tr></thead>
             <tbody id="tbody"></tbody>
           </table>
         </div>
         <p style="font-size:11px;color:var(--muted);line-height:1.6;margin-top:10px">
-          · 출처: 국토교통부 실거래가 공개시스템(공공데이터포털 API), 해제 신고 건 제외 · 지도/지오코딩: 브이월드(국토교통부)<br>
+          · 국토교통부 실거래가(공공데이터포털 API)는 해제 신고 건 제외 · 지도/지오코딩: 브이월드(국토교통부)<br>
+          · 네이버부동산 호가·부동산114 시세는 실거래가가 아니며, 리서치사 지표는 권역 평균입니다<br>
           · 평당가 = 거래금액 ÷ (전용면적 또는 건물면적 ÷ 3.3058)<br>
           · 상업업무용은 지번이 일부 비공개(예: 1**)로 법정동 중심 좌표로 근사 위치를 사용합니다 <span class="approx">(근사)</span><br>
           · 분양가: 아파트 분양권 전매 실거래 + CSV로 추가한 분양가 자료
@@ -196,6 +220,7 @@
       <span class="seg" id="viewSeg"><button data-v="bird" class="on">버드아이뷰</button><button data-v="top">평면</button><button data-v="vw3d">브이월드 3D</button></span>
       <span class="seg" id="baseSeg"><button data-b="sat" class="on">항공사진</button><button data-b="hyb">항공+지명</button><button data-b="map">일반</button></span>
       <button class="btn-ghost" id="orbitBtn">회전 ⟳</button>
+      <span class="seg" id="wmsSeg" title="브이월드 WMS 주제도 (인증키 필요)"><button data-w="cadastral">지적도</button><button data-w="zoning">용도지역</button></span>
     </div>
     <div class="demo-banner" id="demoBanner">샘플 데이터 (실제 거래 아님)</div>
     <div class="legend" id="legend"></div>
@@ -216,11 +241,45 @@ const CATS = {
   etc:     {label:'기타 상업용',   color:'#9aa3ad'},
 };
 const PY = 3.305785;
+/* 출처 우선순위 (rank 작을수록 우선) */
+const SRC = {
+  molit:  {label:'국토교통부 실거래가', short:'국토부',  rank:1, kind:'deal'},
+  naver:  {label:'네이버부동산',       short:'네이버',  rank:2, kind:'deal'},
+  r114:   {label:'부동산114',          short:'R114',    rank:3, kind:'deal'},
+  other:  {label:'기타 자료',          short:'기타',    rank:8, kind:'deal'},
+  demo:   {label:'샘플 데이터',        short:'샘플',    rank:0, kind:'deal'},
+  cbre:   {label:'CBRE',               short:'CBRE',    rank:1, kind:'research'},
+  savills:{label:'세빌스',             short:'세빌스',  rank:2, kind:'research'},
+  jll:    {label:'JLL',                short:'JLL',     rank:3, kind:'research'},
+  cw:     {label:'쿠시먼앤드웨이크필드', short:'C&W',   rank:4, kind:'research'},
+};
+const COMMERCIAL = new Set(['retail','office','hotel','etc']);
+function srcKeyOf(t){
+  t=String(t||'').trim();
+  if(/국토|molit|실거래/i.test(t)) return 'molit';
+  if(/네이버|naver/i.test(t)) return 'naver';
+  if(/114/.test(t)) return 'r114';
+  if(/cbre|씨비알이/i.test(t)) return 'cbre';
+  if(/세빌스|savills/i.test(t)) return 'savills';
+  if(/jll|제이엘엘|존스랑/i.test(t)) return 'jll';
+  if(/쿠시먼|cushman|c\s*&\s*w/i.test(t)) return 'cw';
+  return 'other';
+}
+function catOf(type, kind){
+  const t=String(type||'')+' '+String(kind||'');
+  if(/분양/.test(t)) return 'presale';
+  if(/오피스텔/.test(t)) return 'offi';
+  if(/아파트/.test(t)) return 'apt';
+  if(/호텔|숙박/.test(t)) return 'hotel';
+  if(/오피스|업무/.test(t)) return 'office';
+  if(/상가|리테일|retail|근린|판매/i.test(t)) return 'retail';
+  return 'etc';
+}
 const $ = s => document.querySelector(s);
 
 const state = {
   center:null, subject:null, radius:1000, records:[], unit:'py', sort:{k:'date',dir:-1},
-  enabled:new Set(Object.keys(CATS)), demo:false,
+  enabled:new Set(Object.keys(CATS)), demo:false, mix:'prio', bench:[],
 };
 
 /* ---------- 유형 칩 ---------- */
@@ -314,6 +373,19 @@ function baseTiles(){
     vw:false };
 }
 const T0 = baseTiles();
+/* 브이월드 WMS 주제도 (GetMap, EPSG:900913 타일 bbox) */
+const WMS = {
+  cadastral:{layers:'lp_pa_cbnd_bubun,lp_pa_cbnd_bonbun', styles:'lp_pa_cbnd_bubun_line,lp_pa_cbnd_bonbun_line'}, // 연속지적도
+  zoning:   {layers:'lt_c_uq111', styles:'lt_c_uq111'},                                                        // 용도지역(도시지역)
+};
+function wmsTiles(name){
+  const w=WMS[name];
+  const p=new URLSearchParams({SERVICE:'WMS',REQUEST:'GetMap',VERSION:'1.3.0',LAYERS:w.layers,STYLES:w.styles,
+    CRS:'EPSG:900913',WIDTH:'256',HEIGHT:'256',FORMAT:'image/png',TRANSPARENT:'true',BGCOLOR:'0xFFFFFF',EXCEPTIONS:'text/xml',
+    KEY:vwKey()});
+  if(location.hostname) p.set('DOMAIN',location.origin);
+  return ['https://api.vworld.kr/req/wms?'+p+'&BBOX={bbox-epsg-3857}'];
+}
 const map = new maplibregl.Map({
   container:'map',
   center:[127.0364,37.5007], zoom:14.6, pitch:62, bearing:-25, maxPitch:80,
@@ -325,6 +397,8 @@ const map = new maplibregl.Map({
       sat:{type:'raster',tileSize:256,maxzoom:19,tiles:T0.sat,attribution:'© 브이월드(국토교통부) · 인증키 미입력 시 Imagery © Esri, © OpenStreetMap contributors'},
       hyb:{type:'raster',tileSize:256,maxzoom:19,tiles:T0.hyb},
       osm:{type:'raster',tileSize:256,maxzoom:19,tiles:T0.base},
+      wms_cadastral:{type:'raster',tileSize:256,minzoom:14,tiles:wmsTiles('cadastral')},
+      wms_zoning:{type:'raster',tileSize:256,minzoom:10,tiles:wmsTiles('zoning')},
       omt:{type:'vector',url:'https://tiles.openfreemap.org/planet'},
     },
     layers:[
@@ -332,6 +406,8 @@ const map = new maplibregl.Map({
       {id:'osm',type:'raster',source:'osm',layout:{visibility:'none'}},
       {id:'sat',type:'raster',source:'sat'},
       {id:'hyb',type:'raster',source:'hyb',layout:{visibility:'none'}},
+      {id:'wms_zoning',type:'raster',source:'wms_zoning',layout:{visibility:'none'},paint:{'raster-opacity':0.55}},
+      {id:'wms_cadastral',type:'raster',source:'wms_cadastral',layout:{visibility:'none'},paint:{'raster-opacity':0.9}},
       {id:'bldg3d',type:'fill-extrusion',source:'omt','source-layer':'building',minzoom:13,
         paint:{
           'fill-extrusion-color':['interpolate',['linear'],['coalesce',['get','render_height'],10],0,'#e9edf2',60,'#c9d3df',200,'#9fb0c6'],
@@ -374,7 +450,7 @@ function popup(r){
      계약일 ${r.date} · ${r.area?r.area.toFixed(1)+'㎡':''} ${r.floor!=null&&r.floor!==''?'· '+esc(String(r.floor))+'층':''}<br>
      ${r.use?'용도 '+esc(r.use)+'<br>':''}
      거래금액 <b>${fmtMan(r.price)}원</b> · 평당 <b>${fmtPy(r.py)}원</b><br>
-     대상지로부터 ${fmtDist(r.dist)}${r.src?'<br><span style="color:#888">'+esc(r.src)+'</span>':''}`
+     대상지로부터 ${fmtDist(r.dist)}<br><span style="color:#888">출처: ${SRC[r.srcKey]?.label||''}${r.kind?' ('+esc(r.kind)+')':''}</span>`
   ).addTo(map);
 }
 const esc = s => String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -388,7 +464,7 @@ $('#viewSeg').addEventListener('click',e=>{
   viewMode=v;
   const is3d = v==='vw3d';
   $('#vw3d').style.display = is3d?'block':'none';
-  $('#baseSeg').style.display = $('#orbitBtn').style.display = is3d?'none':'';
+  $('#baseSeg').style.display = $('#orbitBtn').style.display = $('#wmsSeg').style.display = is3d?'none':'';
   if(is3d){ openVw3d(); return; }
   map.resize();
   map.easeTo(v==='bird'?{pitch:62,bearing:-25,duration:900}:{pitch:0,bearing:0,duration:900});
@@ -409,9 +485,17 @@ $('#baseSeg').addEventListener('click',e=>{
 /* 브이월드 키를 바꾸면 타일 주소 갱신 */
 $('#vworldKey').addEventListener('change',()=>{
   const t=baseTiles();
-  try{ map.getSource('sat').setTiles(t.sat); map.getSource('hyb').setTiles(t.hyb); map.getSource('osm').setTiles(t.base); }catch(e){}
+  try{ map.getSource('sat').setTiles(t.sat); map.getSource('hyb').setTiles(t.hyb); map.getSource('osm').setTiles(t.base);
+       for(const n in WMS) map.getSource('wms_'+n).setTiles(wmsTiles(n)); }catch(e){}
   vw3dFrameKey=null; // 3D 지도도 새 키로 다시 생성
   if(viewMode==='vw3d') openVw3d();
+});
+$('#wmsSeg').addEventListener('click',e=>{
+  const w=e.target.dataset.w; if(!w) return;
+  if(!vwKey()){ $('#settings').open=true; setStatus('지적도·용도지역은 브이월드 인증키가 필요합니다.'); return; }
+  const on=!e.target.classList.contains('on'); e.target.classList.toggle('on',on);
+  map.setLayoutProperty('wms_'+w,'visibility',on?'visible':'none');
+  if(on && w==='cadastral' && map.getZoom()<14) map.easeTo({zoom:15.5});
 });
 let orbiting=false, orbitRaf=null;
 $('#orbitBtn').addEventListener('click',()=>{
@@ -614,10 +698,10 @@ async function regionAt(p){
 }
 
 const APIS = {
-  apt:    {path:'RTMSDataSvcAptTrade/getRTMSDataSvcAptTrade',  cats:['apt']},
-  silv:   {path:'RTMSDataSvcSilvTrade/getRTMSDataSvcSilvTrade',cats:['presale']},
-  offi:   {path:'RTMSDataSvcOffiTrade/getRTMSDataSvcOffiTrade',cats:['offi']},
-  nrg:    {path:'RTMSDataSvcNrgTrade/getRTMSDataSvcNrgTrade',  cats:['retail','office','hotel','etc']},
+  apt:    {label:'아파트 매매 실거래가',       path:'RTMSDataSvcAptTrade/getRTMSDataSvcAptTrade',  cats:['apt']},
+  silv:   {label:'아파트 분양권전매 실거래가', path:'RTMSDataSvcSilvTrade/getRTMSDataSvcSilvTrade',cats:['presale']},
+  offi:   {label:'오피스텔 매매 실거래가',     path:'RTMSDataSvcOffiTrade/getRTMSDataSvcOffiTrade',cats:['offi']},
+  nrg:    {label:'상업업무용 부동산 매매 실거래가', path:'RTMSDataSvcNrgTrade/getRTMSDataSvcNrgTrade',  cats:['retail','office','hotel','etc']},
 };
 async function molit(apiKey, lawd, ymd){
   const key=$('#dataKey').value.trim(), proxy=$('#proxy').value.trim();
@@ -629,6 +713,10 @@ async function molit(apiKey, lawd, ymd){
     const res=await fetch(url);
     const txt=await res.text();
     const doc=new DOMParser().parseFromString(txt,'text/xml');
+    const auth=doc.querySelector('returnAuthMsg')?.textContent?.trim();
+    if(auth) throw new Error(/등록되지 않은/.test(auth)
+      ? `${APIS[apiKey].label}: 인증키가 이 API에 활용신청되지 않았습니다 (공공데이터포털에서 활용신청 필요)`
+      : `${APIS[apiKey].label}: ${auth}`);
     const code=doc.querySelector('resultCode')?.textContent?.trim();
     if(code && !/^0+$/.test(code)){
       throw new Error(`실거래가 API 오류 (${code}) ${doc.querySelector('resultMsg')?.textContent||''}`);
@@ -726,7 +814,10 @@ async function runReal(){
     notice(`실거래가 API 호출에 모두 실패했습니다.<br>${esc(m)}<br>· 인증키(Decoding) 및 각 API 활용신청 여부를 확인하세요.<br>· 브라우저 CORS 차단(TypeError: Failed to fetch)이면 CORS 프록시를 설정하세요.`);
     setStatus('수집 실패'); return;
   }
-  if(errs.length) notice(`일부 요청 실패 ${errs.length}/${res.length}건 (예: ${esc(errs[0].error.message)})`);
+  if(errs.length){
+    const uniq=[...new Set(errs.map(e=>e.error.message))].slice(0,5);
+    notice(`일부 요청 실패 ${errs.length}/${res.length}건<br>`+uniq.map(m=>'· '+esc(m)).join('<br>'));
+  }
 
   let raw=[];
   res.forEach((items,i)=>{ if(Array.isArray(items)) for(const it of items){ const n=normalize(meta[i].api,it); if(n && state.enabled.has(n.cat)){ n.lawd=meta[i].lawd; raw.push(n);} } });
@@ -752,10 +843,10 @@ async function runReal(){
     r.lat=g.lat; r.lng=g.lng; r.dist=haversine(state.center,r);
     if(r.dist>state.radius) continue;
     r.py = r.area ? r.price/(r.area/PY) : null;
-    r.src='국토교통부 실거래가';
+    r.srcKey='molit'; r.kind='실거래';
     recs.push(r);
   }
-  state.records=recs.concat(state.records.filter(r=>r.csv));
+  state.records=recs.concat(state.records.filter(r=>r.csv));  // CSV로 추가한 자료는 유지
   setStatus(`완료 · 반경 ${fmtDist(state.radius)} 내 ${recs.length.toLocaleString()}건 (수집 ${raw.length.toLocaleString()}건 중)`);
   render();
 }
@@ -789,40 +880,92 @@ async function runDemo(){
       const d=new Date(today); d.setDate(d.getDate()-Math.floor(rnd()*30*+$('#period').value));
       const nm=names[cat][i%names[cat].length];
       recs.push({cat,name:nm,addr:'샘플 주소',area,price:Math.round(py*area/PY/100)*100,date:d.toISOString().slice(0,10),
-        floor:1+Math.floor(rnd()*20),lat:p.lat,lng:p.lng,approx:cat in{retail:1,office:1,hotel:1,etc:1},src:'샘플 데이터',use:''});
+        floor:1+Math.floor(rnd()*20),lat:p.lat,lng:p.lng,approx:cat in{retail:1,office:1,hotel:1,etc:1},srcKey:'demo',kind:'샘플',use:''});
     }
   }
   for(const r of recs){ r.dist=haversine(c,r); r.py=r.price/(r.area/PY); }
-  state.records=recs.filter(r=>r.dist<=state.radius);
+  state.records=recs.filter(r=>r.dist<=state.radius); state.bench=[];
   flyToCenter();
   setStatus(`샘플 데이터 ${state.records.length}건 표시 중 — 실제 거래가 아닙니다.`);
   render();
 }
 
 /* =========================================================
-   분양가 CSV 추가 (청약홈 모집공고 등 수기 자료)
-   형식: 유형,명칭,주소,면적㎡,금액(만원)[,일자]
-   유형: 아파트/오피스텔/상가/오피스/호텔/분양 → 모두 분양가 시리즈 또는 해당 유형
+   외부 자료 CSV
+   ① 시세·호가 (네이버부동산·부동산114·분양가 등, 개별 단지/건물 단위)
+      출처,유형,구분,명칭,주소,면적㎡,금액(만원),기준일
+   ② 리서치 지표 (CBRE·세빌스·JLL·쿠시먼, 권역 단위)
+      출처,유형,권역,지표,값,단위,기준시점
    ========================================================= */
+function parseCSV(txt){
+  const rows=[]; let row=[], cur='', q=false;
+  txt=txt.replace(/^﻿/,'');
+  for(let i=0;i<txt.length;i++){
+    const ch=txt[i];
+    if(q){ if(ch==='"'){ if(txt[i+1]==='"'){cur+='"';i++;} else q=false; } else cur+=ch; }
+    else if(ch==='"') q=true;
+    else if(ch===','){ row.push(cur.trim()); cur=''; }
+    else if(ch==='\n'||ch==='\r'){ if(ch==='\r'&&txt[i+1]==='\n') i++; row.push(cur.trim()); cur=''; if(row.some(v=>v!=='')) rows.push(row); row=[]; }
+    else cur+=ch;
+  }
+  row.push(cur.trim()); if(row.some(v=>v!=='')) rows.push(row);
+  return rows;
+}
+const isHeader = r => /출처/.test(r[0]||'');
+function download(name, text){
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob(['﻿'+text],{type:'text/csv;charset=utf-8'}));
+  a.download=name; a.click();
+}
+$('#tplMarket').addEventListener('click',()=>download('시세호가_양식.csv',
+`출처,유형,구분,명칭,주소,면적㎡,금액(만원),기준일
+네이버부동산,아파트,호가,(단지명) 84㎡,서울특별시 OO구 OO동 000,84.97,0,${new Date().toISOString().slice(0,10)}
+부동산114,오피스텔,시세,(건물명),서울특별시 OO구 OO동 000,29.5,0,${new Date().toISOString().slice(0,10)}
+기타,분양,분양가,(단지명) 84A 모집공고,서울특별시 OO구 OO동 000,84.99,0,${new Date().toISOString().slice(0,10)}
+`));
+$('#tplBench').addEventListener('click',()=>download('리서치지표_양식.csv',
+`출처,유형,권역,지표,값,단위,기준시점
+CBRE,오피스,GBD,공실률,0,%,2026 3Q
+세빌스,오피스,GBD,임대료,0,원/3.3㎡·월,2026 3Q
+JLL,오피스,GBD,거래가,0,만원/3.3㎡,2026 3Q
+쿠시먼앤드웨이크필드,상가,강남대로,공실률,0,%,2026 3Q
+CBRE,오피스,GBD,Cap rate,0,%,2026 3Q
+`));
+
 $('#csvIn').addEventListener('change', async e=>{
   const f=e.target.files[0]; if(!f) return;
-  if(!state.center){ setStatus('먼저 대상지를 분석한 뒤 CSV를 추가하세요.'); e.target.value=''; return; }
-  const txt=await f.text(); const lines=txt.split(/\r?\n/).filter(l=>l.trim());
-  const map2={'아파트':'presale','분양':'presale','분양가':'presale','오피스텔':'offi','상가':'retail','오피스':'office','호텔':'hotel','숙박':'hotel'};
-  let added=0, skipped=0;
-  for(const [i,l] of lines.entries()){
-    const c=l.split(',').map(s=>s.trim().replace(/^"|"$/g,''));
-    if(i===0 && isNaN(num(c[4]))) continue; // 헤더
-    const [t,name,addr,area,price,date]=c;
-    let g=null; try{ g=(vwKey()||$('#kakaoKey').value.trim())? await geocode(addr):null; }catch(e){}
-    if(!g){ skipped++; continue; }
-    const r={cat:map2[t]||'presale',name:name+' (분양가)',addr,area:num(area),price:num(price),date:date||'-',lat:g.lat,lng:g.lng,csv:true,src:'CSV 분양가 자료'};
+  if(!state.center){ setStatus('먼저 대상지를 분석(또는 샘플 보기)한 뒤 CSV를 추가하세요.'); e.target.value=''; return; }
+  const rows=parseCSV(await f.text());
+  let added=0, out=0, nogeo=0;
+  setStatus('CSV 주소 좌표 변환 중…');
+  for(const c of rows){
+    if(isHeader(c)) continue;
+    const [src,type,kind,name,addr,area,price,date]=c;
+    if(!num(price)) continue;
+    let g=null; try{ g=(vwKey()||$('#kakaoKey').value.trim())? await geocode(addr):null; }catch(err){}
+    if(!g){ nogeo++; continue; }
+    const r={cat:catOf(type,kind),name,addr,area:num(area),price:num(price),date:date||'-',lat:g.lat,lng:g.lng,csv:true,
+             srcKey:srcKeyOf(src),kind:kind||''};
     r.dist=haversine(state.center,r); r.py=r.area?r.price/(r.area/PY):null;
-    if(r.dist<=state.radius){ state.records.push(r); added++; } else skipped++;
+    if(r.dist<=state.radius){ state.records.push(r); added++; } else out++;
   }
   saveGeoCache(); e.target.value='';
-  setStatus(`CSV ${added}건 추가 (반경 밖·좌표 미확인 ${skipped}건 제외)`);
+  setStatus(`시세·호가 ${added}건 추가 (반경 밖 ${out}건, 주소 확인 불가 ${nogeo}건 제외)`);
   render();
+});
+$('#benchIn').addEventListener('change', async e=>{
+  const f=e.target.files[0]; if(!f) return;
+  const rows=parseCSV(await f.text()); let n=0;
+  for(const c of rows){
+    if(isHeader(c)) continue;
+    const [src,type,region,metric,value,unit,period]=c;
+    if(value===''||isNaN(num(value))) continue;
+    state.bench.push({srcKey:srcKeyOf(src),srcRaw:src,cat:catOf(type),region:region||'-',metric:metric||'-',value:num(value),unit:unit||'',period:period||''});
+    n++;
+  }
+  e.target.value='';
+  setStatus(`리서치 지표 ${n}건 추가`);
+  if(state.center) render(); 
 });
 
 /* =========================================================
@@ -840,18 +983,30 @@ function renderCards(){
   const box=$('#cards'); box.innerHTML='';
   const key = state.unit==='py'?'py':'price';
   const fmt = state.unit==='py'?fmtPy:fmtMan;
-  const groups = Object.keys(CATS).filter(k=>state.enabled.has(k)).map(k=>({k,st:stats(state.records.filter(r=>r.cat===k).map(r=>r[key]))}));
+  const groups = Object.keys(CATS).filter(k=>state.enabled.has(k)).map(k=>{
+    const rs=state.records.filter(r=>r.cat===k && r[key]!=null);
+    const bySrc={}; for(const r of rs) (bySrc[r.srcKey]||(bySrc[r.srcKey]=[])).push(r);
+    const order=Object.keys(bySrc).sort((a,b)=>SRC[a].rank-SRC[b].rank);
+    const use = state.mix==='prio' ? (order[0]?bySrc[order[0]]:[]) : rs;
+    return {k, st:stats(use.map(r=>r[key])), primary:state.mix==='prio'?order[0]:null, order, bySrc,
+            bench:state.bench.filter(b=>b.cat===k)};
+  });
   const all = groups.filter(g=>g.st);
-  if(!all.length){ box.innerHTML='<div class="empty">반경 내 거래가 없습니다.</div>'; return; }
+  if(!all.length && !groups.some(g=>g.bench.length)){ box.innerHTML='<div class="empty">반경 내 거래가 없습니다.</div>'; return; }
   // 공통 축 (로그 스케일 → 유형 간 비교)
-  const lo=Math.min(...all.map(g=>g.st.min)), hi=Math.max(...all.map(g=>g.st.max));
+  const lo=all.length?Math.min(...all.map(g=>g.st.min)):1, hi=all.length?Math.max(...all.map(g=>g.st.max)):1;
   const L=v=>Math.log(Math.max(v,1)); const pos=v=> hi===lo?50:((L(v)-L(lo))/(L(hi)-L(lo)))*100;
-  for(const {k,st} of groups){
+  for(const {k,st,primary,order,bySrc,bench} of groups){
     const c=CATS[k]; const el=document.createElement('div'); el.className='card';
-    if(!st){ el.innerHTML=`<div class="head"><span class="name"><span class="dot" style="background:${c.color}"></span>${c.label}</span><span class="cnt">0건</span></div><div class="empty" style="padding:4px 0">거래 없음</div>`; box.appendChild(el); continue; }
+    const benchHtml=renderBench(k,bench);
+    if(!st){ el.innerHTML=`<div class="head"><span class="name"><span class="dot" style="background:${c.color}"></span>${c.label}</span><span class="cnt">0건</span></div><div class="empty" style="padding:4px 0">반경 내 거래 자료 없음</div>${benchHtml}`; box.appendChild(el); continue; }
     const unitLbl = state.unit==='py'?'원/3.3㎡':'원';
+    const badge = primary ? `<span class="srcbadge">${SRC[primary].short} 기준</span>` : `<span class="srcbadge">전체 합산</span>`;
+    const others = order.filter(o=>o!==primary).map(o=>{ const s2=stats(bySrc[o].map(r=>r[key])); return `${SRC[o].short} ${s2.n}건 중위 ${fmt(s2.med)}`; });
+    const altHtml = state.mix==='prio' && others.length ? `<div class="alt">참고 · ${others.join(' · ')}</div>`
+                  : state.mix==='all' && order.length>1 ? `<div class="alt">구성 · ${order.map(o=>`${SRC[o].short} ${bySrc[o].length}건`).join(' · ')}</div>` : '';
     el.innerHTML=`
-      <div class="head"><span class="name"><span class="dot" style="background:${c.color}"></span>${c.label}</span><span class="cnt">${st.n}건</span></div>
+      <div class="head"><span class="name"><span class="dot" style="background:${c.color}"></span>${c.label}${badge}</span><span class="cnt">${st.n}건</span></div>
       <div class="stat3">
         <div><small>최하위</small><strong>${fmt(st.min)}</strong></div>
         <div class="med"><small>중위값</small><strong>${fmt(st.med)}</strong></div>
@@ -863,21 +1018,36 @@ function renderCards(){
         <div class="bar" style="left:${pos(st.q1)}%;width:${Math.max(.8,pos(st.q3)-pos(st.q1))}%;background:${c.color}"></div>
         <div class="tick" style="left:calc(${pos(st.med)}% - 1px);background:${c.color}"></div>
       </div>
-      <div class="sub"><span>단위: ${unitLbl}</span><span>사분위 ${fmt(st.q1)} ~ ${fmt(st.q3)}</span></div>`;
+      <div class="sub"><span>단위: ${unitLbl}</span><span>사분위 ${fmt(st.q1)} ~ ${fmt(st.q3)}</span></div>${altHtml}${benchHtml}`;
     box.appendChild(el);
   }
+}
+/* 리서치 지표: (권역, 지표)별로 CBRE → 세빌스 → JLL → 쿠시먼 순 우선값 + 타 출처 참고값 */
+function renderBench(cat, bench){
+  if(!bench.length) return COMMERCIAL.has(cat)&&cat!=='etc' ? `<div class="bench"><div class="bt">시장 리서치 (CBRE → 세빌스 → JLL → 쿠시먼)</div><div class="alt" style="margin:0">리서치 CSV를 추가하면 권역 지표가 표시됩니다.</div></div>` : '';
+  const grp={};
+  for(const b of bench){ const g=`${b.region}|${b.metric}`; (grp[g]||(grp[g]=[])).push(b); }
+  const rows=Object.entries(grp).map(([g,arr])=>{
+    arr.sort((a,b)=>SRC[a.srcKey].rank-SRC[b.srcKey].rank || String(b.period).localeCompare(String(a.period)));
+    const top=arr[0];
+    const oth=arr.slice(1).map(b=>`${SRC[b.srcKey].short===SRC.other.short?esc(b.srcRaw):SRC[b.srcKey].short} ${b.value.toLocaleString()}${esc(b.unit)}`).join(', ');
+    return `<tr><td>${esc(top.region)}</td><td>${esc(top.metric)}</td><td class="num"><b>${top.value.toLocaleString()}</b>${esc(top.unit)}</td>
+      <td>${SRC[top.srcKey].kind==='research'?SRC[top.srcKey].short:esc(top.srcRaw)} ${esc(top.period)}${oth?`<div class="others">${oth}</div>`:''}</td></tr>`;
+  }).join('');
+  return `<div class="bench"><div class="bt">시장 리서치 (CBRE → 세빌스 → JLL → 쿠시먼)</div><table>${rows}</table></div>`;
 }
 function renderTable(){
   const rows=state.records.map((r,i)=>({r,i})).filter(({r})=>state.enabled.has(r.cat));
   const {k,dir}=state.sort;
-  rows.sort((a,b)=>{ const x=k==='cat'?CATS[a.r.cat].label:a.r[k], y=k==='cat'?CATS[b.r.cat].label:b.r[k];
+  const val=r=>k==='cat'?CATS[r.cat].label:k==='srcKey'?SRC[r.srcKey]?.rank:r[k];
+  rows.sort((a,b)=>{ const x=val(a.r), y=val(b.r);
     return (x>y?1:x<y?-1:0)*dir; });
   $('#listCnt').textContent=`${rows.length.toLocaleString()}건`;
   $('#tbody').innerHTML=rows.map(({r,i})=>`<tr data-i="${i}">
     <td><span class="tag" style="background:${CATS[r.cat].color}">${CATS[r.cat].label.replace(/ 매매|\(분양권\)/,'')}</span></td>
     <td title="${esc(r.addr)}">${esc((r.name||'').slice(0,14))}${r.approx?' <span class="approx">근사</span>':''}</td>
     <td>${r.date}</td><td class="num">${r.area?r.area.toFixed(1):'-'}</td>
-    <td class="num">${fmtMan(r.price)}</td><td class="num">${fmtPy(r.py)}</td><td class="num">${fmtDist(r.dist)}</td></tr>`).join('');
+    <td class="num">${fmtMan(r.price)}</td><td class="num">${fmtPy(r.py)}</td><td class="num">${fmtDist(r.dist)}</td><td>${SRC[r.srcKey]?.short||''}${r.kind&&r.kind!=='실거래'?' '+esc(r.kind):''}</td></tr>`).join('');
 }
 $('#tbody').addEventListener('click',e=>{
   const tr=e.target.closest('tr'); if(!tr) return; const r=state.records[+tr.dataset.i];
@@ -887,6 +1057,10 @@ document.querySelector('thead').addEventListener('click',e=>{
   const k=e.target.dataset.k; if(!k) return;
   state.sort = state.sort.k===k?{k,dir:-state.sort.dir}:{k,dir:k==='date'||k==='price'||k==='py'?-1:1};
   renderTable();
+});
+$('#mixSeg').addEventListener('click',e=>{
+  const m=e.target.dataset.m; if(!m) return;
+  state.mix=m; [...e.currentTarget.children].forEach(b=>b.classList.toggle('on',b===e.target)); renderCards();
 });
 $('#unitSeg').addEventListener('click',e=>{
   const u=e.target.dataset.u; if(!u) return;
@@ -899,13 +1073,19 @@ $('#exportBtn').addEventListener('click',()=>{
   const lines=['[대상지]',q(state.subject?.addr),`반경(m),${state.radius}`,'',
     '[유형별 요약],건수,거래금액 최하위(만원),거래금액 중위(만원),거래금액 최상위(만원),평당가 최하위(만원),평당가 중위(만원),평당가 최상위(만원)'];
   for(const k of Object.keys(CATS)){ if(!state.enabled.has(k)) continue;
-    const rs=state.records.filter(r=>r.cat===k); if(!rs.length) continue;
+    let rs=state.records.filter(r=>r.cat===k); if(!rs.length) continue;
+    let srcLbl='전체 합산';
+    if(state.mix==='prio'){ const top=rs.map(r=>r.srcKey).sort((x,y)=>SRC[x].rank-SRC[y].rank)[0]; rs=rs.filter(r=>r.srcKey===top); srcLbl=SRC[top].label; }
     const a=stats(rs.map(r=>r.price)), b=stats(rs.map(r=>r.py))||{};
-    lines.push([CATS[k].label,a.n,a.min,Math.round(a.med),a.max,Math.round(b.min),Math.round(b.med),Math.round(b.max)].map(q).join(','));
+    lines.push([CATS[k].label+' ('+srcLbl+')',a.n,a.min,Math.round(a.med),a.max,Math.round(b.min),Math.round(b.med),Math.round(b.max)].map(q).join(','));
   }
   lines.push('','유형,명칭,주소,근사위치,계약일,면적(㎡),층,거래금액(만원),평당가(만원),거리(m),출처');
   for(const r of state.records) if(state.enabled.has(r.cat))
-    lines.push([CATS[r.cat].label,r.name,r.addr,r.approx?'Y':'',r.date,r.area?.toFixed(2),r.floor,r.price,r.py?Math.round(r.py):'',Math.round(r.dist),r.src].map(q).join(','));
+    lines.push([CATS[r.cat].label,r.name,r.addr,r.approx?'Y':'',r.date,r.area?.toFixed(2),r.floor,r.price,r.py?Math.round(r.py):'',Math.round(r.dist),(SRC[r.srcKey]?.label||'')+(r.kind?' '+r.kind:'')].map(q).join(','));
+  if(state.bench.length){
+    lines.push('','[시장 리서치],출처,권역,지표,값,단위,기준시점');
+    for(const b of state.bench) lines.push([CATS[b.cat].label,SRC[b.srcKey].kind==='research'?SRC[b.srcKey].label:b.srcRaw,b.region,b.metric,b.value,b.unit,b.period].map(q).join(','));
+  }
   const blob=new Blob(['﻿'+lines.join('\n')],{type:'text/csv;charset=utf-8'});
   const a=document.createElement('a'); a.href=URL.createObjectURL(blob);
   a.download=`시장환경분석_${(state.subject?.addr||'').replace(/\s+/g,'_')}.csv`; a.click();
