@@ -133,12 +133,14 @@
       <details class="settings" id="settings">
         <summary>API 설정 (실데이터 조회)</summary>
         <div class="hint">
-          · <b>카카오 REST API 키</b>: 지번 → 좌표 변환 (developers.kakao.com)<br>
+          · <b>브이월드 인증키</b> (국토교통부 공간정보 오픈플랫폼, vworld.kr): 지번 → 좌표, 법정동코드 조회, 항공사진·3D 지도. 키 발급 시 이 페이지를 여는 주소(예: http://localhost:8000)를 서비스 URL로 등록해야 합니다. 파일을 더블클릭(file://)해서 열면 도메인 확인에 실패할 수 있습니다.<br>
+          · <b>카카오 REST API 키</b> (선택): 브이월드 지오코딩이 실패할 때만 대신 사용<br>
           · <b>공공데이터포털 인증키</b>: 국토교통부 실거래가 API (아파트 매매·분양권전매, 오피스텔 매매, 상업업무용 부동산 매매) 활용신청 후 일반 인증키(Decoding)<br>
           · <b>CORS 프록시</b>: 브라우저에서 apis.data.go.kr 직접 호출이 차단될 경우 앞에 붙일 프록시 주소 (예: https://my-proxy.example.com/?url=)<br>
           키는 이 브라우저(localStorage)에만 저장됩니다.
         </div>
-        <div class="field"><label for="kakaoKey">카카오 REST API 키</label><input id="kakaoKey" type="password" autocomplete="off"></div>
+        <div class="field"><label for="vworldKey">브이월드 인증키</label><input id="vworldKey" type="password" autocomplete="off"></div>
+        <div class="field"><label for="kakaoKey">카카오 REST API 키 (선택)</label><input id="kakaoKey" type="password" autocomplete="off"></div>
         <div class="field"><label for="dataKey">공공데이터포털 인증키 (Decoding)</label><input id="dataKey" type="password" autocomplete="off"></div>
         <div class="field"><label for="proxy">CORS 프록시 (선택)</label><input id="proxy" type="text" placeholder="비워두면 직접 호출"></div>
       </details>
@@ -177,7 +179,7 @@
           </table>
         </div>
         <p style="font-size:11px;color:var(--muted);line-height:1.6;margin-top:10px">
-          · 출처: 국토교통부 실거래가 공개시스템(공공데이터포털 API), 해제 신고 건 제외<br>
+          · 출처: 국토교통부 실거래가 공개시스템(공공데이터포털 API), 해제 신고 건 제외 · 지도/지오코딩: 브이월드(국토교통부)<br>
           · 평당가 = 거래금액 ÷ (전용면적 또는 건물면적 ÷ 3.3058)<br>
           · 상업업무용은 지번이 일부 비공개(예: 1**)로 법정동 중심 좌표로 근사 위치를 사용합니다 <span class="approx">(근사)</span><br>
           · 분양가: 아파트 분양권 전매 실거래 + CSV로 추가한 분양가 자료
@@ -189,9 +191,10 @@
   <!-- ================= 우측: 버드아이뷰 지도 ================= -->
   <main class="mapwrap">
     <div id="map"></div>
+    <iframe id="vw3d" title="브이월드 3D 지도" style="position:absolute;inset:0;width:100%;height:100%;border:0;display:none;background:#0b1320"></iframe>
     <div class="mapctl">
-      <span class="seg" id="viewSeg"><button data-v="bird" class="on">버드아이뷰</button><button data-v="top">평면</button></span>
-      <span class="seg" id="baseSeg"><button data-b="sat" class="on">위성</button><button data-b="map">일반</button></span>
+      <span class="seg" id="viewSeg"><button data-v="bird" class="on">버드아이뷰</button><button data-v="top">평면</button><button data-v="vw3d">브이월드 3D</button></span>
+      <span class="seg" id="baseSeg"><button data-b="sat" class="on">항공사진</button><button data-b="hyb">항공+지명</button><button data-b="map">일반</button></span>
       <button class="btn-ghost" id="orbitBtn">회전 ⟳</button>
     </div>
     <div class="demo-banner" id="demoBanner">샘플 데이터 (실제 거래 아님)</div>
@@ -237,7 +240,7 @@ $('#legend').innerHTML = '<div><i style="background:#ffd400;border-color:#000"><
   Object.values(CATS).map(c=>`<div><i style="background:${c.color}"></i>${c.label}</div>`).join('');
 
 /* ---------- 설정 저장 ---------- */
-for (const id of ['kakaoKey','dataKey','proxy']) {
+for (const id of ['vworldKey','kakaoKey','dataKey','proxy']) {
   const el = $('#'+id);
   el.value = localStorage.getItem('mea_'+id) || '';
   el.addEventListener('change', ()=>localStorage.setItem('mea_'+id, el.value.trim()));
@@ -294,8 +297,23 @@ function setStatus(msg, pct){
 function notice(msg){ const n=$('#notice'); n.style.display=msg?'block':'none'; n.innerHTML=msg||''; }
 
 /* =========================================================
-   지도 (MapLibre GL · 위성 + 3D 건물 · 버드아이뷰)
+   지도 (MapLibre GL · 브이월드 항공사진 + 3D 건물 · 버드아이뷰)
    ========================================================= */
+const vwKey = () => $('#vworldKey').value.trim();
+function baseTiles(){
+  const k=encodeURIComponent(vwKey());
+  if(k) return {
+    sat:[`https://api.vworld.kr/req/wmts/1.0.0/${k}/Satellite/{z}/{y}/{x}.jpeg`],
+    hyb:[`https://api.vworld.kr/req/wmts/1.0.0/${k}/Hybrid/{z}/{y}/{x}.png`],
+    base:[`https://api.vworld.kr/req/wmts/1.0.0/${k}/Base/{z}/{y}/{x}.png`],
+    vw:true };
+  return { // 브이월드 키가 없을 때 대체 지도
+    sat:['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'],
+    hyb:['https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}'],
+    base:['https://tile.openstreetmap.org/{z}/{x}/{y}.png'],
+    vw:false };
+}
+const T0 = baseTiles();
 const map = new maplibregl.Map({
   container:'map',
   center:[127.0364,37.5007], zoom:14.6, pitch:62, bearing:-25, maxPitch:80,
@@ -304,18 +322,16 @@ const map = new maplibregl.Map({
     version:8,
     glyphs:'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf',
     sources:{
-      sat:{type:'raster',tileSize:256,maxzoom:19,
-        tiles:['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'],
-        attribution:'Imagery © Esri, Maxar, Earthstar Geographics'},
-      osm:{type:'raster',tileSize:256,maxzoom:19,
-        tiles:['https://tile.openstreetmap.org/{z}/{x}/{y}.png'],
-        attribution:'© OpenStreetMap contributors'},
+      sat:{type:'raster',tileSize:256,maxzoom:19,tiles:T0.sat,attribution:'© 브이월드(국토교통부) · 인증키 미입력 시 Imagery © Esri, © OpenStreetMap contributors'},
+      hyb:{type:'raster',tileSize:256,maxzoom:19,tiles:T0.hyb},
+      osm:{type:'raster',tileSize:256,maxzoom:19,tiles:T0.base},
       omt:{type:'vector',url:'https://tiles.openfreemap.org/planet'},
     },
     layers:[
       {id:'bg',type:'background',paint:{'background-color':'#dfe3e8'}},
       {id:'osm',type:'raster',source:'osm',layout:{visibility:'none'}},
       {id:'sat',type:'raster',source:'sat'},
+      {id:'hyb',type:'raster',source:'hyb',layout:{visibility:'none'}},
       {id:'bldg3d',type:'fill-extrusion',source:'omt','source-layer':'building',minzoom:13,
         paint:{
           'fill-extrusion-color':['interpolate',['linear'],['coalesce',['get','render_height'],10],0,'#e9edf2',60,'#c9d3df',200,'#9fb0c6'],
@@ -364,17 +380,38 @@ function popup(r){
 const esc = s => String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 /* 뷰 전환 */
+let viewMode='bird';
 $('#viewSeg').addEventListener('click',e=>{
   const v=e.target.dataset.v; if(!v) return;
+  if(v==='vw3d' && !vwKey()){ $('#settings').open=true; setStatus('브이월드 3D는 API 설정에 브이월드 인증키가 필요합니다.'); return; }
   [...e.currentTarget.children].forEach(b=>b.classList.toggle('on',b===e.target));
+  viewMode=v;
+  const is3d = v==='vw3d';
+  $('#vw3d').style.display = is3d?'block':'none';
+  $('#baseSeg').style.display = $('#orbitBtn').style.display = is3d?'none':'';
+  if(is3d){ openVw3d(); return; }
+  map.resize();
   map.easeTo(v==='bird'?{pitch:62,bearing:-25,duration:900}:{pitch:0,bearing:0,duration:900});
 });
+let baseMode='sat';
+function applyBase(){
+  const b=baseMode;
+  map.setLayoutProperty('sat','visibility',b!=='map'?'visible':'none');
+  map.setLayoutProperty('hyb','visibility',b==='hyb'?'visible':'none');
+  map.setLayoutProperty('osm','visibility',b==='map'?'visible':'none');
+  map.setPaintProperty('bldg3d','fill-extrusion-opacity',b==='map'?0.85:0.5);
+}
 $('#baseSeg').addEventListener('click',e=>{
   const b=e.target.dataset.b; if(!b) return;
   [...e.currentTarget.children].forEach(x=>x.classList.toggle('on',x===e.target));
-  map.setLayoutProperty('sat','visibility',b==='sat'?'visible':'none');
-  map.setLayoutProperty('osm','visibility',b==='map'?'visible':'none');
-  map.setPaintProperty('bldg3d','fill-extrusion-opacity',b==='sat'?0.55:0.85);
+  baseMode=b; applyBase();
+});
+/* 브이월드 키를 바꾸면 타일 주소 갱신 */
+$('#vworldKey').addEventListener('change',()=>{
+  const t=baseTiles();
+  try{ map.getSource('sat').setTiles(t.sat); map.getSource('hyb').setTiles(t.hyb); map.getSource('osm').setTiles(t.base); }catch(e){}
+  vw3dFrameKey=null; // 3D 지도도 새 키로 다시 생성
+  if(viewMode==='vw3d') openVw3d();
 });
 let orbiting=false, orbitRaf=null;
 $('#orbitBtn').addEventListener('click',()=>{
@@ -384,7 +421,7 @@ $('#orbitBtn').addEventListener('click',()=>{
 });
 
 function updateMap(){
-  if(!overlaysReady) return; // style.load 시 다시 호출됨
+  if(!overlaysReady){ sendVw3d(false); return; } // style.load 시 다시 호출됨
   const c=state.center; if(!c) return;
   map.getSource('radius').setData({type:'FeatureCollection',features:[circlePoly(c,state.radius)]});
   map.getSource('subject').setData({type:'FeatureCollection',features:[{type:'Feature',geometry:{type:'Point',coordinates:[c.lng,c.lat]}}]});
@@ -392,8 +429,110 @@ function updateMap(){
     type:'Feature',geometry:{type:'Point',coordinates:[r.lng,r.lat]},
     properties:{idx:i,color:CATS[r.cat].color,approx:!!r.approx}}));
   map.getSource('pts').setData({type:'FeatureCollection',features:feats});
+  sendVw3d(false);
 }
+/* =========================================================
+   브이월드 3D (WebGL 3D 지도 API 3.0) — 별도 iframe에서 실행
+   · 브이월드 스크립트가 페이지 전체를 건드리지 않도록 격리하고 postMessage로 대상지/거래 점을 전달
+   ========================================================= */
+let vw3dFrameKey=null, vw3dReady=false;
+function vw3dDoc(key){
+  return `<!DOCTYPE html><html><head><meta charset="utf-8">
+<style>html,body,#vmap{margin:0;width:100%;height:100%;overflow:hidden;background:#0b1320;font-family:sans-serif}
+#msg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);color:#cfd8e3;font-size:13px;text-align:center;line-height:1.6;max-width:80%;z-index:9}</style>
+<script src="https://map.vworld.kr/js/webglMapInit.js.do?version=3.0&apiKey=${encodeURIComponent(key)}"><\/script>
+</head><body><div id="vmap"></div><div id="msg">브이월드 3D 지도를 불러오는 중…</div>
+<script>
+var map=null, scene=null, drawn=[], ready=false;
+function msg(t){ var m=document.getElementById('msg'); m.style.display=t?'block':'none'; m.innerHTML=t||''; }
+function viewer(){ try{ return (window.ws3d&&ws3d.viewer)||(map&&map.viewer)||null; }catch(e){ return null; } }
+function camTo(c, r){
+  var h=Math.max(900, r*2.2), dLat=-(h*0.9)/111320; // 남쪽에서 북쪽을 비스듬히 내려다봄
+  var V=viewer();
+  if(V && window.Cesium){
+    V.camera.flyTo({destination:Cesium.Cartesian3.fromDegrees(c.lng, c.lat+dLat, h),
+      orientation:{heading:0, pitch:Cesium.Math.toRadians(-42), roll:0}, duration:2});
+    return;
+  }
+  try{ map.moveTo(new vw.CameraPosition(new vw.CoordZ(c.lng, c.lat+dLat, h), new vw.Direction(0,-42,0))); }catch(e){}
+}
+function circle(c, r){
+  var out=[], R=6371008.8, la=c.lat*Math.PI/180, lo=c.lng*Math.PI/180, d=r/R;
+  for(var i=0;i<=96;i++){ var b=i*2*Math.PI/96;
+    var la2=Math.asin(Math.sin(la)*Math.cos(d)+Math.cos(la)*Math.sin(d)*Math.cos(b));
+    var lo2=lo+Math.atan2(Math.sin(b)*Math.sin(d)*Math.cos(la),Math.cos(d)-Math.sin(la)*Math.sin(la2));
+    out.push(lo2*180/Math.PI, la2*180/Math.PI); }
+  return out;
+}
+function dot(color, size){
+  var cv=document.createElement('canvas'); cv.width=cv.height=size; var g=cv.getContext('2d');
+  g.beginPath(); g.arc(size/2,size/2,size/2-2,0,Math.PI*2); g.fillStyle=color; g.fill(); g.lineWidth=2; g.strokeStyle='#fff'; g.stroke();
+  return cv.toDataURL();
+}
+function draw(){
+  if(!ready||!scene) return;
+  var V=viewer(), s=scene;
+  if(V && window.Cesium){
+    drawn.forEach(function(e){ V.entities.remove(e); }); drawn=[];
+    var C=Cesium, add=function(o){ var e=V.entities.add(o); drawn.push(e); return e; };
+    add({polyline:{positions:C.Cartesian3.fromDegreesArray(circle(s.center,s.radius)), width:3, clampToGround:true,
+         material:new C.PolylineDashMaterialProperty({color:C.Color.WHITE})}});
+    add({position:C.Cartesian3.fromDegrees(s.center.lng,s.center.lat), billboard:{image:dot('#ffd400',26),
+         heightReference:C.HeightReference.CLAMP_TO_GROUND, disableDepthTestDistance:Number.POSITIVE_INFINITY},
+         label:{text:'대상지', font:'bold 14px sans-serif', fillColor:C.Color.WHITE, outlineColor:C.Color.BLACK, outlineWidth:3,
+         style:C.LabelStyle.FILL_AND_OUTLINE, pixelOffset:new C.Cartesian2(0,-24), heightReference:C.HeightReference.CLAMP_TO_GROUND,
+         disableDepthTestDistance:Number.POSITIVE_INFINITY}});
+    var cache={};
+    s.points.forEach(function(p){
+      var img=cache[p.color]||(cache[p.color]=dot(p.color,16));
+      add({position:C.Cartesian3.fromDegrees(p.lng,p.lat), name:p.title, description:p.html,
+        billboard:{image:img, heightReference:C.HeightReference.CLAMP_TO_GROUND, disableDepthTestDistance:Number.POSITIVE_INFINITY}});
+    });
+    return;
+  }
+  /* Cesium 객체에 접근할 수 없으면 브이월드 기본 점 객체 사용 */
+  try{
+    drawn.forEach(function(o){ try{ o.destroy&&o.destroy(); }catch(e){} }); drawn=[];
+    var mk=function(lng,lat,img,name){ var pt=new vw.geom.Point(new vw.Coord(lng,lat)); pt.setImage(img); if(name) pt.setName(name); pt.create(); drawn.push(pt); };
+    mk(s.center.lng,s.center.lat,dot('#ffd400',26),'대상지');
+    s.points.forEach(function(p){ mk(p.lng,p.lat,dot(p.color,16),p.title); });
+  }catch(e){ msg('3D 지도에 거래 위치를 표시하지 못했습니다: '+e.message); }
+}
+window.addEventListener('message', function(e){
+  if(!e.data||e.data.type!=='scene') return;
+  var first=!scene; scene=e.data; if(ready){ draw(); if(first||e.data.fly) camTo(scene.center, scene.radius); }
+});
+function onReady(){ if(ready) return; ready=true; msg(''); parent.postMessage({type:'vw3d-ready'},'*'); if(scene){ draw(); camTo(scene.center, scene.radius); } }
+try{
+  if(typeof vw==='undefined') throw new Error('브이월드 3D 스크립트를 불러오지 못했습니다');
+  vw.ws3dInitCallBack=function(){ onReady(); };
+  map=new vw.Map();
+  map.setOption({ mapId:'vmap', logo:true, navigation:true,
+    initPosition:new vw.CameraPosition(new vw.CoordZ(127.0364,37.49,2200), new vw.Direction(0,-42,0)) });
+  map.start();
+  var t0=Date.now(), iv=setInterval(function(){
+    if(viewer()){ clearInterval(iv); setTimeout(onReady,500); }
+    else if(Date.now()-t0>20000){ clearInterval(iv); if(!ready) msg('브이월드 3D 지도 초기화가 지연되고 있습니다.<br>인증키와 등록 도메인(서비스 URL)을 확인하세요.'); }
+  },300);
+}catch(e){ msg(e.message+'<br>인증키, 등록 도메인, 네트워크(map.vworld.kr) 접근을 확인하세요.'); }
+<\/script></body></html>`;
+}
+function openVw3d(){
+  const key=vwKey(); const f=$('#vw3d');
+  if(vw3dFrameKey!==key){ vw3dFrameKey=key; vw3dReady=false; f.srcdoc=vw3dDoc(key); }
+  sendVw3d(true);
+}
+function sendVw3d(fly){
+  if(viewMode!=='vw3d' || !state.center) return;
+  const pts=state.records.filter(r=>state.enabled.has(r.cat)).map(r=>({lng:r.lng,lat:r.lat,color:CATS[r.cat].color,
+    title:`${CATS[r.cat].label} · ${r.name||''}`,
+    html:`<p><b>${esc(r.name||'-')}</b> (${CATS[r.cat].label})<br>${esc(r.addr)}<br>계약일 ${r.date} · ${r.area?r.area.toFixed(1)+'㎡':''}<br>거래금액 ${fmtMan(r.price)}원 · 평당 ${fmtPy(r.py)}원<br>대상지로부터 ${fmtDist(r.dist)}</p>`}));
+  $('#vw3d').contentWindow?.postMessage({type:'scene',center:state.center,radius:state.radius,points:pts,fly:!!fly},'*');
+}
+window.addEventListener('message',e=>{ if(e.data?.type==='vw3d-ready'){ vw3dReady=true; sendVw3d(true); } });
+
 function flyToCenter(){
+  sendVw3d(true);
   const z = state.radius<=500?15.6:state.radius<=1000?14.7:state.radius<=1500?14.2:13.8;
   map.flyTo({center:[state.center.lng,state.center.lat],zoom:z,pitch:map.getPitch()<10?0:62,bearing:map.getPitch()<10?0:-25,duration:1800});
 }
@@ -410,23 +549,68 @@ async function kakao(path, params){
 }
 const geoCache = JSON.parse(localStorage.getItem('mea_geo')||'{}');
 function saveGeoCache(){ try{localStorage.setItem('mea_geo',JSON.stringify(geoCache));}catch(e){} }
-async function geocode(q){
-  if(q in geoCache) return geoCache[q];
-  let out=null;
-  try{
-    const j=await kakao('/v2/local/search/address.json',{query:q,size:1});
-    const d=j.documents?.[0];
-    if(d){
-      const a=d.address||{};
-      out={lat:+d.y,lng:+d.x,bcode:a.b_code||'',addr:d.address_name,
-           road:d.road_address?.address_name||'', bname:d.road_address?.building_name||''};
-    }
-  }catch(e){ out=null; }
-  geoCache[q]=out; return out;
+/* 브이월드 API는 JSONP(callback)로 호출 → 브라우저 CORS 제약 없음 */
+let jsonpSeq=0;
+function jsonp(url, timeout=12000){
+  return new Promise((resolve,reject)=>{
+    const cb='__vwcb'+(++jsonpSeq)+'_'+Date.now();
+    const sc=document.createElement('script');
+    const done=()=>{ clearTimeout(t); delete window[cb]; sc.remove(); };
+    const t=setTimeout(()=>{ done(); reject(new Error('브이월드 응답 시간 초과')); },timeout);
+    window[cb]=d=>{ done(); resolve(d); };
+    sc.onerror=()=>{ done(); reject(new Error('브이월드 호출 실패 (인증키·등록 도메인 확인)')); };
+    sc.src=url+'&callback='+cb;
+    document.head.appendChild(sc);
+  });
 }
+function vworld(params){
+  const p=new URLSearchParams({key:vwKey(),format:'json',...params});
+  if(location.hostname) p.set('domain',location.origin);
+  return jsonp('https://api.vworld.kr/req/address?'+p);
+}
+async function vwGeocode(q){
+  for(const type of ['parcel','road']){
+    const j=await vworld({service:'address',request:'getcoord',version:'2.0',crs:'epsg:4326',refine:'true',simple:'false',type,address:q});
+    const r=j?.response;
+    if(r?.status==='OK' && r.result?.point){
+      const st=r.refined?.structure||{};
+      return {lat:+r.result.point.y,lng:+r.result.point.x,bcode:st.level4LC||'',addr:r.refined?.text||q,road:type==='road'?q:'',bname:''};
+    }
+    if(r?.status==='ERROR') throw new Error('브이월드: '+(r.error?.text||r.error?.code||'오류'));
+  }
+  return null;
+}
+async function kakaoGeocode(q){
+  const j=await kakao('/v2/local/search/address.json',{query:q,size:1});
+  const d=j.documents?.[0]; if(!d) return null;
+  return {lat:+d.y,lng:+d.x,bcode:d.address?.b_code||'',addr:d.address_name,
+          road:d.road_address?.address_name||'', bname:d.road_address?.building_name||''};
+}
+let lastGeoError=null;
+async function geocode(q){
+  if(geoCache[q]) return geoCache[q];
+  let out=null, failed=false;
+  if(vwKey()){ try{ out=await vwGeocode(q); }catch(e){ failed=true; lastGeoError=e; } }
+  if(!out && $('#kakaoKey').value.trim()){ try{ out=await kakaoGeocode(q); failed=false; }catch(e){ failed=true; lastGeoError=e; } }
+  if(out) geoCache[q]=out;
+  if(!out && failed) throw lastGeoError;
+  return out;
+}
+/* 좌표 → {lawd(시군구 5자리), sido, sgg} */
 async function regionAt(p){
-  const j=await kakao('/v2/local/geo/coord2regioncode.json',{x:p.lng,y:p.lat});
-  return (j.documents||[]).find(d=>d.region_type==='B');
+  if(vwKey()){
+    try{
+      const j=await vworld({service:'address',request:'getaddress',version:'2.0',crs:'epsg:4326',type:'parcel',point:`${p.lng},${p.lat}`});
+      const st=j?.response?.result?.[0]?.structure;
+      if(st?.level4LC) return {lawd:String(st.level4LC).slice(0,5),sido:st.level1,sgg:st.level2};
+    }catch(e){}
+  }
+  if($('#kakaoKey').value.trim()){
+    const j=await kakao('/v2/local/geo/coord2regioncode.json',{x:p.lng,y:p.lat});
+    const d=(j.documents||[]).find(d=>d.region_type==='B');
+    if(d) return {lawd:d.code.slice(0,5),sido:d.region_1depth_name,sgg:d.region_2depth_name};
+  }
+  return null;
 }
 
 const APIS = {
@@ -504,9 +688,9 @@ function monthsBack(n){
 async function runReal(){
   const q=$('#addr').value.trim();
   if(!q){ setStatus('지번을 입력하세요.'); return; }
-  if(!$('#kakaoKey').value.trim() || !$('#dataKey').value.trim()){
+  if(!(vwKey()||$('#kakaoKey').value.trim()) || !$('#dataKey').value.trim()){
     $('#settings').open=true;
-    setStatus('API 설정에 카카오 REST 키와 공공데이터포털 인증키를 입력하세요. (키가 없으면 "샘플 데이터로 보기")');
+    setStatus('API 설정에 브이월드 인증키와 공공데이터포털 인증키를 입력하세요. (키가 없으면 "샘플 데이터로 보기")');
     return;
   }
   state.demo=false; $('#demoBanner').style.display='none'; notice('');
@@ -525,7 +709,7 @@ async function runReal(){
   const probe=[state.center, ...Array.from({length:12},(_,i)=>offset(state.center,state.radius*1.05,i*30))];
   const regions=new Map(); // lawd -> {sido,sgg}
   for(const p of probe){
-    try{ const r=await regionAt(p); if(r){ const lawd=r.code.slice(0,5); if(!regions.has(lawd)) regions.set(lawd,{sido:r.region_1depth_name,sgg:r.region_2depth_name}); } }catch(e){}
+    try{ const r=await regionAt(p); if(r && !regions.has(r.lawd)) regions.set(r.lawd,{sido:r.sido,sgg:r.sgg}); }catch(e){}
   }
   if(!regions.size){ setStatus('행정구역 코드를 확인하지 못했습니다.'); return; }
 
@@ -585,7 +769,7 @@ async function runDemo(){
   state.radius=+$('#radius').value;
   const q=$('#addr').value.trim();
   let c={lat:37.5007,lng:127.0364}, label=q||'샘플 위치';
-  if($('#kakaoKey').value.trim() && q){ const g=await geocode(q); if(g){ c={lat:g.lat,lng:g.lng}; label=g.addr; } }
+  if((vwKey()||$('#kakaoKey').value.trim()) && q){ try{ const g=await geocode(q); if(g){ c={lat:g.lat,lng:g.lng}; label=g.addr; } }catch(e){} }
   state.center=c; state.subject={input:q,addr:label,road:'',bname:''};
   const rnd=seeded(Math.round(c.lat*1e5+c.lng*1e3));
   const gauss=()=>{ let u=0; for(let i=0;i<6;i++) u+=rnd(); return (u-3)/1.2; };
@@ -630,7 +814,7 @@ $('#csvIn').addEventListener('change', async e=>{
     const c=l.split(',').map(s=>s.trim().replace(/^"|"$/g,''));
     if(i===0 && isNaN(num(c[4]))) continue; // 헤더
     const [t,name,addr,area,price,date]=c;
-    const g=$('#kakaoKey').value.trim()? await geocode(addr):null;
+    let g=null; try{ g=(vwKey()||$('#kakaoKey').value.trim())? await geocode(addr):null; }catch(e){}
     if(!g){ skipped++; continue; }
     const r={cat:map2[t]||'presale',name:name+' (분양가)',addr,area:num(area),price:num(price),date:date||'-',lat:g.lat,lng:g.lng,csv:true,src:'CSV 분양가 자료'};
     r.dist=haversine(state.center,r); r.py=r.area?r.price/(r.area/PY):null;
