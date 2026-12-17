@@ -136,7 +136,7 @@
     <div class="scroll">
       <div class="field">
         <label for="addr">대상지 지번</label>
-        <input id="addr" type="text" placeholder="예) 서울특별시 강남구 역삼동 737" value="서울특별시 강남구 역삼동 737">
+        <input id="addr" type="text" placeholder="예) 서울특별시 강남구 청담동 106-16" value="서울특별시 강남구 청담동 106-16">
       </div>
       <div class="row">
         <div class="field">
@@ -433,7 +433,7 @@ function wmsTiles(name){
 }
 const map = new maplibregl.Map({
   container:'map',
-  center:[127.0364,37.5007], zoom:14.6, pitch:62, bearing:-25, maxPitch:80,
+  center:[127.05232,37.52575], zoom:14.6, pitch:62, bearing:-25, maxPitch:80,
   attributionControl:{compact:true},
   style:{
     version:8,
@@ -1196,7 +1196,7 @@ async function runDemo(){
   state.demo=true; $('#demoBanner').style.display='block'; notice('');
   state.radius=+$('#radius').value;
   const q=$('#addr').value.trim();
-  let c={lat:37.5007,lng:127.0364}, label=q||'샘플 위치';
+  let c={lat:37.52575,lng:127.05232}, label=q||'샘플 위치';
   if((vwKey()||CONFIG.KAKAO_KEY) && q){ try{ const g=await geocode(q); if(g){ c={lat:g.lat,lng:g.lng}; label=g.addr; } }catch(e){} }
   state.center=c; state.subject={input:q,addr:label,road:'',bname:''};
   const rnd=seeded(Math.round(c.lat*1e5+c.lng*1e3));
