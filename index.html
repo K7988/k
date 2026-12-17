@@ -262,7 +262,7 @@ details.ap summary{cursor:pointer;font-weight:600;min-height:48px;display:flex;a
   </div>
   <textarea id="report" readonly aria-label="보고서 텍스트" style="margin-bottom:14px"></textarea>
  </details>
- <p class="src" style="margin-top:44px">자료: 시설 © OpenStreetMap 기여자(Overpass API) · 토지 VWorld 공간정보 오픈플랫폼 · 인구 통계청 SGIS. 점수는 상대 비교 지표이며 법적 판단이나 감정평가를 대신하지 않습니다.</p>
+ <p class="src" style="margin-top:44px">자료: 시설 © OpenStreetMap 기여자(Overpass API) · 토지 VWorld 공간정보 오픈플랫폼 · 인구 국가데이터처 SGIS. 점수는 상대 비교 지표이며 법적 판단이나 감정평가를 대신하지 않습니다.</p>
  <datalist id="jimoks"><option>대</option><option>전</option><option>답</option><option>임야</option><option>잡종지</option><option>주차장</option><option>공장용지</option><option>학교용지</option><option>도로</option><option>공원</option><option>종교용지</option></datalist>
  <datalist id="zones"><option>제1종전용주거지역</option><option>제2종전용주거지역</option><option>제1종일반주거지역</option><option>제2종일반주거지역</option><option>제3종일반주거지역</option><option>준주거지역</option><option>중심상업지역</option><option>일반상업지역</option><option>근린상업지역</option><option>유통상업지역</option><option>전용공업지역</option><option>일반공업지역</option><option>준공업지역</option><option>보전녹지지역</option><option>생산녹지지역</option><option>자연녹지지역</option><option>계획관리지역</option><option>생산관리지역</option><option>보전관리지역</option><option>농림지역</option><option>자연환경보전지역</option></datalist>
 </main>
@@ -569,7 +569,8 @@ const SG='https://sgisapi.mods.go.kr/OpenAPI3/';   // 2025년 통계청→국가
 function tokGet(){try{const t=JSON.parse(localStorage.getItem(KEY+'-sgtok')||'null');if(t&&t.k===sgKey()&&Date.now()<t.exp)return t.tok}catch(e){}return null}
 function tokSet(tok){try{localStorage.setItem(KEY+'-sgtok',JSON.stringify({tok,k:sgKey(),exp:Date.now()+3.5*3600e3}))}catch(e){}}
 async function sgRaw(path,params){const u=new URL(SG+path);for(const k in params)u.searchParams.set(k,params[k]);
- const r=await fetch(u);if(!r.ok)throw new Error('HTTP '+r.status);const j=await r.json();
+ let r,last;for(let i=0;i<3;i++){try{r=await fetch(u);if(r.ok)break;last=new Error('HTTP '+r.status)}catch(e){last=e}r=null;await new Promise(f=>setTimeout(f,800*(i+1)))}
+ if(!r)throw last;const j=await r.json();
  if(j.errCd!=null&&+j.errCd!==0)throw Object.assign(new Error(j.errMsg||('SGIS 오류 '+j.errCd)),{code:+j.errCd});return j.result}
 async function sgToken(force){
  if(!force){const t=tokGet();if(t)return t}
@@ -603,7 +604,7 @@ async function loadStats(force){
   S.stats={year,names:{sido:g.sido_nm,sgg:g.sgg_nm,dong:g.emdong_nm},dong,sgg,at:new Date().toLocaleString('ko-KR')};
   const d=S.stats.dong,m={f_dong:g.emdong_nm,f_pop:d.pop,f_old:r1(d.old),f_young:r1(d.young),f_single:r1(d.single),f_chg:r1(d.chg),f_age:r1(d.age),f_dens:d.dens!=null?Math.round(d.dens):'',f_hh:d.hh,f_worker:d.worker};
   for(const id in m){const v=m[id];if(v===''||v==null)continue;if(force||!$(id).value.trim())$(id).value=v}
-  renderPopCompare();st2('sgStatus',`통계청 SGIS ${year}년 자료 (${g.sido_nm} ${g.sgg_nm} ${g.emdong_nm})`);markKey('sg',true);
+  renderPopCompare();st2('sgStatus',`국가데이터처 SGIS ${year}년 자료 (${g.sido_nm} ${g.sgg_nm} ${g.emdong_nm})`);markKey('sg',true);
   if(S.res)renderAll();save();return true;
  }catch(e){st2('sgStatus','SGIS 연동 실패: '+e.message+(e instanceof TypeError?' (네트워크 또는 브라우저 차단. 웹 서버로 열었는지 확인하세요.)':''),true);markKey('sg',false);return false}
  finally{btn.disabled=false}
@@ -761,7 +762,7 @@ function secData(k,r){const c=r.cat,R=mt(r.R),l=S.land;
  if(k==='L4'){const lu=Object.entries(r.lu).sort((a,b)=>b[1]-a[1]).slice(0,5).map(([a,b])=>`${LU[a]||a} ${b}`).join(', ');return kv([['최근접 공원·여가',nearTxt('green',r)],['공원·여가시설',c.green.count+'곳'],['기피·위험시설',c.nuis.count?`${c.nuis.count}곳 (최근접 ${mt(c.nuis.near.d)})`:'없음'],['기능 혼합도',Math.round(r.mix*100)+'점'],['토지이용 구성 (구역 수)',lu||'자료 없음']])}
  if(k==='H1'){const s=S.stats;if(!s)return '';const mx=Math.max(s.dong.old||0,s.sgg?.old||0,s.dong.young||0,s.sgg?.young||0,1);
   const b=(lb,v,cl)=>`<li><span>${esc(lb)}</span><i><s style="width:${(v||0)/mx*100}%;background:${cl}"></s></i><em>${fmt(v,1)}</em></li>`;
-  return `<h4>연령 구조 · %</h4><ul class="bars">${b('동 고령',s.dong.old,CH)}${b('구 고령',s.sgg?.old,'#9fb7e6')}${b('동 유소년',s.dong.young,CL)}${b('구 유소년',s.sgg?.young,'#eba3ae')}</ul><p class="src">통계청 SGIS ${s.year}년 · 비율은 노년·유년 부양비로 계산</p>`}
+  return `<h4>연령 구조 · %</h4><ul class="bars">${b('동 고령',s.dong.old,CH)}${b('구 고령',s.sgg?.old,'#9fb7e6')}${b('동 유소년',s.dong.young,CL)}${b('구 유소년',s.sgg?.young,'#eba3ae')}</ul><p class="src">국가데이터처 SGIS ${s.year}년 · 비율은 노년·유년 부양비로 계산</p>`}
  if(k==='H2')return kv([['최근접 학교·교육시설',nearTxt('edu',r)],['교육시설',c.edu.count+'곳'],['최근접 문화·예술',nearTxt('culture',r)],['문화·예술 시설',c.culture.count+'곳']]);
  if(k==='H3')return kv([['최근접 의료시설',nearTxt('health',r)],['의료시설',c.health.count+'곳'],['복지·돌봄 시설',c.care.count+'곳'],['고령인구 비율',$('f_old').value?$('f_old').value+'%':'—']]);
  if(k==='H4'){const hs=[...new Set(c.heritage.items.filter(i=>i.name).slice(0,6).map(i=>`${i.name} (${mt(i.d)})`))];const reg=l?l.uses.filter(u=>/역사문화|문화재|국가유산|보존|정비|재생|재개발|재건축/.test(u.n)).map(u=>u.n):[];
@@ -820,7 +821,7 @@ function report(){const r=S.res,o=[],P=s=>o.push(s);
    if(v('op_'+s.k))P(`- 분석자 의견: ${v('op_'+s.k)}`);P('')})}
  P('## Ⅳ. 종합 분석');if(r){synth(r).forEach(s=>P('- '+s));P('')}
  for(const[q,t]of[['S','강점'],['W','약점'],['O','기회'],['T','위협']]){P(`### ${q} ${t}`);P(v('sw_'+q)||'-');P('')}
- P('### 계획 방향 및 제언');P(v('strat')||'-');P('');P('---');P('자료: OpenStreetMap(Overpass API), VWorld, 통계청 SGIS. 점수는 상대 비교 지표이며 법적 판단이나 감정평가를 대신하지 않는다.');return o.join('\n')}
+ P('### 계획 방향 및 제언');P(v('strat')||'-');P('');P('---');P('자료: OpenStreetMap(Overpass API), VWorld, 국가데이터처 SGIS. 점수는 상대 비교 지표이며 법적 판단이나 감정평가를 대신하지 않는다.');return o.join('\n')}
 function dl(name,text,type){const b=new Blob([text],{type}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
 const fname=ext=>`입지인문사회분석_${(S.addrText||'대상지').replace(/[\\/:*?"<>|\s]+/g,'_').slice(0,40)}.${ext}`;
 $('btnRep').addEventListener('click',()=>{$('report').value=report()});
