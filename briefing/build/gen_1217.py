@@ -28,6 +28,7 @@ idx = [
  ("02", "12.16~17", "금융감독원 10월 말 은행 원화대출 연체율", "0.65%(10월 기준 2016년 이후 최고), 중소법인 1.02%, 신용 등 0.88%", "B", "크레딧 테넌시"),
  ("03", "12.9~10", "대한건설협회·건산연 건설수주 동향", "1~10월 197.8조(+24.1%), 10월 +75.1% — 정비·DC 주도, 공공 감소", "참고", "투 엔진 수주"),
  ("04", "11.30~12.12", "직방·리얼투데이 분양·입주 · R114 입주 전망", "12월 분양 2.3만(+49%), 입주 1.6만(−49%), 11월 실행률 56%", "참고", "신축 희소성"),
+ ("05~07", "특집", "용도 융합 — 열·전력·시간·공간·사람의 교환", "융합 아이디어 16개, 8×8 융합 지도", "C", "용도 융합"),
 ]
 rows = "".join(f'<tr><td class="n">{a}</td><td>{b}</td><td>{e(c)}</td><td>{e(d)}</td><td>{grade(g)}</td><td class="k">{e(k)}</td></tr>' for a, b, c, d, g, k in idx)
 P.append(f'''<section class="page"><header><div class="num">00<small>Index</small></div><h2>이익은 소수에 고이고, 위험은 다수로 번진다.<br>수주는 정비사업과 데이터센터로,<br>새 아파트는 점점 귀해진다.</h2></header>
@@ -100,6 +101,8 @@ P.append(page("04", "Housing Pipeline", "12월 분양은 1년 전보다 49% 많�
  + keyword("신축 희소성", "New-build Scarcity", "2027~2030", "●●●○", "", ["12월 입주 −49%", "11월 분양 실행률 56%", "2027 서울 입주 역대 최저(R114)"], "", tag="NEW KEYWORD · 확장"),
  "관련 보도: 브릿지경제·메트로서울·아시아타임즈(11.30.), 해치저널, 네이트(12.12. 리얼투데이), 브릿지경제(7.6. R114) · 원문 미대조", 0))
 
+exec(pathlib.Path(__file__).with_name("fusion_1217.py").read_text(encoding="utf-8"))
+
 KM = [
  ("01", "슈퍼 테넌트 ★", "Super Tenant", "소수 대기업이 최대 발주처", "이익률 대기업 20.4% vs 중소 5.7%", "●●●○", "2027~2030", "상"),
  ("02", "크레딧 테넌시 ★", "Credit Tenancy", "임차인 신용이 공간 가치를 가른다", "중소법인 연체 1.02%, 신용 0.88%", "●●●○", "2027~2029", "상"),
@@ -111,7 +114,7 @@ KM = [
  ("04", "클로징 갭 → 연결", "Closing Gap", "입주 감소 + 연체 상승 = 잔금 위험", "가계 연체 0.45%, 입주전망 75.3(12.16)", "●●●○", "2027~2028", "상"),
 ]
 kb = "".join(f'<tr><td class="n">{a}</td><td class="k">{e(b)}<small>{e(c)}</small></td><td>{e(d)}</td><td>{e(f)}</td><td class="s">{g}</td><td>{h}</td><td class="p p{i[0]}">{i}</td></tr>' for a, b, c, d, f, g, h, i in KM)
-P.append(f'''<section class="page"><header><div class="num">05<small>Keyword Map</small></div><h2>오늘 새로 만든 네 개의 단어와<br>기존 단어 네 개의 판정. 먼저 수주로 이어질 단어는<br>슈퍼 테넌트·투 엔진 수주·신축 희소성.</h2></header>
+P.append(f'''<section class="page"><header><div class="num">08<small>Keyword Map</small></div><h2>오늘 새로 만든 네 개의 단어와<br>기존 단어 네 개의 판정. 먼저 수주로 이어질 단어는<br>슈퍼 테넌트·투 엔진 수주·신축 희소성.</h2></header>
 <table class="idx km"><thead><tr><th>장</th><th>키워드</th><th>한 줄 정의</th><th>데이터 근거</th><th>근거 강도</th><th>확산</th><th>우선</th></tr></thead><tbody>{kb}</tbody></table>
 <p class="mxn">★ 오늘 신규 · ‘→ 강화/연결’은 12.15~16 브리핑 키워드를 오늘 데이터로 다시 판정한 결과.</p>
 <footer><span></span><span>{FOOT} · §P§</span></footer></section>''')
@@ -123,7 +126,7 @@ SRC = [
  "분양·입주(참고): 브릿지경제 viva100.com/article/20261130501293 · 해치저널 hcjournal.com/december-2026-apartment-presale-plan-23223 · 메트로서울 metroseoul.co.kr/article/20261130500064 · 네이트 news.nate.com/view/20261212n01234 · 브릿지경제 viva100.com/article/20260706500976(R114)",
 ]
 src_ = "".join(f"<li>{e(s)}</li>" for s in SRC)
-P.append(f'''<section class="page"><header><div class="num">06<small>Sources & Checks</small></div><h2>대조에 쓴 기사와 다음 검증.<br>공표분은 보도 대조(B),<br>경제신문 확장분은 참고, 계산 값은 C다.</h2></header>
+P.append(f'''<section class="page"><header><div class="num">09<small>Sources & Checks</small></div><h2>대조에 쓴 기사와 다음 검증.<br>공표분은 보도 대조(B),<br>경제신문 확장분은 참고, 계산 값은 C다.</h2></header>
 <div class="cols"><div class="col l"><div class="nt"><h4>해석 유의</h4><p>기업경영분석의 30.5%·18.2%는 매체마다 비교 기준(전분기/전년 동기) 표기가 다르다. 건설수주 1~10월 누계(대한건설협회)와 10월 단월(건산연)은 집계 기준이 달라 직접 비교하지 않는다. 분양 물량은 직방과 리얼투데이의 집계 기준이 다르다.</p></div>
 <div class="nt"><h4>다음 검증 일정</h4><p>12.17(목) 12:00 육아휴직통계·기업활동조사·건설업조사(데이터처) → 유예된 아이방·투 엔진 수주. 12.18(금) 소비자물가지수 개편 최종 → 키트 키친. 12.21 이민자체류실태 → 골목 인바운드·리턴 워커. 12.28 경제총조사 → 프라임 쏠림.</p></div>
 <div class="nt"><h4>키워드를 고른 기준</h4><p>수치 2개 이상을 근거로, 기존 키워드는 오늘 데이터로 강화·연결 판정을 붙였다. 근거 강도 ●는 등급·수치 개수·행태 연결의 직접성으로 매겼다. 키워드 자체는 C.</p></div></div>
