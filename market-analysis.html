@@ -107,6 +107,16 @@
   .mapctl{position:absolute;top:12px;left:12px;display:flex;gap:6px;z-index:2;flex-wrap:wrap}
   .mapctl .seg{box-shadow:0 1px 4px rgba(0,0,0,.15)}
   .mapctl .btn-ghost{box-shadow:0 1px 4px rgba(0,0,0,.15)}
+  /* 최고가 깃발 */
+  .flag{position:relative;width:2px;height:46px;cursor:pointer}
+  .flag .pole{position:absolute;left:0;bottom:0;width:2px;height:46px;background:#222;border-radius:1px}
+  .flag .base{position:absolute;left:-3px;bottom:-3px;width:8px;height:8px;border-radius:50%;background:#222;border:2px solid #fff}
+  .flag .cloth{position:absolute;left:2px;top:0;white-space:nowrap;color:#fff;font-size:11.5px;font-weight:700;line-height:1.25;
+    padding:3px 9px 3px 7px;border-radius:0 3px 3px 0;box-shadow:0 2px 6px rgba(0,0,0,.3);clip-path:polygon(0 0,100% 0,calc(100% - 6px) 50%,100% 100%,0 100%)}
+  .flag .cloth small{display:block;font-weight:500;font-size:10px;opacity:.92}
+  .flag:hover{z-index:5}
+  .v.maxlink{cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px}
+  .v.maxlink:hover{outline:2px solid var(--accent)}
   .legend{position:absolute;bottom:28px;left:12px;background:rgba(255,255,255,.95);border-radius:8px;padding:8px 11px;font-size:12px;box-shadow:0 1px 4px rgba(0,0,0,.15);z-index:2}
   .legend div{display:flex;align-items:center;gap:6px;margin:2px 0}
   .legend i{width:10px;height:10px;border-radius:50%;display:inline-block;border:1.5px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.2)}
@@ -218,6 +228,7 @@
       <span class="seg" id="viewSeg"><button data-v="bird" class="on">버드아이뷰</button><button data-v="top">평면</button><button data-v="vw3d">브이월드 3D</button></span>
       <span class="seg" id="baseSeg"><button data-b="sat" class="on">항공사진</button><button data-b="hyb">항공+지명</button><button data-b="map">일반</button></span>
       <button class="btn-ghost" id="orbitBtn">회전 ⟳</button>
+      <button class="btn-ghost" id="flagBtn" title="유형별 최고가 거래 위치에 깃발 표시" style="background:var(--accent-weak)">최고가 깃발 ⚑</button>
       <span class="seg" id="wmsSeg" title="브이월드 WMS 주제도 (인증키 필요)"><button data-w="cadastral">지적도</button><button data-w="zoning">용도지역</button></span>
     </div>
     <div class="demo-banner" id="demoBanner">샘플 데이터 (실제 거래 아님)</div>
@@ -319,7 +330,7 @@ chipBox.addEventListener('change', e => {
   e.target.checked ? state.enabled.add(k) : state.enabled.delete(k);
   if (state.records.length) render();
 });
-$('#legend').innerHTML = '<div><i style="background:#ffd400;border-color:#000"></i><b>대상지</b></div>' +
+$('#legend').innerHTML = '<div><i style="background:#ffd400;border-color:#000"></i><b>대상지</b></div><div><span style="font-size:13px;width:10px;text-align:center">⚑</span>유형별 최고가</div>' +
   Object.values(CATS).map(c=>`<div><i style="background:${c.color}"></i>${c.label}</div>`).join('');
 
 
@@ -524,6 +535,9 @@ $('#wmsSeg').addEventListener('click',e=>{
   map.setLayoutProperty('wms_'+w,'visibility',on?'visible':'none');
   if(on && w==='cadastral' && map.getZoom()<14) map.easeTo({zoom:15.5});
 });
+$('#flagBtn').addEventListener('click',()=>{
+  flagsOn=!flagsOn; $('#flagBtn').style.background=flagsOn?'var(--accent-weak)':'#fff'; renderFlags();
+});
 let orbiting=false, orbitRaf=null;
 $('#orbitBtn').addEventListener('click',()=>{
   orbiting=!orbiting; $('#orbitBtn').textContent=orbiting?'정지 ■':'회전 ⟳';
@@ -540,7 +554,36 @@ function updateMap(){
     type:'Feature',geometry:{type:'Point',coordinates:[r.lng,r.lat]},
     properties:{idx:i,color:CATS[r.cat].color,approx:!!r.approx}}));
   map.getSource('pts').setData({type:'FeatureCollection',features:feats});
+  renderFlags();
   sendVw3d(false);
+}
+/* ---------- 유형별 최고가 깃발 ---------- */
+let flagMarkers=[], flagsOn=true;
+function priorityRecords(k){          // 카드와 같은 기준(출처 우선/전체 합산)의 자료
+  const rs=state.records.filter(r=>r.cat===k && r.price!=null && r.lat!=null);
+  if(state.mix!=='prio' || !rs.length) return rs;
+  const top=rs.map(r=>r.srcKey).sort((a,b)=>SRC[a].rank-SRC[b].rank)[0];
+  return rs.filter(r=>r.srcKey===top);
+}
+function topRecord(rs){ return rs.reduce((m,r)=>!m||r.price>m.price?r:m,null); }
+function renderFlags(){
+  flagMarkers.forEach(m=>m.remove()); flagMarkers=[];
+  if(!flagsOn || !MAP_OK) return;
+  for(const k of Object.keys(CATS)){
+    if(!state.enabled.has(k)) continue;
+    const r=topRecord(priorityRecords(k)); if(!r) continue;
+    const el=document.createElement('div'); el.className='flag';
+    el.innerHTML=`<span class="pole"></span><span class="base"></span>
+      <span class="cloth" style="background:${CATS[k].color}">최고 ${fmtEok(r.price)}<small>${CATS[k].label}${r.kind&&!/실거래|샘플/.test(r.kind)?' · '+esc(r.kind):''}${r.approx?' · 근사위치':''}</small></span>`;
+    el.title=`${CATS[k].label} 최고가: ${r.name||''} ${fmtEok(r.price)} (${r.date})`;
+    el.addEventListener('click',ev=>{ ev.stopPropagation(); popup(r); });
+    flagMarkers.push(new maplibregl.Marker({element:el,anchor:'bottom-left',offset:[-1,0]}).setLngLat([r.lng,r.lat]).addTo(map));
+  }
+}
+function focusRecord(r){
+  if(!r) return;
+  if(viewMode==='vw3d') $('#viewSeg [data-v=bird]').click();
+  map.flyTo({center:[r.lng,r.lat],zoom:Math.max(map.getZoom(),16.3),duration:1200}); popup(r);
 }
 /* =========================================================
    브이월드 3D (WebGL 3D 지도 API 3.0) — 별도 iframe에서 실행
@@ -1189,7 +1232,11 @@ function render(){
 function statBlock(rs, opt, pos, color){
   const st=stats(rs.map(r=>r.price)), sp=stats(rs.map(r=>r.py)), sl=opt.land?stats(rs.map(r=>r.landPy)):null;
   if(!st) return '';
-  const cells=(s,f,cls)=>['min','med','max'].map(q=>`<span class="v ${cls} ${q==='med'?'med':''}">${s?f(s[q]):'-'}</span>`).join('');
+  const top=topRecord(rs.filter(r=>r.lat!=null)), ti=top?state.records.indexOf(top):-1;
+  const cells=(s,f,cls)=>['min','med','max'].map(q=>{
+    const link = cls==='eok' && q==='max' && ti>=0;
+    return `<span class="v ${cls} ${q==='med'?'med':''} ${link?'maxlink':''}" ${link?`data-ri="${ti}" title="지도에서 최고가 위치 보기"`:''}>${s?f(s[q]):'-'}</span>`;
+  }).join('');
   const won=v=>fmtPy(v)+'원';
   return `
     ${opt.title?`<div class="subt">${opt.title}<span>${st.n}건</span></div>`:''}
@@ -1208,6 +1255,7 @@ function statBlock(rs, opt, pos, color){
     <div class="sub"><span>평단가 단위: 원/평(3.3058㎡)</span><span>사분위 ${fmtPy(sp.q1)} ~ ${fmtPy(sp.q3)}</span></div>`:''}
     ${opt.note?`<div class="alt" style="margin-top:2px">${opt.note}</div>`:''}`;
 }
+$('#cards').addEventListener('click',e=>{ const c=e.target.closest('[data-ri]'); if(c) focusRecord(state.records[+c.dataset.ri]); });
 function renderCards(){
   const box=$('#cards'); box.innerHTML='';
   const groups = Object.keys(CATS).filter(k=>state.enabled.has(k)).map(k=>{
@@ -1283,7 +1331,7 @@ document.querySelector('thead').addEventListener('click',e=>{
 });
 $('#mixSeg').addEventListener('click',e=>{
   const m=e.target.dataset.m; if(!m) return;
-  state.mix=m; [...e.currentTarget.children].forEach(b=>b.classList.toggle('on',b===e.target)); renderCards();
+  state.mix=m; [...e.currentTarget.children].forEach(b=>b.classList.toggle('on',b===e.target)); renderCards(); renderFlags();
 });
 
 /* 결과 CSV 저장 (유형별 요약 + 거래 목록) */
