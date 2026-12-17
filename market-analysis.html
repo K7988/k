@@ -10,6 +10,10 @@
 <script>
   /* unpkg가 막힌 네트워크용 예비 CDN */
   if(!window.maplibregl) document.write('<script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"><\/script>');
+  /* 네이버 지도 (NAVER Maps JS v3 + geocoder) — 인증 실패 시 기존 지도로 자동 전환 */
+  window.navermap_authFailure=function(){ window.__nvAuthFail=true; if(window.onNaverAuthFail) window.onNaverAuthFail(); };
+  (function(){ var k='__NAVER_KEY_ID__'; if(k && !/^__.*__$/.test(k))
+    document.write('<script src="https://oapi.map.naver.com/openapi/v3/maps.js?ncpKeyId='+encodeURIComponent(k)+'&submodules=geocoder"><\/script>'); })();
 </script>
 <style>
   :root{
@@ -223,10 +227,12 @@
   <!-- ================= 우측: 버드아이뷰 지도 ================= -->
   <main class="mapwrap">
     <div id="map"></div>
+    <div id="nmap" style="position:absolute;inset:0;display:none"></div>
     <iframe id="vw3d" title="브이월드 3D 지도" style="position:absolute;inset:0;width:100%;height:100%;border:0;display:none;background:#0b1320"></iframe>
     <div class="mapctl">
-      <span class="seg" id="viewSeg"><button data-v="bird" class="on">버드아이뷰</button><button data-v="top">평면</button><button data-v="vw3d">브이월드 3D</button></span>
+      <span class="seg" id="viewSeg"><button data-v="naver" style="display:none">네이버 지도</button><button data-v="bird" class="on">버드아이뷰</button><button data-v="top">평면</button><button data-v="vw3d">브이월드 3D</button></span>
       <span class="seg" id="baseSeg"><button data-b="sat" class="on">항공사진</button><button data-b="hyb">항공+지명</button><button data-b="map">일반</button></span>
+      <span class="seg" id="nvSeg" style="display:none"><button data-n="normal" class="on">일반</button><button data-n="hybrid">위성</button><button data-n="cad" class="on" title="지적편집도 (필지 경계·지번)">지적편집도</button></span>
       <button class="btn-ghost" id="orbitBtn">회전 ⟳</button>
       <button class="btn-ghost" id="flagBtn" title="유형별 최고가 거래 위치에 깃발 표시" style="background:var(--accent-weak)">최고가 깃발 ⚑</button>
       <span class="seg" id="wmsSeg" title="브이월드 WMS 주제도 (인증키 필요)"><button data-w="cadastral">지적도</button><button data-w="zoning">용도지역</button></span>
@@ -249,12 +255,13 @@ const CONFIG = {
   VWORLD_KEY:     '__VWORLD_KEY__',
   KAKAO_KEY:      '__KAKAO_KEY__',
   VWORLD_DOMAIN:  '__VWORLD_DOMAIN__',   // 브이월드 인증키 발급 시 등록한 서비스 URL
+  NAVER_KEY_ID:   '__NAVER_KEY_ID__',    // 네이버 클라우드 Maps Client ID (지도·지적편집도·지오코딩)
 };
 for (const k in CONFIG) if (/^__.*__$/.test(CONFIG[k])) CONFIG[k]='';
 if(!CONFIG.VWORLD_DOMAIN) CONFIG.VWORLD_DOMAIN='http://localhost:8000';
 /* 브이월드 domain 파라미터: 웹서버로 열면 그 주소, 파일로 열면(file://) 등록한 서비스 URL */
 const vwDomain = () => location.hostname ? location.origin : CONFIG.VWORLD_DOMAIN;
-const PRECISE = !!(CONFIG.VWORLD_KEY || CONFIG.KAKAO_KEY);   // 지번 단위 정밀 위치 가능 여부
+const PRECISE = !!(CONFIG.VWORLD_KEY || CONFIG.KAKAO_KEY || CONFIG.NAVER_KEY_ID);   // 지번 단위 정밀 위치 가능 여부
 
 /* 시군구 코드표 (법정동코드 앞 5자리, 2024 행정구역 반영) */
 const SGG = {"11110":"서울특별시|종로구","11140":"서울특별시|중구","11170":"서울특별시|용산구","11200":"서울특별시|성동구","11215":"서울특별시|광진구","11230":"서울특별시|동대문구","11260":"서울특별시|중랑구","11290":"서울특별시|성북구","11305":"서울특별시|강북구","11320":"서울특별시|도봉구","11350":"서울특별시|노원구","11380":"서울특별시|은평구","11410":"서울특별시|서대문구","11440":"서울특별시|마포구","11470":"서울특별시|양천구","11500":"서울특별시|강서구","11530":"서울특별시|구로구","11545":"서울특별시|금천구","11560":"서울특별시|영등포구","11590":"서울특별시|동작구","11620":"서울특별시|관악구","11650":"서울특별시|서초구","11680":"서울특별시|강남구","11710":"서울특별시|송파구","11740":"서울특별시|강동구","26110":"부산광역시|중구","26140":"부산광역시|서구","26170":"부산광역시|동구","26200":"부산광역시|영도구","26230":"부산광역시|부산진구","26260":"부산광역시|동래구","26290":"부산광역시|남구","26320":"부산광역시|북구","26350":"부산광역시|해운대구","26380":"부산광역시|사하구","26410":"부산광역시|금정구","26440":"부산광역시|강서구","26470":"부산광역시|연제구","26500":"부산광역시|수영구","26530":"부산광역시|사상구","26710":"부산광역시|기장군","27110":"대구광역시|중구","27140":"대구광역시|동구","27170":"대구광역시|서구","27200":"대구광역시|남구","27230":"대구광역시|북구","27260":"대구광역시|수성구","27290":"대구광역시|달서구","27710":"대구광역시|달성군","27720":"대구광역시|군위군","28110":"인천광역시|중구","28115":"인천광역시|중구영종출장","28116":"인천광역시|중구용유출장","28140":"인천광역시|동구","28177":"인천광역시|미추홀구","28185":"인천광역시|연수구","28200":"인천광역시|남동구","28237":"인천광역시|부평구","28245":"인천광역시|계양구","28260":"인천광역시|서구","28265":"인천광역시|서구검단출장","28710":"인천광역시|강화군","28720":"인천광역시|옹진군","29110":"광주광역시|동구","29140":"광주광역시|서구","29155":"광주광역시|남구","29170":"광주광역시|북구","29200":"광주광역시|광산구","30110":"대전광역시|동구","30140":"대전광역시|중구","30170":"대전광역시|서구","30200":"대전광역시|유성구","30230":"대전광역시|대덕구","31110":"울산광역시|중구","31140":"울산광역시|남구","31170":"울산광역시|동구","31200":"울산광역시|북구","31710":"울산광역시|울주군","41110":"경기도|수원시","41111":"경기도|수원시 장안구","41113":"경기도|수원시 권선구","41115":"경기도|수원시 팔달구","41117":"경기도|수원시 영통구","41130":"경기도|성남시","41131":"경기도|성남시 수정구","41133":"경기도|성남시 중원구","41135":"경기도|성남시 분당구","41150":"경기도|의정부시","41170":"경기도|안양시","41171":"경기도|안양시 만안구","41173":"경기도|안양시 동안구","41192":"경기도|부천시 원미구","41194":"경기도|부천시 소사구","41196":"경기도|부천시 오정구","41210":"경기도|광명시","41220":"경기도|평택시","41250":"경기도|동두천시","41270":"경기도|안산시","41271":"경기도|안산시 상록구","41273":"경기도|안산시 단원구","41280":"경기도|고양시","41281":"경기도|고양시 덕양구","41285":"경기도|고양시 일산동구","41287":"경기도|고양시 일산서구","41290":"경기도|과천시","41310":"경기도|구리시","41360":"경기도|남양주시","41370":"경기도|오산시","41390":"경기도|시흥시","41410":"경기도|군포시","41430":"경기도|의왕시","41450":"경기도|하남시","41460":"경기도|용인시","41461":"경기도|용인시 처인구","41463":"경기도|용인시 기흥구","41465":"경기도|용인시 수지구","41480":"경기도|파주시","41500":"경기도|이천시","41550":"경기도|안성시","41570":"경기도|김포시","41590":"경기도|화성시","41610":"경기도|광주시","41630":"경기도|양주시","41650":"경기도|포천시","41670":"경기도|여주시","41800":"경기도|연천군","41820":"경기도|가평군","41830":"경기도|양평군","43110":"충청북도|청주시","43111":"충청북도|청주시 상당구","43112":"충청북도|청주시 서원구","43113":"충청북도|청주시 흥덕구","43114":"충청북도|청주시 청원구","43130":"충청북도|충주시","43150":"충청북도|제천시","43720":"충청북도|보은군","43730":"충청북도|옥천군","43740":"충청북도|영동군","43745":"충청북도|증평군","43750":"충청북도|진천군","43760":"충청북도|괴산군","43770":"충청북도|음성군","43800":"충청북도|단양군","44130":"충청남도|천안시","44131":"충청남도|천안시 동남구","44133":"충청남도|천안시 서북구","44150":"충청남도|공주시","44180":"충청남도|보령시","44200":"충청남도|아산시","44210":"충청남도|서산시","44230":"충청남도|논산시","44250":"충청남도|계룡시","44270":"충청남도|당진시","44710":"충청남도|금산군","44760":"충청남도|부여군","44770":"충청남도|서천군","44790":"충청남도|청양군","44800":"충청남도|홍성군","44810":"충청남도|예산군","44825":"충청남도|태안군","46110":"전라남도|목포시","46130":"전라남도|여수시","46150":"전라남도|순천시","46170":"전라남도|나주시","46230":"전라남도|광양시","46710":"전라남도|담양군","46720":"전라남도|곡성군","46730":"전라남도|구례군","46770":"전라남도|고흥군","46780":"전라남도|보성군","46790":"전라남도|화순군","46800":"전라남도|장흥군","46810":"전라남도|강진군","46820":"전라남도|해남군","46830":"전라남도|영암군","46840":"전라남도|무안군","46860":"전라남도|함평군","46870":"전라남도|영광군","46880":"전라남도|장성군","46890":"전라남도|완도군","46900":"전라남도|진도군","46910":"전라남도|신안군","47110":"경상북도|포항시","47111":"경상북도|포항시 남구","47113":"경상북도|포항시 북구","47130":"경상북도|경주시","47150":"경상북도|김천시","47170":"경상북도|안동시","47190":"경상북도|구미시","47210":"경상북도|영주시","47230":"경상북도|영천시","47250":"경상북도|상주시","47280":"경상북도|문경시","47290":"경상북도|경산시","47730":"경상북도|의성군","47750":"경상북도|청송군","47760":"경상북도|영양군","47770":"경상북도|영덕군","47820":"경상북도|청도군","47830":"경상북도|고령군","47840":"경상북도|성주군","47850":"경상북도|칠곡군","47900":"경상북도|예천군","47920":"경상북도|봉화군","47930":"경상북도|울진군","47940":"경상북도|울릉군","48120":"경상남도|창원시","48121":"경상남도|창원시 의창구","48123":"경상남도|창원시 성산구","48125":"경상남도|창원시 마산합포구","48127":"경상남도|창원시 마산회원구","48129":"경상남도|창원시 진해구","48170":"경상남도|진주시","48220":"경상남도|통영시","48240":"경상남도|사천시","48245":"경상남도|사천남양출장","48250":"경상남도|김해시","48270":"경상남도|밀양시","48310":"경상남도|거제시","48330":"경상남도|양산시","48720":"경상남도|의령군","48730":"경상남도|함안군","48740":"경상남도|창녕군","48820":"경상남도|고성군","48840":"경상남도|남해군","48850":"경상남도|하동군","48860":"경상남도|산청군","48870":"경상남도|함양군","48880":"경상남도|거창군","48890":"경상남도|합천군","50110":"제주특별자치도|제주시","50130":"제주특별자치도|서귀포시","51110":"강원특별자치도|춘천시","51130":"강원특별자치도|원주시","51150":"강원특별자치도|강릉시","51170":"강원특별자치도|동해시","51190":"강원특별자치도|태백시","51210":"강원특별자치도|속초시","51230":"강원특별자치도|삼척시","51720":"강원특별자치도|홍천군","51730":"강원특별자치도|횡성군","51750":"강원특별자치도|영월군","51760":"강원특별자치도|평창군","51770":"강원특별자치도|정선군","51780":"강원특별자치도|철원군","51790":"강원특별자치도|화천군","51800":"강원특별자치도|양구군","51810":"강원특별자치도|인제군","51820":"강원특별자치도|고성군","51830":"강원특별자치도|양양군","52110":"전북특별자치도|전주시","52111":"전북특별자치도|전주시 완산구","52113":"전북특별자치도|전주시 덕진구","52118":"전북특별자치도|전주시효자출","52130":"전북특별자치도|군산시","52140":"전북특별자치도|익산시","52145":"전북특별자치도|익산시함열출","52180":"전북특별자치도|정읍시","52190":"전북특별자치도|남원시","52210":"전북특별자치도|김제시","52710":"전북특별자치도|완주군","52720":"전북특별자치도|진안군","52730":"전북특별자치도|무주군","52740":"전북특별자치도|장수군","52750":"전북특별자치도|임실군","52770":"전북특별자치도|순창군","52790":"전북특별자치도|고창군","52800":"전북특별자치도|부안군","36110":"세종특별자치시|세종특별자치시"};
@@ -487,11 +494,20 @@ map.once('style.load', ()=>{
     const f=e.features[0]; const r=state.records[f.properties.idx]; if(!r) return;
     popup(r);
   });
-  map.on('click',async e=>{
+  map.on('click',e=>{
     if(map.queryRenderedFeatures(e.point,{layers:['pts']}).length) return;
-    if($('#runBtn').disabled) return;
     const p={lat:e.lngLat.lat,lng:e.lngLat.lng};
     const pin=new maplibregl.Marker({color:'#f5c518'}).setLngLat([p.lng,p.lat]).addTo(map);
+    handleMapClick(p,()=>pin.remove());
+  });
+  map.on('mouseenter','pts',()=>map.getCanvas().style.cursor='pointer');
+  map.on('mouseleave','pts',()=>map.getCanvas().style.cursor='');
+  if(state.center) updateMap();
+});
+/* 지도 클릭 → 지번을 주소란에 역으로 입력 → 확인 시 그 위치로 분석 */
+async function handleMapClick(p, removePin){
+    if($('#runBtn').disabled){ removePin(); return; }
+    const pin={remove:removePin};
     setStatus('클릭한 위치의 지번 확인 중…');
     const rv=await reverseJibun(p);
     if(!rv){ pin.remove(); setStatus('이 위치의 주소를 찾지 못했습니다.'); return; }
@@ -503,21 +519,18 @@ map.once('style.load', ()=>{
     if(!ok || !CONFIG.DATA_GO_KR_KEY) return;
     $('#runBtn').disabled=true;
     runReal({...p, addr:rv.exact?rv.addr:`${rv.addr} 부근 (클릭 위치)`}).catch(err=>setStatus('오류: '+err.message)).finally(()=>$('#runBtn').disabled=false);
-  });
-  map.on('mouseenter','pts',()=>map.getCanvas().style.cursor='pointer');
-  map.on('mouseleave','pts',()=>map.getCanvas().style.cursor='');
-  if(state.center) updateMap();
-});
+}
 
-function popup(r){
-  new maplibregl.Popup({offset:10,maxWidth:'280px'}).setLngLat([r.lng,r.lat]).setHTML(
+function popupHtml(r){ return (
     `<b>${esc(r.name||'-')}</b> <span class="tag" style="background:${CATS[r.cat].color}">${CATS[r.cat].label}</span><br>
      ${esc(r.addr)} ${r.approx?'<span class="approx">(근사 위치)</span>':''}<br>
      계약일 ${r.date} · ${r.area?r.area.toFixed(1)+'㎡':''} ${r.floor!=null&&r.floor!==''?'· '+esc(String(r.floor))+'층':''}<br>
      ${r.use?'용도 '+esc(r.use)+'<br>':''}
      거래금액 <b>${fmtEok(r.price)}</b><br>${r.cat==='land'?'토지 평단가':COMMERCIAL.has(r.cat)?(r.bt==='일반'?'연면적 평단가':r.bt==='집합'?'전유 평단가':'평단가'):'전용평단가'} <b>${fmtPy(r.py)}원/평</b>${r.landPy?` · 대지 평단가 <b>${fmtPy(r.landPy)}원/평</b>`:''}<br>
-     대상지로부터 ${r.dongDist!=null?'약 '+fmtDist(r.dist)+' (법정동 중심 기준, 표시 위치는 근사)':fmtDist(r.dist)}<br><span style="color:#888">출처: ${SRC[r.srcKey]?.label||''}${r.kind?' ('+esc(r.kind)+')':''}</span>`
-  ).addTo(map);
+     대상지로부터 ${r.dongDist!=null?'약 '+fmtDist(r.dist)+' (법정동 중심 기준, 표시 위치는 근사)':fmtDist(r.dist)}<br><span style="color:#888">출처: ${SRC[r.srcKey]?.label||''}${r.kind?' ('+esc(r.kind)+')':''}</span>`); }
+function popup(r){
+  if(viewMode==='naver' && NV.map && nvAvail()){ nvInfo(r); return; }
+  new maplibregl.Popup({offset:10,maxWidth:'280px'}).setLngLat([r.lng,r.lat]).setHTML(popupHtml(r)).addTo(map);
 }
 const esc = s => String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
@@ -529,11 +542,15 @@ $('#viewSeg').addEventListener('click',e=>{
   if(v==='vw3d' && !vwKey()){ setStatus('브이월드 3D는 브이월드 인증키가 내장되어야 사용할 수 있습니다.'); return; }
   [...e.currentTarget.children].forEach(b=>b.classList.toggle('on',b===e.target));
   viewMode=v;
-  const is3d = v==='vw3d';
+  const is3d = v==='vw3d', isNv = v==='naver';
   $('#vw3d').style.display = is3d?'block':'none';
-  $('#baseSeg').style.display = $('#orbitBtn').style.display = is3d?'none':'';
-  if(vwKey()) $('#wmsSeg').style.display = is3d?'none':'';
+  $('#nmap').style.display = isNv?'block':'none';
+  $('#map').style.visibility = isNv?'hidden':'visible';
+  $('#nvSeg').style.display = isNv?'':'none';
+  $('#baseSeg').style.display = $('#orbitBtn').style.display = (is3d||isNv)?'none':'';
+  if(vwKey()) $('#wmsSeg').style.display = (is3d||isNv)?'none':'';
   if(is3d){ openVw3d(); return; }
+  if(isNv){ nvEnsure(); nvRender(); if(state.center) nvFly(); return; }
   map.resize();
   map.easeTo(v==='bird'?{pitch:62,bearing:-25,duration:900}:{pitch:0,bearing:0,duration:900});
 });
@@ -568,7 +585,87 @@ $('#orbitBtn').addEventListener('click',()=>{
   if(orbiting){ if(map.getPitch()<30) map.setPitch(62); step(); } else cancelAnimationFrame(orbitRaf);
 });
 
+/* =========================================================
+   네이버 지도 (지적편집도 · 위성 · 네이버 지오코딩)
+   ========================================================= */
+const NV={map:null,cad:null,info:null,ov:[],failed:false};
+const nvAvail=()=>!!(CONFIG.NAVER_KEY_ID && window.naver && naver.maps && naver.maps.LatLng && !NV.failed && !window.__nvAuthFail);
+function nvEnsure(){
+  if(NV.map || !nvAvail()) return;
+  const c=state.center||{lat:37.52575,lng:127.05232};
+  NV.map=new naver.maps.Map('nmap',{center:new naver.maps.LatLng(c.lat,c.lng),zoom:16,mapTypeId:naver.maps.MapTypeId.NORMAL,
+    scaleControl:true,mapDataControl:false,zoomControl:true,zoomControlOptions:{position:naver.maps.Position.TOP_RIGHT}});
+  NV.cad=new naver.maps.CadastralLayer(); NV.cad.setMap(NV.map);      // 지적편집도 기본 켜짐
+  NV.info=new naver.maps.InfoWindow({content:'',maxWidth:300,borderColor:'#ccc',anchorSize:new naver.maps.Size(10,8),pixelOffset:new naver.maps.Point(0,-6)});
+  naver.maps.Event.addListener(NV.map,'click',e=>{
+    const p={lat:e.coord.lat(),lng:e.coord.lng()};
+    const pin=new naver.maps.Marker({map:NV.map,position:e.coord});
+    handleMapClick(p,()=>pin.setMap(null));
+  });
+}
+function nvInfo(r){
+  if(!NV.map || !nvAvail()) return;
+  NV.info.setContent(`<div style="padding:9px 11px;font-size:12px;line-height:1.55">${popupHtml(r)}</div>`);
+  NV.info.open(NV.map,new naver.maps.LatLng(r.lat,r.lng));
+}
+function nvZoom(){ return state.radius<=500?16:state.radius<=1000?15:14; }
+function nvFly(){ if(NV.map && nvAvail() && state.center) NV.map.morph(new naver.maps.LatLng(state.center.lat,state.center.lng),nvZoom()); }
+function nvRender(){
+  if(!NV.map || !nvAvail()) return;
+  NV.ov.forEach(o=>{ try{o.setMap(null);}catch(e){} }); NV.ov=[];
+  const c=state.center; if(!c) return;
+  const LL=(a,b)=>new naver.maps.LatLng(a,b);
+  NV.ov.push(new naver.maps.Circle({map:NV.map,center:LL(c.lat,c.lng),radius:state.radius,fillColor:'#2f6fde',fillOpacity:.08,
+    strokeColor:'#2f6fde',strokeOpacity:.9,strokeWeight:2,strokeStyle:'dash',clickable:false}));
+  NV.ov.push(new naver.maps.Marker({map:NV.map,position:LL(c.lat,c.lng),zIndex:200,
+    icon:{content:'<div style="width:16px;height:16px;border-radius:50%;background:#f5c518;border:3px solid #fff;box-shadow:0 0 0 1.5px #333"></div>',anchor:new naver.maps.Point(11,11)}}));
+  state.records.forEach((r,i)=>{
+    if(!state.enabled.has(r.cat) || r.lat==null) return;
+    const m=new naver.maps.Marker({map:NV.map,position:LL(r.lat,r.lng),zIndex:50,
+      icon:{content:`<div style="width:11px;height:11px;border-radius:50%;background:${CATS[r.cat].color};border:1.5px solid #fff;opacity:${r.approx?.6:.95};cursor:pointer"></div>`,anchor:new naver.maps.Point(7,7)}});
+    naver.maps.Event.addListener(m,'click',()=>nvInfo(r)); NV.ov.push(m);
+  });
+  if(flagsOn) for(const k of Object.keys(CATS)){
+    if(!state.enabled.has(k)) continue;
+    const r=topRecord(priorityRecords(k)); if(!r) continue;
+    const m=new naver.maps.Marker({map:NV.map,position:LL(r.lat,r.lng),zIndex:300,
+      icon:{content:`<div class="flag"><span class="pole"></span><span class="base"></span><span class="cloth" style="background:${CATS[k].color}">최고 ${fmtEok(r.price)}<small>${CATS[k].label}${r.kind&&!/실거래|샘플|토지/.test(r.kind)?' · '+esc(r.kind):''}${r.approx?' · 근사위치':''}</small></span></div>`,anchor:new naver.maps.Point(1,46)}});
+    naver.maps.Event.addListener(m,'click',()=>nvInfo(r)); NV.ov.push(m);
+  }
+}
+$('#nvSeg').addEventListener('click',e=>{
+  const n=e.target.dataset.n; if(!n || !NV.map || !nvAvail()) return;
+  if(n==='cad'){ const on=!e.target.classList.contains('on'); e.target.classList.toggle('on',on); NV.cad.setMap(on?NV.map:null); return; }
+  [...e.currentTarget.querySelectorAll('[data-n=normal],[data-n=hybrid]')].forEach(x=>x.classList.toggle('on',x===e.target));
+  NV.map.setMapTypeId(n==='hybrid'?naver.maps.MapTypeId.HYBRID:naver.maps.MapTypeId.NORMAL);
+});
+window.onNaverAuthFail=()=>{
+  NV.failed=true; $('#viewSeg [data-v=naver]').style.display='none';
+  if(viewMode==='naver') $('#viewSeg [data-v=bird]').click();
+  notice('네이버 지도 인증에 실패해 기본 지도로 전환했습니다. 네이버 클라우드 콘솔에서 <b>Client ID</b>와 Web 서비스 URL(<b>http://localhost:8000</b>) 등록을 확인하고, 파일은 <b>http://localhost:8000</b> 으로 여세요.');
+};
+/* 네이버 지오코딩 (주소 → 좌표, 좌표 → 지번) */
+function nvService(fn,opts,timeout=10000){
+  return new Promise((resolve,reject)=>{
+    const t=setTimeout(()=>reject(new Error('네이버 지오코딩 응답 시간 초과')),timeout);
+    try{ naver.maps.Service[fn](opts,(status,res)=>{ clearTimeout(t);
+      if(status!==naver.maps.Service.Status.OK) return reject(new Error('네이버 지오코딩 오류 (인증·등록 URL 확인)')); resolve(res); }); }
+    catch(e){ clearTimeout(t); reject(e); }
+  });
+}
+async function nvGeocode(q){
+  const res=await nvService('geocode',{query:q});
+  const a=res?.v2?.addresses?.[0]; if(!a) return null;
+  return {lat:+a.y,lng:+a.x,addr:a.jibunAddress||q,road:a.roadAddress||'',bname:''};
+}
+async function nvReverse(p){
+  const O=naver.maps.Service.OrderType;
+  const res=await nvService('reverseGeocode',{coords:new naver.maps.LatLng(p.lat,p.lng),orders:[O.ADDR,O.ROAD_ADDR].join(',')});
+  return res?.v2?.address?.jibunAddress || null;
+}
+
 function updateMap(){
+  nvRender();
   if(!overlaysReady){ sendVw3d(false); return; } // style.load 시 다시 호출됨
   const c=state.center; if(!c) return;
   map.getSource('radius').setData({type:'FeatureCollection',features:[circlePoly(c,state.radius)]});
@@ -605,6 +702,7 @@ function renderFlags(){
 }
 function focusRecord(r){
   if(!r) return;
+  if(viewMode==='naver' && NV.map && nvAvail()){ NV.map.morph(new naver.maps.LatLng(r.lat,r.lng),Math.max(NV.map.getZoom(),17)); nvInfo(r); return; }
   if(viewMode==='vw3d') $('#viewSeg [data-v=bird]').click();
   map.flyTo({center:[r.lng,r.lat],zoom:Math.max(map.getZoom(),16.3),duration:1200}); popup(r);
 }
@@ -709,7 +807,7 @@ function sendVw3d(fly){
 window.addEventListener('message',e=>{ if(e.data?.type==='vw3d-ready'){ vw3dReady=true; sendVw3d(true); } });
 
 function flyToCenter(){
-  sendVw3d(true);
+  sendVw3d(true); nvFly();
   const z = state.radius<=500?15.6:state.radius<=1000?14.7:state.radius<=1500?14.2:13.8;
   map.flyTo({center:[state.center.lng,state.center.lat],zoom:z,pitch:map.getPitch()<10?0:62,bearing:map.getPitch()<10?0:-25,duration:1800});
 }
@@ -764,12 +862,13 @@ async function kakaoGeocode(q){
   return {lat:+d.y,lng:+d.x,bcode:d.address?.b_code||'',addr:d.address_name,
           road:d.road_address?.address_name||'', bname:d.road_address?.building_name||''};
 }
-let lastGeoError=null, vwFail=0, vwOk=0;
+let lastGeoError=null, vwFail=0, vwOk=0, nvOk=0;
 const vwDown=()=>vwFail>=10 && !vwOk;   // 연속 실패 시 브이월드 호출 중단 (응답 대기로 멈추지 않도록)
 async function geocode(q){
   if(geoCache[q]) return geoCache[q];
   let out=null, failed=false;
-  if(vwKey() && !vwDown()){ try{ out=await vwGeocode(q); vwOk++; }catch(e){ failed=true; vwFail++; lastGeoError=e; } }
+  if(nvAvail()){ try{ out=await nvGeocode(q); if(out){ nvOk++; failed=false; } }catch(e){ failed=true; lastGeoError=e; } }
+  if(!out && vwKey() && !vwDown()){ try{ out=await vwGeocode(q); if(out) vwOk++; failed=false; }catch(e){ failed=true; vwFail++; lastGeoError=e; } }
   if(!out && CONFIG.KAKAO_KEY){ try{ out=await kakaoGeocode(q); failed=false; }catch(e){ failed=true; lastGeoError=e; } }
   if(out) geoCache[q]=out;
   if(!out && failed) throw lastGeoError;
@@ -786,6 +885,9 @@ function normalizeAddr(q){
 }
 /* 좌표 → 지번 주소 (지도 클릭 시 주소란 자동 입력) */
 async function reverseJibun(p){
+  if(nvAvail()){
+    try{ const a=await nvReverse(p); if(a) return {addr:a.trim(), exact:true}; }catch(e){ lastGeoError=e; }
+  }
   if(vwKey()){
     try{
       const j=await vworldRetry({service:'address',request:'getaddress',version:'2.0',crs:'epsg:4326',type:'parcel',point:`${p.lng},${p.lat}`});
@@ -1052,10 +1154,10 @@ async function runReal(centerOverride){
   if(!centerOverride && precise){
     try{ g=await geocode(normalizeAddr(q)); if(!g && normalizeAddr(q)!==q) g=await geocode(q); }catch(e){ g=null; preciseNote=e.message; }
     if(!g){ precise=false;
-      preciseNote=`지번 단위 위치 변환(브이월드${CONFIG.KAKAO_KEY?'·카카오':''})에 실패해 <b>법정동 단위 근사</b>로 대체했습니다.`+
-        (location.protocol==='file:'?' 브이월드는 등록한 주소(<b>http://localhost:8000</b>)에서 열어야 작동합니다.':'')+
+      preciseNote=`지번 단위 위치 변환(${[CONFIG.NAVER_KEY_ID&&'네이버',vwKey()&&'브이월드',CONFIG.KAKAO_KEY&&'카카오'].filter(Boolean).join('·')})에 실패해 <b>법정동 단위 근사</b>로 대체했습니다.`+
+        (location.protocol==='file:'?' 네이버·브이월드는 등록한 주소(<b>http://localhost:8000</b>)에서 열어야 작동합니다.':'')+
         (lastGeoError?` (${esc(lastGeoError.message)})`:''); }
-  } else if(centerOverride && precise && vwDown() && !CONFIG.KAKAO_KEY) precise=false;
+  } else if(centerOverride && precise && vwDown() && !CONFIG.KAKAO_KEY && !nvAvail()) precise=false;
   if(g){}
   else if(centerOverride){}
   else {
@@ -1159,7 +1261,7 @@ async function runReal(centerOverride){
     }
     state.dongs=Object.entries(dpos).filter(([d,p])=>p).map(([d,p])=>({d,dist:haversine(state.center,p),home:d===home})).sort((a,b)=>a.dist-b.dist);
   }
-  state.locMode = precise ? `지번 정밀 (${vwOk?'브이월드':'카카오'}) · 지번 비공개 거래는 법정동 근사` : '법정동 단위 근사 (정밀 위치 미사용)';
+  state.locMode = precise ? `지번 정밀 (${nvOk?'네이버':vwOk?'브이월드':'카카오'}) · 지번 비공개 거래는 법정동 근사` : '법정동 단위 근사 (정밀 위치 미사용)';
   for(const r of recs){ r.py=r.area?r.price/(r.area/PY):null; r.landPy=r.land?r.price/(r.land/PY):null; r.srcKey='molit'; r.kind=r.kind||'실거래'; }
 
   // ⑤ 청약홈 분양정보 (한국부동산원) — 최근 분양공고의 주택형별 분양가
@@ -1468,6 +1570,9 @@ $('#runBtn').addEventListener('click',async()=>{
 });
 $('#demoBtn').addEventListener('click',()=>runDemo().catch(e=>setStatus('오류: '+e.message)));
 $('#addr').addEventListener('keydown',e=>{ if(e.key==='Enter') $('#runBtn').click(); });
+
+/* 네이버 지도 키가 있으면 네이버 지도를 기본 화면으로 */
+if(nvAvail()){ $('#viewSeg [data-v=naver]').style.display=''; $('#viewSeg [data-v=naver]').click(); }
 </script>
 </body>
 </html>

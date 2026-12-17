@@ -10,7 +10,7 @@ import os, pathlib, sys
 src = pathlib.Path(__file__).with_name('market-analysis.html')
 html = src.read_text(encoding='utf-8')
 used = []
-for name in ('DATA_GO_KR_KEY', 'VWORLD_KEY', 'KAKAO_KEY', 'VWORLD_DOMAIN'):
+for name in ('DATA_GO_KR_KEY', 'VWORLD_KEY', 'KAKAO_KEY', 'VWORLD_DOMAIN', 'NAVER_KEY_ID'):
     val = os.environ.get(name, '').strip()
     if val:
         if "'" in val or '\\' in val or '\n' in val:
