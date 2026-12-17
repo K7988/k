@@ -364,6 +364,9 @@ function haversine(a,b){
   const h=Math.sin(dLat/2)**2+Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin(dLng/2)**2;
   return 2*R*Math.asin(Math.sqrt(h));
 }
+/* 문자열 → 0~1 고정값 (컴퓨터·실행마다 같은 위치가 나오도록 난수 대신 사용) */
+function hash01(str,salt=0){ let h=2166136261^salt; for(let i=0;i<str.length;i++){ h^=str.charCodeAt(i); h=Math.imul(h,16777619); } return ((h>>>0)%100000)/100000; }
+function fixedSpot(center,key){ return offset(center, 50+hash01(key,1)*220, hash01(key,2)*360); }
 function offset(c, distM, bearingDeg){
   const R=6371008.8, d=distM/R, br=bearingDeg*Math.PI/180, la=c.lat*Math.PI/180, lo=c.lng*Math.PI/180;
   const la2=Math.asin(Math.sin(la)*Math.cos(d)+Math.cos(la)*Math.sin(d)*Math.cos(br));
@@ -706,8 +709,8 @@ async function kakao(path, params){
   if(!res.ok) throw new Error('카카오 API 오류 '+res.status);
   return res.json();
 }
-let geoCache={}; try{ geoCache=JSON.parse(localStorage.getItem('mea_geo')||'{}'); }catch(e){}
-function saveGeoCache(){ try{localStorage.setItem('mea_geo',JSON.stringify(geoCache));}catch(e){} }
+let geoCache={}; try{ geoCache=JSON.parse(localStorage.getItem('mea_geo_v3')||'{}'); }catch(e){}
+function saveGeoCache(){ try{localStorage.setItem('mea_geo_v3',JSON.stringify(geoCache));}catch(e){} }
 /* 브이월드 API는 JSONP(callback)로 호출 → 브라우저 CORS 제약 없음 */
 let jsonpSeq=0;
 function jsonp(url, timeout=12000){
@@ -727,9 +730,10 @@ function vworld(params){
   if(location.hostname) p.set('domain',location.origin);
   return jsonp('https://api.vworld.kr/req/address?'+p);
 }
+async function vworldRetry(params){ try{ return await vworld(params); }catch(e){ await new Promise(r=>setTimeout(r,600)); return vworld(params); } }
 async function vwGeocode(q){
   for(const type of ['parcel','road']){
-    const j=await vworld({service:'address',request:'getcoord',version:'2.0',crs:'epsg:4326',refine:'true',simple:'false',type,address:q});
+    const j=await vworldRetry({service:'address',request:'getcoord',version:'2.0',crs:'epsg:4326',refine:'true',simple:'false',type,address:q});
     const r=j?.response;
     if(r?.status==='OK' && r.result?.point){
       const st=r.refined?.structure||{};
@@ -746,7 +750,7 @@ async function kakaoGeocode(q){
           road:d.road_address?.address_name||'', bname:d.road_address?.building_name||''};
 }
 let lastGeoError=null, vwFail=0, vwOk=0;
-const vwDown=()=>vwFail>=6 && !vwOk;   // 연속 실패 시 브이월드 호출 중단 (응답 대기로 멈추지 않도록)
+const vwDown=()=>vwFail>=10 && !vwOk;   // 연속 실패 시 브이월드 호출 중단 (응답 대기로 멈추지 않도록)
 async function geocode(q){
   if(geoCache[q]) return geoCache[q];
   let out=null, failed=false;
@@ -1002,12 +1006,9 @@ async function runReal(centerOverride){
   if(g){}
   else if(centerOverride){}
   else {
-    try{ g=await osmSearch(q); if(g && !['house','building','apartments','commercial','residential','yes','retail','office'].includes(g.type)) g=null; }catch(e){ g=null; }
-    if(g) g.addr=q;
-    if(!g){ // 지번 위치를 못 찾으면 내장 법정동 중심 사용
-      const e=findEmd(q);
-      if(e) g={lat:e.lat,lng:e.lng,addr:`${q} — ${e.name} 중심 위치 (지도를 클릭해 정확한 위치로 조정하세요)`};
-    }
+    // 외부 검색(Nominatim)은 PC·네트워크마다 결과가 달라 쓰지 않고, 내장 법정동 중심을 사용
+    const e=findEmd(q);
+    if(e) g={lat:e.lat,lng:e.lng,addr:`${q} — ${e.name} 중심 위치 (지도를 클릭해 정확한 위치로 조정하세요)`};
   }
   if(!g){ setStatus('지번을 찾을 수 없습니다. "시도 시군구 동 지번" 형식으로 입력하세요.'); return; }
   state.center={lat:g.lat,lng:g.lng};
@@ -1019,7 +1020,7 @@ async function runReal(centerOverride){
   setStatus('반경 내 행정구역 확인 중…',5);
   const probe=[state.center, ...Array.from({length:8},(_,i)=>offset(state.center,state.radius*1.05,i*45))];
   const regions=new Map();
-  if(!precise && EMD_ROWS.length){
+  if(EMD_ROWS.length){   // 내장 법정동 기준 (PC·네트워크와 무관하게 동일)
     // 반경 + 2.5km 안에 중심이 있는 법정동의 시군구 전부
     for(const e of EMD_BY.values()) if(haversine(state.center,e)<=state.radius+2500){
       const c5=e.code.slice(0,5); if(!regions.has(c5) && SGG[c5]){ const [sido,sgg]=SGG[c5].split('|'); regions.set(c5,{sido,sgg}); }
@@ -1057,19 +1058,23 @@ async function runReal(centerOverride){
     const keys=new Map();
     for(const r of raw){
       const masked=!r.jibun || /\*/.test(r.jibun); r.approx=masked;
-      r.addr = `${dongOf(r)} ${r.jibun||''}`.trim(); r.gkey = masked ? dongOf(r) : r.addr; keys.set(r.gkey,null);
+      r.addr = `${dongOf(r)} ${r.jibun||''}`.trim(); r.gkey = masked ? null : r.addr; if(r.gkey) keys.set(r.gkey,null);
     }
+    // 대상지가 속한 법정동 (지번 비공개 거래의 포함 기준)
+    let homeE=null, hd=Infinity; for(const e of EMD_BY.values()){ const x=haversine(state.center,e); if(x<hd){hd=x;homeE=e;} }
     const keyList=[...keys.keys()];
     const gres=await pool(keyList.map(k=>()=>geocode(k)),8,(d,t)=>setStatus(`거래 위치 좌표 변환 중… ${d}/${t}`,60+d/t*38));
     keyList.forEach((k,i)=>keys.set(k,gres[i]&&!gres[i].error?gres[i]:null));
     saveGeoCache();
     let fb=0;
     for(const r of raw){
-      let p=keys.get(r.gkey);
-      if(!p){ // 좌표 변환 실패 → 내장 법정동 중심으로 근사
+      let p=r.gkey?keys.get(r.gkey):null;
+      if(!p){ // 지번 비공개 또는 좌표 변환 실패 → 내장 법정동 중심 기준 (법정동 근사와 같은 규칙)
         const e=EMD_BY.get(String(r.lawd)+'|'+r.umd); if(!e) continue;
-        if(haversine(state.center,e)>state.radius) continue;
-        p=offset(e, 40+Math.random()*120, Math.random()*360); r.approx=true; fb++;
+        const dd=haversine(state.center,e); if(dd>state.radius && e!==homeE) continue;
+        if(r.gkey) fb++;
+        r.approx=true; p=fixedSpot(e, `${r.name||''}|${r.jibun||''}|${r.cat}`);
+        r.lat=p.lat; r.lng=p.lng; r.dist=dd; recs.push(r); continue;
       }
       r.lat=p.lat; r.lng=p.lng; r.dist=haversine(state.center,r); if(r.dist<=state.radius) recs.push(r);
     }
@@ -1081,9 +1086,9 @@ async function runReal(centerOverride){
     for(const d of dongs){
       const [l5,umd]=lawdOfDong[d]; const e=EMD_BY.get(l5+'|'+umd);
       if(e){ dpos[d]={lat:e.lat,lng:e.lng}; continue; }
-      k++; setStatus(`법정동 위치 확인 중… ${d}`,60+k/dongs.length*38);
-      try{ dpos[d]=await osmSearch(d); }catch(err){ dpos[d]=null; }
+      dpos[d]=null; k++;   // 내장 좌표가 없는 동은 제외 (PC마다 결과가 달라지지 않도록 외부 검색 안 함)
     }
+    if(k) preciseNote=(preciseNote?preciseNote+'<br>':'')+`위치 좌표가 내장되지 않은 법정동 ${k}곳의 거래는 제외했습니다: ${dongs.filter(d=>!dpos[d]).slice(0,5).map(esc).join(', ')}`;
     // 대상지가 속한(가장 가까운) 법정동은 항상 포함
     let home=null, hd=Infinity;
     for(const [d,p] of Object.entries(dpos)) if(p){ const x=haversine(state.center,p); if(x<hd){hd=x;home=d;} }
@@ -1095,12 +1100,13 @@ async function runReal(centerOverride){
       // 같은 동 안에서 단지(이름+지번)별로 조금씩 떨어뜨려 표시 (실제 위치 아님)
       const key=dongOf(r)+'|'+(r.name||'')+'|'+(r.jibun||'');
       const m=inDong[dongOf(r)]||(inDong[dongOf(r)]={}); if(!(key in m)) m[key]=Object.keys(m).length;
-      const n=m[key], pos=offset(p, 40+18*Math.sqrt(n)*3, n*137.5);
+      const pos=fixedSpot(p, key+'|'+r.cat);
       r.lat=pos.lat; r.lng=pos.lng; r.dist=dd; r.dongDist=dd;
       recs.push(r);
     }
     state.dongs=Object.entries(dpos).filter(([d,p])=>p).map(([d,p])=>({d,dist:haversine(state.center,p),home:d===home})).sort((a,b)=>a.dist-b.dist);
   }
+  state.locMode = precise ? `지번 정밀 (${vwOk?'브이월드':'카카오'}) · 지번 비공개 거래는 법정동 근사` : '법정동 단위 근사 (정밀 위치 미사용)';
   for(const r of recs){ r.py=r.area?r.price/(r.area/PY):null; r.landPy=r.land?r.price/(r.land/PY):null; r.srcKey='molit'; r.kind=r.kind||'실거래'; }
 
   // ⑤ 청약홈 분양정보 (한국부동산원) — 최근 분양공고의 주택형별 분양가
@@ -1255,6 +1261,7 @@ function render(){
   $('#exportBtn').disabled=!state.records.length;
   const s=state.subject||{};
   $('#subject').innerHTML=`<b>${esc(s.addr||s.input)}</b>${s.road?`<br>도로명 ${esc(s.road)}`:''}${s.bname?` (${esc(s.bname)})`:''}
+    <br>위치 방식: <b>${state.locMode||'-'}</b>
     <br>좌표 ${state.center.lat.toFixed(6)}, ${state.center.lng.toFixed(6)} · 반경 ${fmtDist(state.radius)} · 최근 ${$('#period').value}개월`;
   renderCards(); renderTable(); updateMap();
 }
