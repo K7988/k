@@ -574,7 +574,7 @@ function showAddr(){$('ov_addr').textContent=S.addrText||'—';$('cv_addr').text
 
 let landSeq=0;
 function setPoint(lat,lng,reverse){
- S.pt={lat,lng};S.res=null;S.stats=null;S.land=null;S.com=null;S.seoul=null;landSeq++;
+ S.pt={lat,lng};S.res=null;S.stats=null;S.land=null;S.com=null;S.seoul=null;S.seoulErr=null;landSeq++;
  updateMap(true);
  $('ov_pnu').textContent='—';renderPopCompare();
  if(reverse){S.addrText='';reverseGeo(lat,lng)}
@@ -958,6 +958,29 @@ function seoulAgg(rows,P,dong){const ix=P.ix,N=v=>+String(v??'').replace(/,/g,''
  const py=String(+q.slice(0,4)-1)+q.slice(4),pv=mine.filter(r=>r[ix.q].trim()===py);o.yoy=pv.length?(o.tot/sum(pv,ix.tot)-1)*100:null;
  if(P.kind==='sales'&&ix.ind>=0){const m=new Map;for(const r of cur)m.set(r[ix.ind],(m.get(r[ix.ind])||0)+N(r[ix.tot]));o.ind=[...m].sort((a,b)=>b[1]-a[1])}
  return o}
+/* 서울 열린데이터광장 미리보기 데이터(행정동 코드로 거름, CORS 허용). 공식 Open API가 아니므로 실패하면 CSV로 대신한다 */
+const SEOUL_DV='https://data.seoul.go.kr/dataList/dataView.do',SEOUL_INF={flpop:'OA-22178',sales:'OA-22175'};
+const inSeoul=pt=>pt&&pt.lat>37.41&&pt.lat<37.72&&pt.lng>126.76&&pt.lng<127.19;
+/* 응답이 따옴표 없는 키를 쓰는 자바스크립트 객체 표기라서, 문자열 밖의 키에만 따옴표를 붙여 JSON으로 읽는다 */
+function jsObj(t){let o='',i=0,str=false;while(i<t.length){const c=t[i];
+  if(str){o+=c;if(c==='\\'){o+=t[i+1]||'';i+=2;continue}if(c==='"')str=false;i++;continue}
+  if(c==='"'){str=true;o+=c;i++;continue}
+  if(c===','){let k=i+1;while(/\s/.test(t[k]||''))k++;if(t[k]===']'||t[k]==='}'){i++;continue}}
+  if(/[A-Za-z_]/.test(c)){let j=i;while(j<t.length&&/[A-Za-z0-9_]/.test(t[j]))j++;const w=t.slice(i,j);let k=j;while(/\s/.test(t[k]||''))k++;o+=t[k]===':'?'"'+w+'"':w;i=j;continue}
+  o+=c;i++}return JSON.parse(o)}
+/* 이 미리보기는 pageNo가 100행 단위로 넘어가면서 한 번에 1,000행을 돌려준다. 1,000행 간격으로 건너뛰며 받고 중복은 걷어 낸다 */
+async function seoulDV(inf,cd){const out=[],seen=new Set;let page=1,pc=1,step=10;
+ do{const u=`${SEOUL_DV}?onepagerow=1000&srvType=S&infId=${inf}&serviceKind=1&pageNo=${page}&ssUserId=SAMPLE_VIEW&strOrderby=STDR_YYQU_CD+DESC&filterCol=ADSTRD_CD&txtFilter=${encodeURIComponent(cd)}`;
+  let t,last;for(let i=0;i<3;i++){try{const r=await fetch(u,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'browser1=chrome&version=1'});if(r.ok){t=(await r.text()).trim();break}last=new Error('HTTP '+r.status)}catch(e){last=e}await new Promise(f=>setTimeout(f,900*(i+1)))}
+  if(t==null)throw last;if(t[0]!=='{')throw new Error('응답 형식이 바뀌었습니다');const j=jsObj(t);if(j.result!=='ok')throw new Error('조회 실패');
+  for(const x of j.list||[]){const k=JSON.stringify(x);if(!seen.has(k)){seen.add(k);out.push(x)}}
+  pc=+j.page?.pageCount||1;const tot=+j.page?.totalCount||0;step=Math.max(1,Math.round(1000/Math.max(1,tot/pc)));page+=step}while(page<=pc&&page<=200);return out}
+async function loadSeoul(dong){const o={err:{}};
+ await Promise.all(Object.entries(SEOUL_INF).map(async([kind,inf])=>{try{const list=await seoulDV(inf,dong.cd.slice(0,8));PG.add('seoul',.45);
+   if(!list.length){o.err[kind]='대상 행정동 자료 없음';return}
+   const h=Object.keys(list[0]),rows=[h,...list.map(x=>h.map(k=>x[k]))],P=seoulParse(rows),a=P&&seoulAgg(rows,P,dong);
+   if(a){a.src='api';o[kind]=a}else o.err[kind]='자료 형식을 읽지 못함'}catch(e){o.err[kind]=e.message}}));
+ PG.done('seoul');return o}
 $('csvIn').addEventListener('change',async e=>{const fs=[...e.target.files];e.target.value='';if(!fs.length)return;
  const dong=comAgg()?.dong||(S.stats?{cd:'',nm:S.stats.names.dong}:null);
  if(!dong){status('먼저 분석을 실행해 대상 행정동을 확인한 뒤 CSV를 불러오세요.',true);return}
@@ -965,7 +988,7 @@ $('csvIn').addEventListener('change',async e=>{const fs=[...e.target.files];e.ta
  for(const[i,f]of fs.entries()){try{const rows=parseCSV(await readText(f)),P=rows.length?seoulParse(rows):null;
    if(!P){msg.push(`${f.name}: 추정매출 또는 길단위인구 파일이 아닙니다`);continue}
    const a=seoulAgg(rows,P,dong);if(!a){msg.push(`${f.name}: 대상 행정동(${dong.nm})이 파일에 없습니다. 서울 밖이거나 다른 단위(상권·자치구) 파일입니다`);continue}
-   S.seoul[a.kind]=a;msg.push(`${f.name}: ${a.dongNm} ${a.q.slice(0,4)}년 ${a.q.slice(4)}분기 ${a.kind==='sales'?'추정매출':'유동인구'} 반영`)}
+   a.src='csv';S.seoul[a.kind]=a;msg.push(`${f.name}: ${a.dongNm} ${a.q.slice(0,4)}년 ${a.q.slice(4)}분기 ${a.kind==='sales'?'추정매출':'유동인구'} 반영`)}
   catch(err){msg.push(`${f.name}: 읽기 실패(${err.message})`)}finally{PG.done('f'+i)}}
  PG.finish(true,msg.join(' · '));if(S.res)renderAll();save()});
 document.addEventListener('click',e=>{if(e.target.closest?.('.csvBtn'))$('csvIn').click()});
@@ -982,10 +1005,10 @@ const won=v=>v==null?'—':v>=1e8?fmt(v/1e8,1)+'억':v>=1e4?fmt(v/1e4)+'만':fmt
 const pc=(v,t)=>t?fmt(v/t*100,1)+'%':'—';
 const fig=(cap,body,src)=>`<figure><figcaption>${cap}</figcaption>${body}${src?`<p class="src">${src}</p>`:''}</figure>`;
 const comNote=()=>!dgKey()?'<p class="ph">공공데이터포털 인증키(dataGoKrKey)가 없어 점포 자료를 불러오지 않았습니다. config.js에 키를 넣고 상가(상권)정보 API를 활용 신청하세요.</p>':S.com?.err?`<p class="ph">상가(상권)정보 조회 실패: ${esc(S.com.err)}</p>`:'<p class="ph">분석 실행 후 표시됩니다.</p>';
-const csvGuide=kind=>`<div class="csvbox noprint"><p><b>${kind==='sales'?'카드매출':'실측 유동인구'} 자료 연결</b> — 전국 단위로 브라우저에서 바로 받을 수 있는 무료 API가 없어, 공개 CSV를 불러와 반영합니다.</p>
- <ol><li>서울: 서울 열린데이터광장에서 <b>서울시 상권분석서비스(${kind==='sales'?'추정매출':'길단위인구'}-행정동)</b> CSV를 내려받아 아래 단추로 불러옵니다. 대상 행정동의 최신 분기를 자동으로 골라 그래프로 그립니다.</li>
+const csvGuide=kind=>{const er=S.seoulErr?.[kind],se=inSeoul(S.pt);return `<div class="csvbox noprint"><p><b>${kind==='sales'?'카드매출':'실측 유동인구'} 자료 연결</b> — ${se?(er?`서울 열린데이터광장 자동 조회에 실패했습니다(${esc(er)}). CSV로 불러오세요.`:'서울 대상지는 분석 실행 때 서울 열린데이터광장에서 자동으로 불러옵니다.'):'서울 밖은 전국 단위 공개 API가 없습니다.'}</p>
+ <ol><li>서울: 서울 열린데이터광장에서 <b>서울시 상권분석서비스(${kind==='sales'?'추정매출':'길단위인구'}-행정동)</b> CSV를 내려받아 아래 단추로 불러올 수도 있습니다. 대상 행정동의 최신 분기를 자동으로 골라 그래프로 그립니다.</li>
  <li>서울 밖: 소상공인365(bigdata.sbiz.or.kr) 상권분석에서 대상지를 조회해 ${kind==='sales'?'매출':'유동인구'} 수치를 분석자 의견에 적거나, 지자체 상권 자료를 활용합니다.</li></ol>
- <button class="btn csvBtn" type="button">서울시 상권분석 CSV 불러오기</button></div>`;
+ <button class="btn csvBtn" type="button">서울시 상권분석 CSV 불러오기</button></div>`};
 function seoulCharts(o,kind){const f=kind==='sales'?won:v=>fmt(v),u=kind==='sales'?'원':'명',sl=o.series.length>1?cols(o.series.map(x=>`${x.q.slice(2,4)}.${x.q.slice(4)}Q`),o.series.map(x=>x.v),f,C_COM,false):'';
  let h=`<div class="charts">`;
  if(o.t.some(v=>v))h+=fig(`시간대별 ${kind==='sales'?'매출':'유동인구'}`,cols(TSL,o.t,f,C_COM,true),'가장 많은 시간대를 진하게 표시');
@@ -1022,12 +1045,12 @@ function comSec(k){const a=comAgg(),c=S.com,st=S.stats,b=st?.biz;
    kv([['1층 점포 비율',a.g1!=null?fmt(a.g1,1)+'%':'—'],['지점명 등록 점포(프랜차이즈 추정)',fmt(a.brand,1)+'%'],['업종 다양성 (중분류 섀넌 지수, 0~100)',fmt(a.div)+'점']])+
    `<p class="src">소상공인시장진흥공단 상가(상권)정보 · ${fmt(a.n)}곳 분석${c.trunc?` (전체 ${fmt(a.tot)}곳 중 가까운 순이 아닌 앞쪽 ${fmt(a.n)}곳 — 반경을 줄이면 전수 분석)`:''}${c.miss?` · 누락 페이지 ${c.miss}개`:''} · ${esc(c.at)}</p>`}
  if(k==='C3'){const sl=S.seoul?.flpop,hot=S.res?.hot;let h='';
-  if(sl)h+=kv([['분기 유동인구',`${fmt(sl.tot)}명 (${sl.q.slice(0,4)}년 ${sl.q.slice(4)}분기)`],['전년 동분기 대비',sl.yoy!=null?`${sl.yoy>=0?'+':''}${fmt(sl.yoy,1)}%`:'—'],['요일 평균 (평일 · 주말)',sl.d.some(v=>v)?`평일 ${fmt(sl.d.slice(0,5).reduce((x,y)=>x+y,0)/5)}명 · 주말 ${fmt((sl.d[5]+sl.d[6])/2)}명 (분기 합계를 요일별로 평균)`:'—']])+seoulCharts(sl,'flpop')+`<p class="src">서울시 상권분석서비스(길단위인구-행정동) · ${esc(sl.dongNm)}</p>`;
+  if(sl)h+=kv([['분기 유동인구',`${fmt(sl.tot)}명 (${sl.q.slice(0,4)}년 ${sl.q.slice(4)}분기)`],['전년 동분기 대비',sl.yoy!=null?`${sl.yoy>=0?'+':''}${fmt(sl.yoy,1)}%`:'—'],['요일 평균 (평일 · 주말)',sl.d.some(v=>v)?`평일 ${fmt(sl.d.slice(0,5).reduce((x,y)=>x+y,0)/5)}명 · 주말 ${fmt((sl.d[5]+sl.d[6])/2)}명 (분기 합계를 요일별로 평균)`:'—']])+seoulCharts(sl,'flpop')+`<p class="src">서울시 상권분석서비스(길단위인구-행정동) · ${esc(sl.dongNm)} · ${sl.src==='csv'?'CSV':'서울 열린데이터광장 자동 조회'}</p>`;
   else h+=kv([['유동 활동 밀집 지점',hot?`${hot.dir}쪽 ${mt(hot.d)}`:'—'],['대상지 활동 강도',hot?`최대 밀집 지점의 ${fmt(hot.ratio*100)}% (추정)`:'—'],['산정 근거','역·출입구·버스정류장·등록 점포·생활시설의 위치와 규모 (실측 아님)']])+
    (a?fig('방위별 활동 기반(점포 수)',cols(DIR8,a.dirs,v=>fmt(v),C_COM,true)):'')+csvGuide('flpop');
   return h}
  if(k==='C4'){const sl=S.seoul?.sales;if(!sl)return kv([['카드매출','자료 연결 필요'],['대체 지표',a?`음식 점포 ${fmt(a.food.reduce((x,y)=>x+y[1],0))}곳 · 1층 점포 비율 ${a.g1!=null?fmt(a.g1,1)+'%':'—'}`:'—']])+csvGuide('sales');
-  return kv([['분기 추정매출',`${won(sl.tot)}원 (${sl.q.slice(0,4)}년 ${sl.q.slice(4)}분기)`],['매출 건수',sl.cnt!=null?fmt(sl.cnt)+'건':'—'],['건당 매출',sl.cnt?won(sl.tot/sl.cnt)+'원':'—'],['전년 동분기 대비',sl.yoy!=null?`${sl.yoy>=0?'+':''}${fmt(sl.yoy,1)}%`:'—'],['주말 매출 비중',sl.wd!=null&&sl.we!=null?pc(sl.we,sl.wd+sl.we):'—']])+seoulCharts(sl,'sales')+`<p class="src">서울시 상권분석서비스(추정매출-행정동) · 신한카드 결제 자료 기반 추정치 · ${esc(sl.dongNm)}</p>`}
+  return kv([['분기 추정매출',`${won(sl.tot)}원 (${sl.q.slice(0,4)}년 ${sl.q.slice(4)}분기)`],['매출 건수',sl.cnt!=null?fmt(sl.cnt)+'건':'—'],['건당 매출',sl.cnt?won(sl.tot/sl.cnt)+'원':'—'],['전년 동분기 대비',sl.yoy!=null?`${sl.yoy>=0?'+':''}${fmt(sl.yoy,1)}%`:'—'],['주말 매출 비중',sl.wd!=null&&sl.we!=null?pc(sl.we,sl.wd+sl.we):'—']])+seoulCharts(sl,'sales')+`<p class="src">서울시 상권분석서비스(추정매출-행정동) · 카드 결제 자료 기반 추정치 · ${esc(sl.dongNm)} · ${sl.src==='csv'?'CSV':'서울 열린데이터광장 자동 조회'}</p>`}
  if(k==='C5'){if(!b)return `<p class="ph">${sgKey()&&sgSec()?'SGIS 사업체 통계를 불러오지 못했습니다.':'SGIS 인증키가 있으면 행정동·시군구의 산업별 사업체와 종사자를 불러옵니다.'}</p>`;
   const nA=st.names.dong,nB=st.names.sgg,sh=(o,k)=>o?.cls?.[k]?.c!=null&&o.c?o.cls[k].c/o.c*100:null,sw=(o,k)=>o?.cls?.[k]?.w!=null&&o.w?o.cls[k].w/o.w*100:null;
   const rows=KSIC.map(([k,l])=>[l,sh(b.dong,k),sh(b.sgg,k)]).filter(r=>r[1]!=null).sort((x,y)=>y[1]-x[1]).slice(0,10),rw=KSIC.map(([k,l])=>[l,sw(b.dong,k),sw(b.sgg,k)]).filter(r=>r[1]!=null).sort((x,y)=>y[1]-x[1]).slice(0,10);
@@ -1149,13 +1172,16 @@ async function run(){
  const R=+$('radius').value,{lat,lng}=S.pt;$('btnRun').disabled=true;status(`반경 ${mt(R)} 주변 시설을 조회하는 중… (10~40초)`);
  const needPop=!S.stats&&sgKey()&&sgSec();
  const needBiz=!needPop&&S.stats?.codes&&!S.stats.biz&&sgKey()&&sgSec(),useDg=!!dgKey();
- PG.start('분석',[['poi',40,`반경 ${mt(R)} 주변 시설`],['reg',12,'광역 거점'],...(useDg?[['store',28,'상가 점포·주요 상권']]:[]),...(needPop?[['pop',30,'인구·사업체 통계']]:[]),...(needBiz?[['biz',10,'사업체 통계']]:[]),['calc',8,'지표 계산·그래프']]);
+ const useSe=useDg&&inSeoul(S.pt);
+ PG.start('분석',[['poi',40,`반경 ${mt(R)} 주변 시설`],['reg',12,'광역 거점'],...(useDg?[['store',28,'상가 점포·주요 상권']]:[]),...(useSe?[['seoul',12,'서울시 매출·유동인구']]:[]),...(needPop?[['pop',30,'인구·사업체 통계']]:[]),...(needBiz?[['biz',10,'사업체 통계']]:[]),['calc',8,'지표 계산·그래프']]);
  try{const sgP=needPop?loadStats(false):needBiz?loadBiz(S.stats.codes,S.stats.year).then(x=>{S.stats.biz=x;PG.done('biz')},()=>PG.done('biz')):null;
-  const coP=useDg?loadCom(lat,lng,R).then(o=>{o.R=R;S.com=o;markKey('dg',true)},e=>{S.com={err:e.message,items:[],zones:[],R};markKey('dg',false);PG.done('store')}):null;
+  const coP=useDg?loadCom(lat,lng,R).then(o=>{o.R=R;S.com=o;markKey('dg',true)},e=>{S.com={err:e.message,items:[],zones:[],R};markKey('dg',false);PG.done('store')})
+   .then(async()=>{if(!useSe)return;const dg=comAgg()?.dong;if(!dg||!/^11/.test(dg.cd)){PG.done('seoul');return}
+    const o=await loadSeoul(dg);S.seoul=S.seoul||{};for(const k of['flpop','sales'])if(o[k]&&S.seoul[k]?.src!=='csv')S.seoul[k]=o[k];S.seoulErr=o.err}):null;
   const[d,rd]=await Promise.all([overpass(query(lat,lng,R)).then(x=>{PG.done('poi');return x}),overpass(regQuery(lat,lng)).catch(()=>null).then(x=>{PG.done('reg');return x})]);if(sgP)await sgP;if(coP)await coP;
   PG.set('calc',.3);await new Promise(f=>setTimeout(f,30));
   S.res=process(d,lat,lng,R,processReg(rd,lat,lng));PG.set('calc',.6);S.res.hot=hotspot(S.res);renderAll();PG.finish(true);
-  status(`분석 완료 · 시설 ${S.res.items.length}곳, 간선도로 ${S.res.roads.length}개`+(S.land?' · 토지 정보 반영':'')+(S.stats?` · 인구 통계 ${S.stats.year}년 반영`:'')+(S.com?.items?.length?` · 점포 ${fmt(S.com.items.length)}곳`:S.com?.err?` · 점포 조회 실패(${S.com.err})`:''));
+  status(`분석 완료 · 시설 ${S.res.items.length}곳, 간선도로 ${S.res.roads.length}개`+(S.land?' · 토지 정보 반영':'')+(S.stats?` · 인구 통계 ${S.stats.year}년 반영`:'')+(S.com?.items?.length?` · 점포 ${fmt(S.com.items.length)}곳`:S.com?.err?` · 점포 조회 실패(${S.com.err})`:'')+(S.seoul?.sales||S.seoul?.flpop?` · 서울시 ${[S.seoul.sales&&'매출',S.seoul.flpop&&'유동인구'].filter(Boolean).join('·')} 반영`:''));
   $('ch2').scrollIntoView();save()}
  catch(e){PG.finish(false,'주변 시설 조회 실패: '+e.message+'. 잠시 후 다시 시도하거나 반경을 줄여 보세요.')}
  finally{$('btnRun').disabled=false}
