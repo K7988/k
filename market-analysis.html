@@ -198,7 +198,7 @@
           · 네이버부동산 호가·부동산114 시세는 실거래가가 아니며, 리서치사 지표는 권역 평균입니다<br>
           · 전용평단가 = 거래금액 ÷ (전용면적 ÷ 3.3058㎡). 상업용은 건물면적 기준<br>
           · 위치: 브이월드 키가 내장되면 지번 단위, 없으면 법정동 중심 기준(근사, OpenStreetMap). 지도를 클릭하면 대상지를 옮겨 다시 분석합니다<br>
-          · 상업업무용은 지번이 일부 비공개(예: 1**)여서 항상 법정동 단위 근사입니다 <span class="approx">(근사)</span><br>
+          · 상업업무용은 지번이 일부 비공개(예: 1**)여서 항상 법정동 단위 근사입니다 <span class="approx">(근사)</span><br>          · 상업업무용 지분거래(건물 일부 지분 매매)는 단가 왜곡으로 제외<br>
           · 분양가: 아파트 분양권 전매 실거래 + CSV로 추가한 분양가 자료
         </p>
       </div>
@@ -774,6 +774,7 @@ function normalize(apiKey, it){
   if(apiKey==='silv') return {cat:'presale',name:it.aptNm,umd:it.umdNm,jibun:it.jibun,area:num(it.excluUseAr),price,date,floor:it.floor,sgg:it.sggCd,use:it.ownershipGbn==='입'?'입주권':'분양권'};
   if(apiKey==='offi') return {cat:'offi',name:it.offiNm,umd:it.umdNm,jibun:it.jibun,area:num(it.excluUseAr),price,date,floor:it.floor,build:it.buildYear,sgg:it.sggCd};
   if(apiKey==='nrg'){
+    if((it.shareDealingType||'').trim()==='지분') return null;   // 지분거래는 건물 일부 지분 매매라 단가 왜곡 → 제외
     const cat=classifyNrg(it.buildingUse);
     return {cat,name:`${it.buildingType||''} ${it.buildingUse||''}`.trim(),umd:it.umdNm,jibun:it.jibun,area:num(it.buildingAr),price,date,floor:it.floor,build:it.buildYear,sgg:it.sggCd,use:it.buildingUse};
   }
