@@ -565,7 +565,7 @@ function fillLand(force){const l=S.land;if(!l)return;const c=l.ch||{},last=l.pri
 function cagr(pr,n){if(!pr||pr.length<2)return null;const b=pr.at(-1),a=pr.find(x=>x.y>=b.y-n)||pr[0];if(a===b||!a.v)return null;return{rate:((b.v/a.v)**(1/(b.y-a.y))-1)*100,from:a.y,to:b.y}}
 
 /* ---------- SGIS ---------- */
-const SG='https://sgisapi.kostat.go.kr/OpenAPI3/';
+const SG='https://sgisapi.mods.go.kr/OpenAPI3/';   // 2025년 통계청→국가데이터처 개편으로 sgisapi.kostat.go.kr에서 이전
 function tokGet(){try{const t=JSON.parse(localStorage.getItem(KEY+'-sgtok')||'null');if(t&&t.k===sgKey()&&Date.now()<t.exp)return t.tok}catch(e){}return null}
 function tokSet(tok){try{localStorage.setItem(KEY+'-sgtok',JSON.stringify({tok,k:sgKey(),exp:Date.now()+3.5*3600e3}))}catch(e){}}
 async function sgRaw(path,params){const u=new URL(SG+path);for(const k in params)u.searchParams.set(k,params[k]);
@@ -575,7 +575,9 @@ async function sgToken(force){
  if(!force){const t=tokGet();if(t)return t}
  if(!sgKey())throw new Error('SGIS 서비스 ID가 없습니다.');
  if(!sgSec())throw new Error('SGIS 보안 Key(consumer_secret)가 없습니다. SGIS는 서비스 ID와 보안 Key 두 개가 모두 있어야 인증됩니다. SGIS 개발지원센터 마이페이지의 인증키 관리에서 보안 Key를 확인하세요.');
- const r=await sgRaw('auth/authentication.json',{consumer_key:sgKey(),consumer_secret:sgSec()});tokSet(r.accessToken);return r.accessToken}
+ let r;try{r=await sgRaw('auth/authentication.json',{consumer_key:sgKey(),consumer_secret:sgSec()})}
+ catch(e){if(e.code)throw new Error(`SGIS 인증 실패(${e.message}). 서비스 ID와 보안 Key가 같은 서비스의 짝인지, 서비스 신청이 승인되었는지 SGIS 개발지원센터 마이페이지에서 확인하세요.`);throw e}
+ tokSet(r.accessToken);return r.accessToken}
 async function sg(path,params){try{return await sgRaw(path,{...params,accessToken:await sgToken()})}
  catch(e){if(e.code===-401)return sgRaw(path,{...params,accessToken:await sgToken(true)});throw e}}
 const sgTry=async(path,params)=>{try{return await sg(path,params)}catch(e){if(e.code===-100)return null;throw e}};
