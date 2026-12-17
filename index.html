@@ -21,7 +21,7 @@ input,select,textarea,button{font:inherit;font-size:16px;color:inherit;letter-sp
 :focus-visible{outline:2px solid var(--H);outline-offset:2px}
 /* bar */
 .bar{position:sticky;top:0;z-index:1000;background:color-mix(in srgb,var(--paper) 92%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
-.bar .in{max-width:1240px;margin:0 auto;padding:10px 20px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.bar .in{padding:10px clamp(12px,2vw,28px);display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .brand{font-weight:800;font-size:15px;margin-right:8px;white-space:nowrap}
 .brand i{font-style:normal;color:var(--L)}
 .fld{background:var(--soft);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:8px 12px}
@@ -40,14 +40,14 @@ dialog h3{margin:0 0 4px;border:0;padding:0;font-size:20px}
 dialog label{display:block;font-size:14px;font-weight:600;margin:16px 0 6px}
 dialog input{width:100%}
 /* layout */
-.wrap{max-width:1240px;margin:0 auto;padding:28px 20px 80px;display:grid;grid-template-columns:200px minmax(0,1fr);gap:36px}
+.wrap{padding:20px clamp(12px,2vw,28px) 80px;display:grid;grid-template-columns:220px minmax(0,1fr);gap:clamp(16px,2vw,28px)}
 @media(max-width:1060px){.wrap{grid-template-columns:minmax(0,1fr)}.side{display:none}}
 @media(max-width:700px){.bar{position:static}.brand{flex:1 1 100%}.wrap{padding:12px 10px 60px}.paper{border-radius:14px}}
 .side nav{position:sticky;top:96px;display:grid;gap:2px;font-size:14px}
 .side a{text-decoration:none;color:var(--mut);padding:6px 10px;border-radius:8px}.side a:hover{background:var(--paper);color:var(--ink)}
 .side a.c{color:var(--ink);font-weight:600}
 .side .lv2{padding-left:22px;font-size:13px}
-.paper{background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:clamp(22px,5vw,60px)}
+.paper{background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:clamp(20px,3vw,48px);min-width:0}
 /* cover */
 .cover{padding-bottom:28px;border-bottom:1px solid var(--line)}
 .kind{display:inline-block;font-size:13px;font-weight:600;color:var(--L);background:var(--Lt);padding:4px 10px;border-radius:99px;margin:0 0 14px}
@@ -63,6 +63,9 @@ h2 .no{font-size:.9em;font-weight:700;color:var(--mut);font-family:"Times New Ro
 h2.L .no{color:var(--L)}h2.H .no{color:var(--H)}
 .lead{color:var(--mut);margin:0 0 22px;font-size:15px;max-width:70ch}
 .sub{margin-top:40px;padding-top:28px;border-top:1px solid var(--line);break-inside:avoid-page}
+@media(min-width:1480px){#secs_L,#secs_H{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:48px;align-items:start}#sec_H1{grid-column:1/-1}
+ .sum{grid-template-columns:minmax(0,2fr) minmax(0,3fr)}.ov{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:1480px){.ovgrid{display:grid;grid-template-columns:minmax(0,3fr) minmax(360px,2fr);gap:32px;align-items:start}.ovgrid .ov{grid-template-columns:minmax(0,1fr)}}
 h3{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:19px;font-weight:700;letter-spacing:-.02em;margin:0 0 14px}
 h3 .n0{color:var(--mut);font-weight:500;margin-right:6px}
 .score{font-size:14px;font-weight:700;padding:4px 12px;border-radius:99px;white-space:nowrap}
@@ -76,7 +79,7 @@ tbody th{font-weight:500;color:var(--mut);width:34%;font-size:14px}
 td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 td input{width:100%;border:0;border-radius:6px;background:transparent;padding:4px 8px;margin:-4px -8px;min-height:34px;font-weight:500}
 td input:hover{background:var(--soft)}td input:focus{background:var(--soft);outline:1px solid var(--line)}
-.mapbox{position:relative;height:clamp(400px,64vh,660px);border-radius:16px;overflow:hidden;border:1px solid var(--line);background:#dfe3e8;margin-bottom:12px}
+.mapbox{position:relative;height:clamp(420px,72vh,860px);border-radius:16px;overflow:hidden;border:1px solid var(--line);background:#dfe3e8;margin-bottom:12px}
 #map,#nmap,#vw3d{position:absolute;inset:0;width:100%;height:100%;border:0}
 #vw3d{background:#0b1320}
 .mapctl{position:absolute;left:12px;top:12px;z-index:5;display:flex;flex-wrap:wrap;gap:6px;max-width:calc(100% - 70px)}
@@ -188,6 +191,7 @@ details.ap summary{cursor:pointer;font-weight:600;min-height:48px;display:flex;a
 
  <h2 id="ch1"><span class="no">Ⅰ</span>대상지 개요</h2>
  <p class="lead">지번을 검색하거나 지도를 클릭하면 대상지가 정해지고, 필지와 토지 정보가 VWorld에서 자동으로 채워집니다. 값은 눌러서 고칠 수 있습니다.</p>
+ <div class="ovgrid"><div>
  <div class="mapbox">
   <div id="map" role="application" aria-label="대상지 지도. 클릭하면 대상지를 지정합니다."></div>
   <div id="nmap" hidden></div>
@@ -197,11 +201,13 @@ details.ap summary{cursor:pointer;font-weight:600;min-height:48px;display:flex;a
    <span class="seg" id="baseSeg"><button data-b="sat" class="on">항공사진</button><button data-b="hyb">항공+지명</button><button data-b="map">일반</button></span>
    <span class="seg" id="nvSeg" hidden><button data-n="normal" class="on">일반</button><button data-n="hybrid">위성</button><button data-n="cad" class="on">지적편집도</button></span>
    <span class="seg" id="wmsSeg" hidden><button data-w="cadastral">지적도</button><button data-w="zoning">용도지역</button><button data-w="gb">개발제한</button></span>
+   <span class="seg" id="bldSeg"><button id="bldBtn" class="on" aria-pressed="true">3D 건물</button></span>
    <span class="seg" id="orbitSeg"><button id="orbitBtn">회전</button></span>
   </div>
  </div>
  <div class="legend noprint" id="legend"></div>
  <p class="src">노란 점은 대상지, 붉은 면은 대상 필지, 흰 점선 원은 분석 반경입니다. 범례를 눌러 시설 분류를 켜고 끕니다. 지도를 클릭하면 그 지점이 대상지가 됩니다.</p>
+ </div><div>
  <div class="ov">
   <table><tbody>
    <tr><th>소재지</th><td id="ov_addr">—</td></tr>
@@ -220,6 +226,7 @@ details.ap summary{cursor:pointer;font-weight:600;min-height:48px;display:flex;a
  </div>
  <div class="row noprint"><button id="btnVw" class="btn" type="button">VWorld 토지 정보 다시 불러오기</button></div>
  <p class="st2 noprint" id="vwStatus" role="status" aria-live="polite"></p>
+ </div></div>
 
  <h2 id="ch2" class="L"><span class="no">Ⅱ</span>입지환경 분석</h2>
  <p class="lead">교통, 생활편의와 상권, 토지와 법규, 녹지와 환경을 봅니다.</p>
@@ -354,7 +361,7 @@ if(MAP_OK){const T=baseTiles();
   map.on('click','pts',e=>{const f=e.features[0].properties;new maplibregl.Popup({offset:10,maxWidth:'260px'}).setLngLat(e.lngLat).setHTML(`<b>${esc(f.name||'(이름 없음)')}</b><br>${esc(f.label)} · ${esc(f.dist)}`).addTo(map)});
   map.on('mouseenter','pts',()=>map.getCanvas().style.cursor='pointer');map.on('mouseleave','pts',()=>map.getCanvas().style.cursor='');
   map.on('click',e=>{if(map.queryRenderedFeatures(e.point,{layers:['pts']}).length)return;setPoint(e.lngLat.lat,e.lngLat.lng,true)});
-  mapReady=true;updateMap(false)});
+  mapReady=true;syncBld();updateMap(false)});
 }else $('map').innerHTML='<div class="mapmsg">지도 라이브러리(MapLibre)를 불러오지 못했습니다.<br>인터넷 연결 또는 unpkg.com · cdn.jsdelivr.net 차단 여부를 확인하세요.<br>분석 기능은 지도 없이도 동작합니다.</div>';
 function geoCircle(c,r){const o=[],R=6371008.8,la=c.lat*Math.PI/180,lo=c.lng*Math.PI/180,d=r/R;
  for(let i=0;i<=96;i++){const b=i*2*Math.PI/96,la2=Math.asin(Math.sin(la)*Math.cos(d)+Math.cos(la)*Math.sin(d)*Math.cos(b)),lo2=lo+Math.atan2(Math.sin(b)*Math.sin(d)*Math.cos(la),Math.cos(d)-Math.sin(la)*Math.sin(la2));o.push([lo2*180/Math.PI,la2*180/Math.PI])}return o}
@@ -369,6 +376,7 @@ function updateMap(fly){
   src('pts').setData(ptsData());
   src('roads').setData(S.res?{type:'FeatureCollection',features:S.res.roads.flatMap(rd=>rd.geoms.map(g=>({type:'Feature',geometry:{type:'LineString',coordinates:g.map(p=>[p.lon,p.lat])}})))}:EMPTY);
   if(fly&&c)map.flyTo({center:[c.lng,c.lat],zoom:zoomFor(R),pitch:viewMode==='top'?0:60,bearing:viewMode==='top'?0:-24,duration:1400})}
+ const c=S.pt;if(fly&&c){cam3d={lat:c.lat,lng:c.lng,zoom:zoomFor(+$('radius').value),bearing:0};if(NV.map&&viewMode!=='naver'){NV.map.setCenter(new naver.maps.LatLng(c.lat,c.lng));NV.map.setZoom(Math.round(cam3d.zoom+1),false)}}
  if(viewMode==='naver')nvRender(fly);
  if(viewMode==='vw3d')sendVw3d(fly);
  renderLegend();
@@ -377,15 +385,27 @@ function renderLegend(){const r=S.res;
  $('legend').innerHTML=r?CATS.filter(c=>r.cat[c.id].count).map(c=>`<button type="button" data-c="${c.id}" class="${shown.has(c.id)?'':'off'}" aria-pressed="${shown.has(c.id)}"><span class="dot" style="background:${c.c}"></span>${esc(c.n)} ${r.cat[c.id].count}</button>`).join(''):''}
 $('legend').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const id=b.dataset.c;shown.has(id)?shown.delete(id):shown.add(id);updateMap(false)});
 /* 보기 전환 */
+/* 보기 간 위치 동기화: 지금 보고 있는 지도의 중심·축척을 다음 지도에 그대로 넘긴다 (MapLibre 줌 z ≈ 네이버 줌 z+1) */
+let cam3d=null;
+function getCam(){
+ if(viewMode==='naver'&&NV.map){const c=NV.map.getCenter();return{lat:c.lat(),lng:c.lng(),zoom:NV.map.getZoom()-1,bearing:0}}
+ if(viewMode==='vw3d'&&cam3d)return cam3d;
+ if(map&&mapReady){const c=map.getCenter();return{lat:c.lat,lng:c.lng,zoom:map.getZoom(),bearing:map.getBearing()}}
+ const c=S.pt||{lat:37.5665,lng:126.978};return{lat:c.lat,lng:c.lng,zoom:S.pt?zoomFor(+$('radius').value):14.4,bearing:0}}
+function camHeight(c){const h=($('map').clientHeight||560);return Math.max(250,78271.517*Math.cos(c.lat*Math.PI/180)/2**c.zoom*h*.87)}
+let bld3d=true;
+function syncBld(){if(!mapReady)return;map.setLayoutProperty('bldg3d','visibility',bld3d&&viewMode==='bird'?'visible':'none')}
+$('bldBtn').addEventListener('click',()=>{bld3d=!bld3d;$('bldBtn').classList.toggle('on',bld3d);$('bldBtn').setAttribute('aria-pressed',bld3d);syncBld()});
 const segOn=(seg,btn)=>[...seg.children].forEach(x=>x.classList.toggle('on',x===btn));
 $('viewSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const v=b.dataset.v;
  if(v==='vw3d'&&!vwKey()){status('브이월드 3D는 VWorld 인증키가 있어야 합니다.',true);return}
  if(v==='naver'&&!nvAvail()){status('네이버 지도를 쓸 수 없습니다. 인증키와 서비스 URL을 확인하세요.',true);return}
- segOn(e.currentTarget,b);viewMode=v;const is3d=v==='vw3d',isNv=v==='naver';
+ const cam=getCam();segOn(e.currentTarget,b);viewMode=v;const is3d=v==='vw3d',isNv=v==='naver';
  $('vw3d').hidden=!is3d;$('nmap').hidden=!isNv;$('map').style.visibility=isNv||is3d?'hidden':'visible';
- $('nvSeg').hidden=!isNv;$('baseSeg').hidden=$('orbitSeg').hidden=is3d||isNv;$('wmsSeg').hidden=!vwKey()||is3d||isNv;
- if(is3d){openVw3d();return}if(isNv){nvEnsure();nvRender(true);return}
- if(map){map.resize();map.easeTo(v==='bird'?{pitch:60,bearing:-24,duration:900}:{pitch:0,bearing:0,duration:900})}});
+ $('nvSeg').hidden=!isNv;$('baseSeg').hidden=$('orbitSeg').hidden=$('bldSeg').hidden=is3d||isNv;$('wmsSeg').hidden=!vwKey()||is3d||isNv;
+ if(is3d){cam3d=cam;openVw3d(cam);return}
+ if(isNv){nvEnsure();if(NV.map){NV.map.setCenter(new naver.maps.LatLng(cam.lat,cam.lng));NV.map.setZoom(Math.round(cam.zoom+1),false)}nvRender(false);return}
+ if(map){map.resize();map.jumpTo({center:[cam.lng,cam.lat],zoom:cam.zoom});map.easeTo(v==='bird'?{pitch:60,bearing:cam.bearing||-24,duration:700}:{pitch:0,bearing:0,duration:700});syncBld()}});
 $('baseSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!mapReady)return;segOn(e.currentTarget,b);baseMode=b.dataset.b;const m=baseMode,vis=(id,on)=>map.getLayer(id)&&map.setLayoutProperty(id,'visibility',on?'visible':'none');
  vis('sat',m!=='map');vis('hyb',m==='hyb');vis('osm',m==='map');vis('sat_fb',m!=='map');vis('osm_fb',m==='map');map.setPaintProperty('bldg3d','fill-extrusion-opacity',m==='map'?.85:.5)});
 $('wmsSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!mapReady)return;const w=b.dataset.w,on=!b.classList.contains('on');b.classList.toggle('on',on);
@@ -411,7 +431,7 @@ function nvRender(fly){if(!NV.map||!nvAvail())return;NV.ov.forEach(o=>o.setMap(n
  NV.ov.push(new naver.maps.Marker({map:NV.map,position:LL(c.lat,c.lng),zIndex:200,icon:{content:'<div style="width:18px;height:18px;border-radius:50%;background:#ffd400;border:3px solid #111"></div>',anchor:new naver.maps.Point(9,9)}}));
  if(S.res)S.res.items.filter(primary).slice(0,600).forEach(i=>{const id=primary(i),m=new naver.maps.Marker({map:NV.map,position:LL(i.lat,i.lng),zIndex:50,icon:{content:`<div style="width:11px;height:11px;border-radius:50%;background:${CAT[id].c};border:1.5px solid #fff"></div>`,anchor:new naver.maps.Point(6,6)}});
   naver.maps.Event.addListener(m,'click',()=>{NV.info.setContent(`<div style="padding:8px 10px;font-size:13px"><b>${esc(i.name||'(이름 없음)')}</b><br>${esc(CAT[id].n)} · ${mt(i.d)}</div>`);NV.info.open(NV.map,m)});NV.ov.push(m)});
- if(fly)NV.map.morph(LL(c.lat,c.lng),Math.round(zoomFor(+$('radius').value))+1)}
+ if(fly)NV.map.morph(LL(c.lat,c.lng),Math.round(zoomFor(+$('radius').value)+1))}
 $('nvSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!NV.map)return;const n=b.dataset.n;
  if(n==='cad'){const on=!b.classList.contains('on');b.classList.toggle('on',on);NV.cad.setMap(on?NV.map:null);return}
  [...e.currentTarget.querySelectorAll('[data-n=normal],[data-n=hybrid]')].forEach(x=>x.classList.toggle('on',x===b));NV.map.setMapTypeId(n==='hybrid'?naver.maps.MapTypeId.HYBRID:naver.maps.MapTypeId.NORMAL)});
@@ -425,29 +445,29 @@ function vw3dDoc(key){return `<!DOCTYPE html><html><head><meta charset="utf-8"><
 var map=null,scene=null,drawn=[],ready=false;
 function msg(t){var m=document.getElementById('msg');m.style.display=t?'block':'none';m.innerHTML=t||''}
 function viewer(){try{return(window.ws3d&&ws3d.viewer)||(map&&map.viewer)||null}catch(e){return null}}
-function camTo(c,r){var h=Math.max(900,r*2.2),dLat=-(h*.9)/111320,V=viewer();
+function camTo(c,r,hh){var h=hh||Math.max(900,r*2.2),dLat=-(h*1.1)/111320,V=viewer();
  if(V&&window.Cesium){V.camera.flyTo({destination:Cesium.Cartesian3.fromDegrees(c.lng,c.lat+dLat,h),orientation:{heading:0,pitch:Cesium.Math.toRadians(-42),roll:0},duration:2});return}
  try{map.moveTo(new vw.CameraPosition(new vw.CoordZ(c.lng,c.lat+dLat,h),new vw.Direction(0,-42,0)))}catch(e){}}
 function ring(c,r){var o=[],R=6371008.8,la=c.lat*Math.PI/180,lo=c.lng*Math.PI/180,d=r/R;for(var i=0;i<=96;i++){var b=i*2*Math.PI/96,la2=Math.asin(Math.sin(la)*Math.cos(d)+Math.cos(la)*Math.sin(d)*Math.cos(b)),lo2=lo+Math.atan2(Math.sin(b)*Math.sin(d)*Math.cos(la),Math.cos(d)-Math.sin(la)*Math.sin(la2));o.push(lo2*180/Math.PI,la2*180/Math.PI)}return o}
 function dot(color,size){var cv=document.createElement('canvas');cv.width=cv.height=size;var g=cv.getContext('2d');g.beginPath();g.arc(size/2,size/2,size/2-2,0,Math.PI*2);g.fillStyle=color;g.fill();g.lineWidth=2;g.strokeStyle='#fff';g.stroke();return cv.toDataURL()}
-function draw(){if(!ready||!scene)return;var V=viewer(),s=scene;
+function draw(){if(!ready||!scene||!scene.center||!scene.center.lng)return;var V=viewer(),s=scene;
  if(V&&window.Cesium){drawn.forEach(function(e){V.entities.remove(e)});drawn=[];var C=Cesium,add=function(o){var e=V.entities.add(o);drawn.push(e);return e};
   add({polyline:{positions:C.Cartesian3.fromDegreesArray(ring(s.center,s.radius)),width:3,clampToGround:true,material:new C.PolylineDashMaterialProperty({color:C.Color.WHITE})}});
   add({position:C.Cartesian3.fromDegrees(s.center.lng,s.center.lat),billboard:{image:dot('#ffd400',26),heightReference:C.HeightReference.CLAMP_TO_GROUND,disableDepthTestDistance:Number.POSITIVE_INFINITY},label:{text:'대상지',font:'bold 14px sans-serif',fillColor:C.Color.WHITE,outlineColor:C.Color.BLACK,outlineWidth:3,style:C.LabelStyle.FILL_AND_OUTLINE,pixelOffset:new C.Cartesian2(0,-24),heightReference:C.HeightReference.CLAMP_TO_GROUND,disableDepthTestDistance:Number.POSITIVE_INFINITY}});
   var cache={};s.points.forEach(function(p){var img=cache[p.color]||(cache[p.color]=dot(p.color,16));add({position:C.Cartesian3.fromDegrees(p.lng,p.lat),name:p.title,billboard:{image:img,heightReference:C.HeightReference.CLAMP_TO_GROUND,disableDepthTestDistance:Number.POSITIVE_INFINITY}})});return}
  try{drawn.forEach(function(o){try{o.destroy&&o.destroy()}catch(e){}});drawn=[];var mk=function(lng,lat,img,name){var pt=new vw.geom.Point(new vw.Coord(lng,lat));pt.setImage(img);if(name)pt.setName(name);pt.create();drawn.push(pt)};
   mk(s.center.lng,s.center.lat,dot('#ffd400',26),'대상지');s.points.forEach(function(p){mk(p.lng,p.lat,dot(p.color,16),p.title)})}catch(e){msg('3D 지도에 위치를 표시하지 못했습니다: '+e.message)}}
-window.addEventListener('message',function(e){if(!e.data||e.data.type!=='scene')return;var first=!scene;scene=e.data;if(ready){draw();if(first||e.data.fly)camTo(scene.center,scene.radius)}});
-function onReady(){if(ready)return;ready=true;msg('');parent.postMessage({type:'vw3d-ready'},'*');if(scene){draw();camTo(scene.center,scene.radius)}}
+window.addEventListener('message',function(e){if(!e.data||e.data.type!=='scene')return;var first=!scene;scene=e.data;if(ready){draw();if(first||e.data.fly)camTo(scene.cam||scene.center,scene.radius,scene.cam&&scene.cam.h)}});
+function onReady(){if(ready)return;ready=true;msg('');parent.postMessage({type:'vw3d-ready'},'*');if(scene){draw();camTo(scene.cam||scene.center,scene.radius,scene.cam&&scene.cam.h)}}
 try{if(typeof vw==='undefined')throw new Error('브이월드 3D 스크립트를 불러오지 못했습니다');vw.ws3dInitCallBack=function(){onReady()};map=new vw.Map();
  map.setOption({mapId:'vmap',logo:true,navigation:true,initPosition:new vw.CameraPosition(new vw.CoordZ(126.978,37.55,2200),new vw.Direction(0,-42,0))});map.start();
  var t0=Date.now(),iv=setInterval(function(){if(viewer()){clearInterval(iv);setTimeout(onReady,500)}else if(Date.now()-t0>20000){clearInterval(iv);if(!ready)msg('브이월드 3D 지도 초기화가 지연되고 있습니다.<br>인증키와 등록 도메인(서비스 URL)을 확인하세요.')}},300)}
 catch(e){msg(e.message+'<br>인증키, 등록 도메인, 네트워크(map.vworld.kr) 접근을 확인하세요.')}
 <\/script></body></html>`}
-function openVw3d(){const k=vwKey(),f=$('vw3d');if(vw3dKey!==k){vw3dKey=k;vw3dReady=false;f.srcdoc=vw3dDoc(k)}sendVw3d(true)}
-function sendVw3d(fly){const f=$('vw3d');if(!f.contentWindow||!S.pt)return;
- f.contentWindow.postMessage({type:'scene',fly:!!fly,center:S.pt,radius:+$('radius').value,points:S.res?S.res.items.filter(primary).slice(0,500).map(i=>({lng:i.lng,lat:i.lat,color:CAT[primary(i)].c,title:i.name||CAT[primary(i)].n})):[]},'*')}
-window.addEventListener('message',e=>{if(e.data?.type==='vw3d-ready'){vw3dReady=true;sendVw3d(true)}});
+function openVw3d(cam){const k=vwKey(),f=$('vw3d');if(vw3dKey!==k){vw3dKey=k;vw3dReady=false;f.srcdoc=vw3dDoc(k)}sendVw3d(true,cam)}
+function sendVw3d(fly,cam){const f=$('vw3d');if(!f.contentWindow)return;const c=cam||cam3d||(S.pt&&{lat:S.pt.lat,lng:S.pt.lng,zoom:zoomFor(+$('radius').value)});if(!c)return;
+ f.contentWindow.postMessage({type:'scene',fly:!!fly,cam:{lat:c.lat,lng:c.lng,h:camHeight(c)},center:S.pt||null,radius:+$('radius').value,points:S.res?S.res.items.filter(primary).slice(0,500).map(i=>({lng:i.lng,lat:i.lat,color:CAT[primary(i)].c,title:i.name||CAT[primary(i)].n})):[]},'*')}
+window.addEventListener('message',e=>{if(e.data?.type==='vw3d-ready'){vw3dReady=true;sendVw3d(true,cam3d)}});
 if(vwKey()){$('viewSeg').querySelector('[data-v=vw3d]').hidden=false;$('wmsSeg').hidden=false}
 if(nvAvail())$('viewSeg').querySelector('[data-v=naver]').hidden=false;
 
@@ -488,9 +508,10 @@ async function geocode(){
   if(nvAvail()){try{const r=await nvService('geocode',{query:q}),a=r?.v2?.addresses?.[0];if(a)hit={lat:+a.y,lng:+a.x,text:a.jibunAddress||a.roadAddress||q}}catch(e){}}
   if(!hit&&vwKey())for(const type of['PARCEL','ROAD']){try{const d=await jsonp(vwUrl(`address?service=address&request=getcoord&version=2.0&crs=epsg:4326&refine=true&simple=false&format=json&type=${type}&address=${encodeURIComponent(q)}`));
    if(d?.response?.status==='OK'){const p=d.response.result.point;hit={lat:+p.y,lng:+p.x,text:d.response.refined?.text||q};break}}catch(e){}}
-  if(!hit){const r=await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&countrycodes=kr&limit=1&accept-language=ko&q='+encodeURIComponent(q));const j=await r.json();if(j[0])hit={lat:+j[0].lat,lng:+j[0].lon,text:j[0].display_name}}
+  if(!hit){const r=await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&countrycodes=kr&limit=1&accept-language=ko&q='+encodeURIComponent(q));const j=await r.json();if(j[0])hit={lat:+j[0].lat,lng:+j[0].lon,text:j[0].display_name,approx:true}}
   if(!hit){status('주소를 찾지 못했습니다. 지도를 직접 클릭해 대상지를 정하세요.',true);return}
   S.addrText=hit.text;setPoint(hit.lat,hit.lng,false);
+  if(hit.approx)status('네이버·브이월드 검색이 안 되어 OSM 근사 위치(동 중심일 수 있음)로 잡았습니다. 지도에서 정확한 필지를 클릭해 주세요.',true);
  }catch(e){status('위치 검색 실패: '+e.message+' — 지도를 클릭해 지정할 수 있습니다.',true)}
  finally{$('btnGeo').disabled=false}
 }
@@ -552,7 +573,8 @@ async function sgRaw(path,params){const u=new URL(SG+path);for(const k in params
  if(j.errCd!=null&&+j.errCd!==0)throw Object.assign(new Error(j.errMsg||('SGIS 오류 '+j.errCd)),{code:+j.errCd});return j.result}
 async function sgToken(force){
  if(!force){const t=tokGet();if(t)return t}
- if(!sgKey()||!sgSec())throw new Error('SGIS 서비스 ID와 보안 Key가 없습니다. ‘인증키’ 또는 config.js에 넣으세요.');
+ if(!sgKey())throw new Error('SGIS 서비스 ID가 없습니다.');
+ if(!sgSec())throw new Error('SGIS 보안 Key(consumer_secret)가 없습니다. SGIS는 서비스 ID와 보안 Key 두 개가 모두 있어야 인증됩니다. SGIS 개발지원센터 마이페이지의 인증키 관리에서 보안 Key를 확인하세요.');
  const r=await sgRaw('auth/authentication.json',{consumer_key:sgKey(),consumer_secret:sgSec()});tokSet(r.accessToken);return r.accessToken}
 async function sg(path,params){try{return await sgRaw(path,{...params,accessToken:await sgToken()})}
  catch(e){if(e.code===-401)return sgRaw(path,{...params,accessToken:await sgToken(true)});throw e}}
@@ -773,7 +795,7 @@ async function run(){
  const R=+$('radius').value,{lat,lng}=S.pt;$('btnRun').disabled=true;status(`반경 ${mt(R)} 주변 시설을 조회하는 중… (10~40초)`);
  try{const sgP=(!S.stats&&sgKey()&&sgSec())?loadStats(false):null;
   const d=await overpass(query(lat,lng,R));if(sgP)await sgP;S.res=process(d,lat,lng,R);renderAll();
-  status(`분석 완료 · 시설 ${S.res.items.length}곳, 간선도로 ${S.res.roads.length}개`+(S.land?' · 토지 정보 반영':'')+(S.stats?` · 인구 통계 ${S.stats.year}년 반영`:''));
+  status(`분석 완료 · 시설 ${S.res.items.length}곳, 간선도로 ${S.res.roads.length}개`+(S.land?' · 토지 정보 반영':'')+(S.stats?` · 인구 통계 ${S.stats.year}년 반영`:sgKey()&&!sgSec()?' · 인구 통계 미연동(SGIS 보안 Key 없음)':''));
   $('ch2').scrollIntoView();save()}
  catch(e){status('주변 시설 조회 실패: '+e.message+'. 잠시 후 다시 시도하거나 반경을 줄여 보세요.',true)}
  finally{$('btnRun').disabled=false}
@@ -808,7 +830,7 @@ $('btnPrint').addEventListener('click',()=>{try{window.print()}catch(e){}});
 const KS={vw:null,sg:null,nv:null};
 function markKey(k,ok){KS[k]=ok;renderKeys()}
 function renderKeys(){const it=(lab,has,ok,src)=>`<i class="${!has?'':ok===false?'bad':'on'}">${lab} · ${!has?'키 없음':ok===false?'연결 실패':ok?'연결됨':'준비됨'}${has?` (${src})`:''}</i>`;
- $('keyState').innerHTML=it('VWorld',!!vwKey(),KS.vw,$('vwkey').value.trim()?'브라우저':'config.js')+(nvKey()?it('네이버',true,KS.nv,$('nvkey').value.trim()?'브라우저':'config.js'):'')+it('SGIS',!!(sgKey()&&sgSec()),KS.sg,$('sgkey').value.trim()?'브라우저':'config.js');
+ $('keyState').innerHTML=it('VWorld',!!vwKey(),KS.vw,$('vwkey').value.trim()?'브라우저':CFG.__embedded?'내장':'config.js')+(nvKey()?it('네이버',true,KS.nv,$('nvkey').value.trim()?'브라우저':CFG.__embedded?'내장':'config.js'):'')+(sgKey()&&!sgSec()?'<i class="bad">SGIS · 보안 Key 없음</i>':it('SGIS',!!(sgKey()&&sgSec()),KS.sg,$('sgkey').value.trim()?'브라우저':CFG.__embedded?'내장':'config.js'));
  $('cfgNote').textContent=window.APP_CONFIG?`config.js 읽음 — VWorld ${CFG.vworldKey?'있음':'없음'}, 네이버 ${CFG.naverKeyId?'있음':'없음'}, SGIS ${CFG.sgisKey&&CFG.sgisSecret?'있음':CFG.sgisKey?'서비스 ID만 있음':'없음'}.`:'config.js가 없습니다. index.html과 같은 폴더에 두면 매번 넣지 않아도 됩니다.'}
 const FIELDS=['addr','radius','purpose','author','f_jimok','f_area','f_zone','f_price','f_use','f_road','f_terrain',...POPF.map(x=>x[0]),'sw_S','sw_W','sw_O','sw_T','strat',...SEC.map(s=>'op_'+s.k)];
 const snap=()=>({v:2,fields:Object.fromEntries(FIELDS.map(f=>[f,$(f).value])),pt:S.pt,addrText:S.addrText,autoSwot:S.autoSwot,stats:S.stats,land:S.land});
@@ -836,6 +858,7 @@ $('btnSwot').addEventListener('click',()=>fillSwot(true));
 
 try{const k=JSON.parse(localStorage.getItem(KEY+'-keys')||'[]');$('vwkey').value=k[0]||'';$('sgkey').value=k[1]||'';$('sgsec').value=k[2]||'';$('nvkey').value=k[3]||''}catch(e){}
 renderKeys();showAddr();
+if(sgKey()&&!sgSec())$('sgStatus').textContent='SGIS 서비스 ID는 있지만 보안 Key(consumer_secret)가 없어 인구 통계를 불러올 수 없습니다. 두 키가 모두 있어야 인증됩니다.';
 try{apply(JSON.parse(localStorage.getItem(KEY)||'null'),false)}catch(e){}
 if(!vwKey()&&!sgKey())status('인증키가 없습니다. config.js를 두거나 ‘인증키’에서 한 번만 넣으면 다음부터 자동으로 씁니다.');
 }
