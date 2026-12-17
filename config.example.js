@@ -6,5 +6,6 @@ window.APP_CONFIG = {
   naverKeyId: '',    // 네이버 클라우드 Maps Client ID: 네이버 지도·지적편집도·지오코딩
   sgisKey: '',       // SGIS 서비스 ID (consumer_key)
   sgisSecret: '',    // SGIS 보안 Key (consumer_secret)
+  dataGoKrKey: '',   // 공공데이터포털 일반 인증키: 소상공인시장진흥공단 상가(상권)정보 API 활용 신청 필요
   vworldDomain: 'http://localhost:8000'  // file://로 열 때 브이월드에 보낼 등록 도메인
 };
