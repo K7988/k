@@ -795,7 +795,7 @@ async function run(){
  const R=+$('radius').value,{lat,lng}=S.pt;$('btnRun').disabled=true;status(`반경 ${mt(R)} 주변 시설을 조회하는 중… (10~40초)`);
  try{const sgP=(!S.stats&&sgKey()&&sgSec())?loadStats(false):null;
   const d=await overpass(query(lat,lng,R));if(sgP)await sgP;S.res=process(d,lat,lng,R);renderAll();
-  status(`분석 완료 · 시설 ${S.res.items.length}곳, 간선도로 ${S.res.roads.length}개`+(S.land?' · 토지 정보 반영':'')+(S.stats?` · 인구 통계 ${S.stats.year}년 반영`:sgKey()&&!sgSec()?' · 인구 통계 미연동(SGIS 보안 Key 없음)':''));
+  status(`분석 완료 · 시설 ${S.res.items.length}곳, 간선도로 ${S.res.roads.length}개`+(S.land?' · 토지 정보 반영':'')+(S.stats?` · 인구 통계 ${S.stats.year}년 반영`:''));
   $('ch2').scrollIntoView();save()}
  catch(e){status('주변 시설 조회 실패: '+e.message+'. 잠시 후 다시 시도하거나 반경을 줄여 보세요.',true)}
  finally{$('btnRun').disabled=false}
@@ -830,7 +830,7 @@ $('btnPrint').addEventListener('click',()=>{try{window.print()}catch(e){}});
 const KS={vw:null,sg:null,nv:null};
 function markKey(k,ok){KS[k]=ok;renderKeys()}
 function renderKeys(){const it=(lab,has,ok,src)=>`<i class="${!has?'':ok===false?'bad':'on'}">${lab} · ${!has?'키 없음':ok===false?'연결 실패':ok?'연결됨':'준비됨'}${has?` (${src})`:''}</i>`;
- $('keyState').innerHTML=it('VWorld',!!vwKey(),KS.vw,$('vwkey').value.trim()?'브라우저':CFG.__embedded?'내장':'config.js')+(nvKey()?it('네이버',true,KS.nv,$('nvkey').value.trim()?'브라우저':CFG.__embedded?'내장':'config.js'):'')+(sgKey()&&!sgSec()?'<i class="bad">SGIS · 보안 Key 없음</i>':it('SGIS',!!(sgKey()&&sgSec()),KS.sg,$('sgkey').value.trim()?'브라우저':CFG.__embedded?'내장':'config.js'));
+ $('keyState').innerHTML=it('VWorld',!!vwKey(),KS.vw,$('vwkey').value.trim()?'브라우저':CFG.__embedded?'내장':'config.js')+(nvKey()?it('네이버',true,KS.nv,$('nvkey').value.trim()?'브라우저':CFG.__embedded?'내장':'config.js'):'')+(!sgSec()?'<i>SGIS · 미사용 (인구 통계 직접 입력)</i>':it('SGIS',!!(sgKey()&&sgSec()),KS.sg,$('sgkey').value.trim()?'브라우저':CFG.__embedded?'내장':'config.js'));
  $('cfgNote').textContent=window.APP_CONFIG?`config.js 읽음 — VWorld ${CFG.vworldKey?'있음':'없음'}, 네이버 ${CFG.naverKeyId?'있음':'없음'}, SGIS ${CFG.sgisKey&&CFG.sgisSecret?'있음':CFG.sgisKey?'서비스 ID만 있음':'없음'}.`:'config.js가 없습니다. index.html과 같은 폴더에 두면 매번 넣지 않아도 됩니다.'}
 const FIELDS=['addr','radius','purpose','author','f_jimok','f_area','f_zone','f_price','f_use','f_road','f_terrain',...POPF.map(x=>x[0]),'sw_S','sw_W','sw_O','sw_T','strat',...SEC.map(s=>'op_'+s.k)];
 const snap=()=>({v:2,fields:Object.fromEntries(FIELDS.map(f=>[f,$(f).value])),pt:S.pt,addrText:S.addrText,autoSwot:S.autoSwot,stats:S.stats,land:S.land});
@@ -858,7 +858,7 @@ $('btnSwot').addEventListener('click',()=>fillSwot(true));
 
 try{const k=JSON.parse(localStorage.getItem(KEY+'-keys')||'[]');$('vwkey').value=k[0]||'';$('sgkey').value=k[1]||'';$('sgsec').value=k[2]||'';$('nvkey').value=k[3]||''}catch(e){}
 renderKeys();showAddr();
-if(sgKey()&&!sgSec())$('sgStatus').textContent='SGIS 서비스 ID는 있지만 보안 Key(consumer_secret)가 없어 인구 통계를 불러올 수 없습니다. 두 키가 모두 있어야 인증됩니다.';
+if(!sgSec())$('sgStatus').textContent='SGIS를 쓰지 않는 상태입니다. 행정동 인구 통계는 위 표에 직접 입력하세요(SGIS·KOSIS 자료 참고). 나중에 SGIS 보안 Key를 넣으면 자동으로 채워집니다.';
 try{apply(JSON.parse(localStorage.getItem(KEY)||'null'),false)}catch(e){}
 if(!vwKey()&&!sgKey())status('인증키가 없습니다. config.js를 두거나 ‘인증키’에서 한 번만 넣으면 다음부터 자동으로 씁니다.');
 }
