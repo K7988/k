@@ -160,7 +160,8 @@
       </div>
       <div class="prio">
         <b>자료 우선순위</b><br>
-        · 주거(아파트·오피스텔·분양): <b>국토교통부</b> → 네이버부동산 → 부동산114<br>
+        · 분양가: <b>청약홈(한국부동산원)</b> → 국토교통부 분양권 전매<br>
+        · 주거(아파트·오피스텔): <b>국토교통부</b> → 네이버부동산 → 부동산114<br>
         · 상업용(오피스·상가·호텔): <b>CBRE</b> → 세빌스 → JLL → 쿠시먼앤드웨이크필드 (시장 리서치) + 국토교통부 실거래<br>
         국토교통부는 API로 자동 수집하며, 네이버부동산·부동산114·리서치사 자료는 공개 API가 없어 CSV로 추가합니다.
         <div class="imp">
@@ -199,7 +200,7 @@
           · 전용평단가 = 거래금액 ÷ (전용면적 ÷ 3.3058㎡). 상업용은 건물면적 기준<br>
           · 위치: 브이월드 키가 내장되면 지번 단위, 없으면 법정동 중심 기준(근사, OpenStreetMap). 지도를 클릭하면 대상지를 옮겨 다시 분석합니다<br>
           · 상업업무용은 지번이 일부 비공개(예: 1**)여서 항상 법정동 단위 근사입니다 <span class="approx">(근사)</span><br>          · 상업업무용 지분거래(건물 일부 지분 매매)는 단가 왜곡으로 제외<br>
-          · 분양가: 아파트 분양권 전매 실거래 + CSV로 추가한 분양가 자료
+          · 분양가: 청약홈 분양정보(한국부동산원) 주택형별 최고 분양가 → 아파트 분양권 전매 실거래(참고) → CSV 자료. 분양 공고는 최소 36개월 조회
         </p>
       </div>
     </div>
@@ -250,7 +251,8 @@ for (const [code,name,lat,lng] of EMD_ROWS) EMD_BY.set(code.slice(0,5)+'|'+name,
    ========================================================= */
 const CATS = {
   apt:     {label:'아파트 매매',   color:'#2f6fde'},
-  presale: {label:'분양가(분양권)', color:'#8a4fd8'},
+  presale: {label:'아파트 분양가',  color:'#8a4fd8'},
+  offisale:{label:'오피스텔 분양가', color:'#14b8a6'},
   offi:    {label:'오피스텔 매매', color:'#0f9d8a'},
   retail:  {label:'상가',         color:'#e0751b'},
   office:  {label:'오피스',       color:'#4a5568'},
@@ -260,6 +262,7 @@ const CATS = {
 const PY = 3.305785;
 /* 출처 우선순위 (rank 작을수록 우선) */
 const SRC = {
+  applyhome:{label:'청약홈 분양정보(한국부동산원)', short:'청약홈', rank:0.9, kind:'deal'},
   molit:  {label:'국토교통부 실거래가', short:'국토부',  rank:1, kind:'deal'},
   naver:  {label:'네이버부동산',       short:'네이버',  rank:2, kind:'deal'},
   r114:   {label:'부동산114',          short:'R114',    rank:3, kind:'deal'},
@@ -284,7 +287,7 @@ function srcKeyOf(t){
 }
 function catOf(type, kind){
   const t=String(type||'')+' '+String(kind||'');
-  if(/분양/.test(t)) return 'presale';
+  if(/분양/.test(t)) return /오피스텔|도시형/.test(t)?'offisale':'presale';
   if(/오피스텔/.test(t)) return 'offi';
   if(/아파트/.test(t)) return 'apt';
   if(/호텔|숙박/.test(t)) return 'hotel';
@@ -796,6 +799,70 @@ function monthsBack(n){
 /* =========================================================
    실데이터 분석
    ========================================================= */
+/* =========================================================
+   청약홈 분양정보 조회 서비스 (한국부동산원, api.odcloud.kr)
+   · APT 분양공고 상세 + 주택형별 최고 분양가(LTTOT_TOP_AMOUNT)
+   · 오피스텔/도시형생활주택 분양공고 상세 + 타입별 공급금액
+   ========================================================= */
+const AH_BASE='https://api.odcloud.kr/api/ApplyhomeInfoDetailSvc/v1/';
+async function odcloud(ep, cond){
+  const out=[]; let page=1, total=Infinity;
+  while(out.length<total && page<=20){
+    const p=new URLSearchParams({serviceKey:CONFIG.DATA_GO_KR_KEY,page,perPage:500});
+    for(const [k,v] of Object.entries(cond)) p.set(`cond[${k}]`,v);
+    let j=null;
+    for(let t=0;t<3;t++){ try{ j=await (await fetch(AH_BASE+ep+'?'+p)).json(); break; }catch(e){ if(t===2) throw new Error('청약홈 분양정보: 네트워크 오류'); await new Promise(r=>setTimeout(r,800*(t+1))); } }
+    if(j.code!=null && j.code<0) throw new Error(/등록되지 않은/.test(j.msg||'')
+      ? '청약홈 분양정보(한국부동산원): 인증키가 이 API에 활용신청되지 않았습니다 (공공데이터포털에서 "한국부동산원_청약홈 분양정보 조회 서비스" 활용신청 필요)'
+      : '청약홈 분양정보: '+(j.msg||j.code));
+    const d=j.data||[]; out.push(...d); total=j.matchCount??j.totalCount??d.length;
+    if(!d.length) break; page++;
+  }
+  return out;
+}
+const pick=(o,...ks)=>{ for(const k of ks) if(o[k]!=null && String(o[k]).trim()!=='') return o[k]; return null; };
+async function fetchApplyhome(sidos, months){
+  const since=new Date(); since.setMonth(since.getMonth()-months);
+  const sinceStr=since.toISOString().slice(0,10);
+  const areas=[...new Set(sidos.map(sidoKey))];
+  const homeEmd=nearestEmd(state.center);
+  const inside=addr=>{               // 공급위치 주소 → 법정동 중심 기준 반경 판정
+    const e=findEmd(String(addr||'').replace(/번지|일원|외\s*\d+필지/g,' '));
+    if(!e) return null;
+    const d=haversine(state.center,e);
+    return (d<=state.radius || (homeEmd && e.code===homeEmd.code)) ? {e,d} : null;
+  };
+  const recs=[];
+  const kinds=[
+    {cat:'presale', det:'getAPTLttotPblancDetail', mdl:'getAPTLttotPblancMdl'},
+    {cat:'offisale', det:'getUrbtyOfctlLttotPblancDetail', mdl:'getUrbtyOfctlLttotPblancMdl'},
+  ].filter(k=>state.enabled.has(k.cat));
+  for(const k of kinds){
+    let notices=[];
+    for(const a of areas) notices.push(...await odcloud(k.det,{'SUBSCRPT_AREA_CODE_NM::EQ':a,'RCRIT_PBLANC_DE::GTE':sinceStr}));
+    for(const n of notices){
+      const hit=inside(pick(n,'HSSPLY_ADRES','HSSPLY_ADRES1')); if(!hit) continue;
+      const hm=pick(n,'HOUSE_MANAGE_NO'), pb=pick(n,'PBLANC_NO');
+      const models=await odcloud(k.mdl,{'HOUSE_MANAGE_NO::EQ':hm,'PBLANC_NO::EQ':pb});
+      let idx=0;
+      for(const m of models){
+        const ty=String(pick(m,'HOUSE_TY','TP')||'');
+        const area=+pick(m,'EXCLUSE_AR') || parseFloat(ty) || null;      // APT 주택형 "084.9700A" → 전용 84.97㎡
+        const price=num(pick(m,'LTTOT_TOP_AMOUNT','SUPLY_AMOUNT'));      // 만원 (APT: 최고 분양가)
+        if(!price) continue;
+        const pos=offset(hit.e, 60+25*Math.sqrt(idx), (idx++)*137.5);
+        recs.push({cat:k.cat, name:`${pick(n,'HOUSE_NM')||''} ${ty.replace(/^0+/,'')}`.trim(), addr:pick(n,'HSSPLY_ADRES')||'',
+          area, price, date:pick(n,'RCRIT_PBLANC_DE')||'-', floor:'', lat:pos.lat, lng:pos.lng, dist:hit.d, dongDist:hit.d,
+          approx:true, py:area?price/(area/PY):null, srcKey:'applyhome',
+          kind:k.cat==='presale'?'분양가(최고)':(pick(n,'HOUSE_DTL_SECD_NM','HOUSE_SECD_NM')||'분양가'),
+          use:`공급 ${pick(m,'SUPLY_HSHLDCO')||'-'}세대${pick(n,'MVN_PREARNGE_YM')?` · 입주예정 ${pick(n,'MVN_PREARNGE_YM')}`:''}`});
+      }
+    }
+  }
+  return recs;
+}
+function nearestEmd(p){ let best=null,bd=Infinity; for(const e of EMD_BY.values()){ const d=haversine(p,e); if(d<bd){bd=d;best=e;} } return best; }
+
 /* ---------- OpenStreetMap Nominatim (키 불필요 · 초당 1건 제한 준수) ---------- */
 let nomiLast=0;
 async function nominatim(path, params){
@@ -955,6 +1022,16 @@ async function runReal(centerOverride){
     state.dongs=Object.entries(dpos).filter(([d,p])=>p).map(([d,p])=>({d,dist:haversine(state.center,p),home:d===home})).sort((a,b)=>a.dist-b.dist);
   }
   for(const r of recs){ r.py=r.area?r.price/(r.area/PY):null; r.srcKey='molit'; r.kind='실거래'; }
+
+  // ⑤ 청약홈 분양정보 (한국부동산원) — 최근 분양공고의 주택형별 분양가
+  let ahN=0;
+  if(state.enabled.has('presale')||state.enabled.has('offisale')){
+    try{
+      setStatus('청약홈 분양정보 조회 중…',97);
+      const ah=await fetchApplyhome([...regions.values()].map(r=>r.sido), Math.max(months,36));
+      for(const r of ah){ if(state.enabled.has(r.cat)){ recs.push(r); ahN++; } }
+    }catch(e){ msgs.push(e.message); }
+  }
   state.records=recs.concat(state.records.filter(r=>r.csv));
 
   const warn=[];
@@ -967,7 +1044,7 @@ async function runReal(centerOverride){
   }
   if(msgs.length) warn.push('조회되지 않은 자료:<br>'+msgs.slice(0,5).map(m=>'· '+esc(m)).join('<br>'));
   notice(warn.join('<br><br>'));
-  setStatus(`완료 · ${recs.length.toLocaleString()}건 (수집 ${raw.length.toLocaleString()}건 중, ${sggNames})`);
+  setStatus(`완료 · ${recs.length.toLocaleString()}건 (실거래 수집 ${raw.length.toLocaleString()}건 중, ${sggNames}${ahN?` · 청약홈 분양 ${ahN}개 주택형`:''})`);
   render();
 }
 
@@ -1127,7 +1204,7 @@ function renderCards(){
       <div class="head"><span class="name"><span class="dot" style="background:${c.color}"></span>${c.label}${badge}</span><span class="cnt">${st.n}건</span></div>
       <div class="stat2">
         <span></span><span class="h">최하위</span><span class="h">중위값</span><span class="h">최상위</span>
-        <span class="rl">거래금액</span>
+        <span class="rl">${k==='presale'||k==='offisale'?'분양가':'거래금액'}</span>
         <span class="v eok">${fmtEok(st.min)}</span><span class="v eok med">${fmtEok(st.med)}</span><span class="v eok">${fmtEok(st.max)}</span>
         <span class="rl">${pyLbl}</span>
         <span class="v py">${sp?fmtPy(sp.min)+'원':'-'}</span><span class="v py med">${sp?fmtPy(sp.med)+'원':'-'}</span><span class="v py">${sp?fmtPy(sp.max)+'원':'-'}</span>
