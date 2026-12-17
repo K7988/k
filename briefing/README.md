@@ -33,4 +33,6 @@
 cd briefing/build && python3 gen_MMDD.py && node render.js briefing_YYYY-MM-DD.html ../YYYY-MM-DD_데이터기사_브리핑.pdf /tmp/png
 ```
 
+웹(HTML)판: `python3 make_web.py briefing_YYYY-MM-DD.html ../YYYY-MM-DD_데이터기사_브리핑.html` — 글꼴은 Google Fonts, 화면 폭에 맞춰 축소, 상단 장 바로가기.
+
 `render.js`가 `overflow: []`를 출력해야 한다. 글꼴은 `build/fonts/`(Noto Sans KR · Noto Serif KR · Inter, git 제외)에 둔다.
