@@ -43,8 +43,9 @@ header p{margin:8px 0 0;color:#d8c6b8;max-width:62ch}
 #hint{font-size:18px;font-weight:500;margin:10px 0 0;min-height:2.4em}
 .ok{color:var(--blue)}.hi,.lo{color:var(--red)}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:16px}
-button,select,input,label.file{font:inherit;font-size:16px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:0 16px}
-button,label.file{cursor:pointer;font-weight:500;display:inline-flex;align-items:center}
+button,select,input,label.file,a.btn{font:inherit;font-size:16px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:0 16px}
+a.btn{background:var(--red);color:#fff;border-color:var(--red);text-decoration:none}
+button,label.file,a.btn{cursor:pointer;font-weight:500;display:inline-flex;align-items:center}
 button.main{background:var(--red);color:#fff;border-color:var(--red)}
 button[aria-pressed=true]{background:var(--blue);color:#fff;border-color:var(--blue)}
 :focus-visible{outline:3px solid var(--gold);outline-offset:2px}
@@ -93,6 +94,7 @@ footer{color:var(--mute);font-size:14px}
 <button id="rep" aria-pressed="false">기준음 반복</button>
 </div>
 <p id="msg"></p>
+<p id="go" hidden><a class="btn" href="https://k7988.github.io/k/" target="_blank" rel="noopener">마이크가 되는 페이지에서 열기</a></p>
 </div>
 </div></section>
 
@@ -283,7 +285,7 @@ $('mic').onclick=async()=>{
   stopIn();const c=ac();
   try{
     stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
-  }catch(e){stream=null;msg('이 화면에서는 마이크를 쓸 수 없어요. 마이크 권한을 허용하거나, 녹음 파일을 열거나, 이 페이지를 브라우저에서 직접 여세요.',true);return}
+  }catch(e){stream=null;msg('이 화면에서는 마이크를 쓸 수 없어요. 마이크 권한을 허용하거나, 아래 버튼으로 마이크가 되는 페이지를 여세요.',true);if(location.hostname!=='k7988.github.io')$('go').hidden=false;return}
   an=c.createAnalyser();an.fftSize=4096;src=c.createMediaStreamSource(stream);src.connect(an);
   $('mic').textContent='듣기 멈추기';$('mic').setAttribute('aria-pressed','true');msg('듣는 중… 한 줄씩 뜯어 보세요.');loop();
 };
