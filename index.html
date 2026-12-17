@@ -30,6 +30,15 @@ input,select,textarea,button{font:inherit;font-size:16px;color:inherit;letter-sp
 .btn:hover{border-color:var(--mut)}
 .btn.pri{background:var(--ink);color:var(--paper);border-color:var(--ink)}
 .btn:disabled{opacity:.45;cursor:wait}
+.pg{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:12px;min-height:22px;font-size:13px}
+.pg[hidden]{display:none}
+.pgbar{flex:0 1 520px;min-width:140px;height:10px;border-radius:99px;background:color-mix(in srgb,var(--ink) 9%,transparent);overflow:hidden}
+.pgbar i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#3d6fd1,#1d4fa8);transition:width .25s linear}
+.pg.ok .pgbar i{background:#1f8a4c}.pg.bad .pgbar i{background:var(--L)}
+.pg b{font-variant-numeric:tabular-nums;min-width:3.2em;font-weight:700}
+.pg span{color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.pg:not([hidden])+.st{display:none}
+@media(prefers-reduced-motion:reduce){.pgbar i{transition:none}}
 .bar .st{flex:1 1 auto;font-size:13px;color:var(--mut);min-height:20px}.st.err,.st2.err{color:var(--L)}
 .keys{display:flex;gap:6px;flex-wrap:wrap}
 .keys i{font-style:normal;font-size:12px;padding:3px 10px;border-radius:99px;background:var(--Wt);color:var(--W)}
@@ -175,7 +184,7 @@ details.ap summary{cursor:pointer;font-weight:600;min-height:48px;display:flex;a
   <button id="btnRun" class="btn pri" type="button">분석 실행</button>
   <button id="btnPrint" class="btn" type="button">인쇄·PDF</button>
  </div>
- <div class="in" style="padding-top:0"><div class="st" id="status" role="status" aria-live="polite">지번을 검색하거나 지도를 클릭해 대상지를 정한 뒤 분석을 실행하세요.</div><div class="keys" id="keyState"></div></div>
+ <div class="in" style="padding-top:0"><div class="pg" id="pg" hidden><div class="pgbar" role="progressbar" aria-label="진행률" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="pgFill"></i></div><b id="pgPct">0%</b><span id="pgTxt"></span></div><div class="st" id="status" role="status" aria-live="polite">지번을 검색하거나 지도를 클릭해 대상지를 정한 뒤 분석을 실행하세요.</div><div class="keys" id="keyState"></div></div>
 </div>
 
 <dialog id="dlgKeys">
@@ -503,6 +512,23 @@ if(vwKey()){$('viewSeg').querySelector('[data-v=vw3d]').hidden=false;$('wmsSeg')
 if(nvAvail())$('viewSeg').querySelector('[data-v=naver]').hidden=false;
 
 const status=(t,err)=>{const s=$('status');s.textContent=t;s.classList.toggle('err',!!err)};
+/* ---------- 진행률 막대: 단계별 가중치로 채우고, 기다리는 동안에도 조금씩 차오르게 한다 ---------- */
+const PG={on:false,t:{},shown:0,label:'',timer:0,hideT:0,
+ start(label,tasks){clearTimeout(this.hideT);this.on=true;this.label=label;this.t={};this.shown=0;
+  for(const[k,w,n]of tasks)this.t[k]={w,n,f:0,v:0};const e=$('pg');e.hidden=false;e.classList.remove('ok','bad');this.paint();
+  clearInterval(this.timer);this.timer=setInterval(()=>this.tick(),120)},
+ has(k){return this.on&&k in this.t},
+ set(k,f){const x=this.t[k];if(!this.on||!x)return;x.f=Math.max(x.f,Math.min(1,f));x.v=Math.max(x.v,x.f);this.paint()},
+ add(k,d){const x=this.t[k];if(x)this.set(k,x.f+d)},
+ done(k){this.set(k,1)},
+ tick(){for(const x of Object.values(this.t))if(x.f<1)x.v+=((x.f+(1-x.f)*.88)-x.v)*.025;this.paint()},
+ paint(){const ts=Object.values(this.t),W=ts.reduce((a,x)=>a+x.w,0)||1,p=ts.reduce((a,x)=>a+x.w*Math.min(x.v,1),0)/W*100;
+  this.shown=Math.max(this.shown,Math.min(p,100));const pct=Math.floor(this.shown);
+  $('pgFill').style.width=this.shown+'%';$('pgPct').textContent=pct+'%';document.querySelector('.pgbar').setAttribute('aria-valuenow',pct);
+  const left=ts.filter(x=>x.f<1).map(x=>x.n);$('pgTxt').textContent=`${this.label} · `+(left.length?left.join(', ')+' 진행 중…':'마무리 중…')},
+ finish(ok,msg){if(!this.on)return;for(const x of Object.values(this.t)){x.f=1;x.v=1}this.paint();clearInterval(this.timer);this.on=false;
+  const e=$('pg');e.classList.add(ok===false?'bad':'ok');$('pgTxt').textContent=`${this.label} · ${ok===false?'실패':'완료'}`;
+  this.hideT=setTimeout(()=>{e.hidden=true;if(msg)status(msg,ok===false)},ok===false?1200:700);if(!msg)this.hideT=setTimeout(()=>{e.hidden=true},ok===false?1200:700)}};
 const st2=(id,t,err)=>{const e=$(id);if(!e)return;e.textContent=t;e.classList.toggle('err',!!err)};
 const hav=(a,b,c,d)=>{const R=6371000,r=Math.PI/180,x=(c-a)*r,y=(d-b)*r,h=Math.sin(x/2)**2+Math.cos(a*r)*Math.cos(c*r)*Math.sin(y/2)**2;return 2*R*Math.asin(Math.sqrt(h))};
 const mt=d=>d>=1000?(d/1000).toFixed(1)+'km':Math.round(d)+'m';
@@ -524,9 +550,12 @@ function setPoint(lat,lng,reverse){
  $('ov_pnu').textContent='—';renderPopCompare();
  if(reverse){S.addrText='';reverseGeo(lat,lng)}
  showAddr();
- if(vwKey())loadLand(false);else st2('vwStatus','VWorld 인증키가 없어 토지 정보는 직접 입력합니다.');
- status('대상지가 지정되었습니다. 분석 실행을 누르세요.');save();
-}
+ const own=!PG.on&&vwKey();if(own)PG.start('대상지 정보',[['land',1,'필지·토지 정보']]);
+ status('대상지가 지정되었습니다. 분석 실행을 누르세요.');
+ S.landP=vwKey()?loadLand(false):(st2('vwStatus','VWorld 인증키가 없어 토지 정보는 직접 입력합니다.'),Promise.resolve(false));
+ if(own)S.landP.then(ok=>PG.finish(ok!==false,ok===false?'대상지는 지정했지만 토지 정보를 불러오지 못했습니다. 아래 상태 줄을 확인하세요.':'대상지가 지정되었습니다. 분석 실행을 누르세요.'));
+ save();
+ return S.landP}
 $('radius').addEventListener('change',()=>{updateMap(true);showAddr();save()});
 
 /* ---------- geocoding ---------- */
@@ -538,16 +567,17 @@ async function geocode(){
  const q=$('addr').value.trim();if(!q){status('주소를 입력하세요.',true);return}
  const m=q.match(/^\s*(-?\d{1,2}\.\d+)\s*[, ]\s*(-?\d{2,3}\.\d+)\s*$/);
  if(m){S.addrText='';setPoint(+m[1],+m[2],true);return}
- status('위치를 찾는 중…');$('btnGeo').disabled=true;
+ status('위치를 찾는 중…');$('btnGeo').disabled=true;PG.start('위치 조회',[['geo',35,'주소 검색'],...(vwKey()?[['land',65,'필지·토지 정보']]:[])]);
  try{let hit=null;
   if(nvAvail()){try{const r=await nvService('geocode',{query:q}),a=r?.v2?.addresses?.[0];if(a)hit={lat:+a.y,lng:+a.x,text:a.jibunAddress||a.roadAddress||q}}catch(e){}}
   if(!hit&&vwKey())for(const type of['PARCEL','ROAD']){try{const d=await jsonp(vwUrl(`address?service=address&request=getcoord&version=2.0&crs=epsg:4326&refine=true&simple=false&format=json&type=${type}&address=${encodeURIComponent(q)}`));
    if(d?.response?.status==='OK'){const p=d.response.result.point;hit={lat:+p.y,lng:+p.x,text:d.response.refined?.text||q};break}}catch(e){}}
   if(!hit){const r=await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&countrycodes=kr&limit=1&accept-language=ko&q='+encodeURIComponent(q));const j=await r.json();if(j[0])hit={lat:+j[0].lat,lng:+j[0].lon,text:j[0].display_name,approx:true}}
-  if(!hit){status('주소를 찾지 못했습니다. 지도를 직접 클릭해 대상지를 정하세요.',true);return}
-  S.addrText=hit.text;setPoint(hit.lat,hit.lng,false);
+  if(!hit){PG.finish(false,'주소를 찾지 못했습니다. 지도를 직접 클릭해 대상지를 정하세요.');return}
+  PG.done('geo');S.addrText=hit.text;const lp=setPoint(hit.lat,hit.lng,false);
+  const ok=await lp;PG.finish(ok!==false,hit.approx?null:ok===false?'위치는 찾았지만 토지 정보를 불러오지 못했습니다. 아래 상태 줄을 확인하세요.':'대상지가 지정되었습니다. 분석 실행을 누르세요.');
   if(hit.approx)status('네이버·브이월드 검색이 안 되어 OSM 근사 위치(동 중심일 수 있음)로 잡았습니다. 지도에서 정확한 필지를 클릭해 주세요.',true);
- }catch(e){status('위치 검색 실패: '+e.message+' — 지도를 클릭해 지정할 수 있습니다.',true)}
+ }catch(e){PG.finish(false,'위치 검색 실패: '+e.message+' — 지도를 클릭해 지정할 수 있습니다.')}
  finally{$('btnGeo').disabled=false}
 }
 async function reverseGeo(lat,lng){
@@ -570,7 +600,7 @@ async function loadLand(force){
  try{
   const f=(await vwFeature('LP_PA_CBND_BUBUN',lng,lat,true))[0];if(seq!==landSeq)return false;
   if(!f)throw new Error('이 지점에서 필지를 찾지 못했습니다. 도로·하천 위라면 필지 안쪽을 클릭하세요.');
-  const pp=f.properties||{},pnu=pp.pnu;
+  PG.set('land',.3);const pp=f.properties||{},pnu=pp.pnu;
   if(pp.addr)S.addrText=pp.addr;$('ov_pnu').textContent=pnu||'—';showAddr();
   st2('vwStatus','토지특성·공시지가·토지이용계획을 불러오는 중…');
   const zoneP=(async()=>{for(const ly of['LT_C_UQ111','LT_C_UQ112','LT_C_UQ113','LT_C_UQ114']){try{const z=(await vwFeature(ly,lng,lat))[0]?.properties;if(z?.uname)return z.uname}catch(e){}}return null})();
@@ -578,7 +608,8 @@ async function loadLand(force){
   const chP=vwGet(nedUrl(`getLandCharacteristics?pnu=${pnu}&numOfRows=20&pageNo=1`)).then(d=>arr(d?.landCharacteristicss?.field)).catch(()=>[]);
   const prP=vwGet(nedUrl(`getIndvdLandPriceAttr?pnu=${pnu}&numOfRows=40&pageNo=1`)).then(d=>arr(d?.indvdLandPrices?.field)).catch(()=>[]);
   const usP=vwGet(nedUrl(`getLandUseAttr?pnu=${pnu}&numOfRows=100&pageNo=1`)).then(d=>arr(d?.landUses?.field)).catch(()=>[]);
-  const[zone,gb,chs,prs,uses]=await Promise.all([zoneP,gbP,chP,prP,usP]);if(seq!==landSeq)return false;
+  const tick=x=>x.finally(()=>PG.add('land',.13));
+  const[zone,gb,chs,prs,uses]=await Promise.all([zoneP,gbP,chP,prP,usP].map(tick));if(seq!==landSeq)return false;
   const ch=chs.sort((a,b)=>(+b.stdrYear||0)-(+a.stdrYear||0))[0]||null;
   const byY={};for(const x of prs){const y=+x.stdrYear,v=nz(x.pblntfPclnd);if(y&&v)byY[y]=v}
   if(!Object.keys(byY).length&&pp.jiga)byY[+pp.gosi_year||new Date().getFullYear()]=nz(pp.jiga);
@@ -636,24 +667,24 @@ async function areaStats(cd,year){
  const one=nz(h1?.[0]?.household_cnt),all=nz(ht?.[0]?.household_cnt)||s.hh;s.single=one!=null&&all?one/all*100:null;s.hh=s.hh??all;return s}
 async function loadStats(force){
  if(!S.pt){st2('sgStatus','먼저 대상지를 지정하세요.',true);return false}
- const btn=$('btnSgis');btn.disabled=true;st2('sgStatus','SGIS 연결 중…');
- try{await sgToken();
+ const btn=$('btnSgis');btn.disabled=true;st2('sgStatus','SGIS 연결 중…');const own=!PG.on;if(own)PG.start('인구 통계',[['pop',1,'SGIS 인구 통계']]);
+ try{await sgToken();PG.set('pop',.08);
   const t=await sg('transformation/transcoord.json',{src:4326,dst:5179,posX:S.pt.lng,posY:S.pt.lat});
-  const g=(await sg('addr/rgeocode.json',{x_coor:t.posX,y_coor:t.posY,addr_type:20}))?.[0];if(!g)throw new Error('이 지점의 행정동을 찾지 못했습니다.');
+  const g=(await sg('addr/rgeocode.json',{x_coor:t.posX,y_coor:t.posY,addr_type:20}))?.[0];PG.set('pop',.15);if(!g)throw new Error('이 지점의 행정동을 찾지 못했습니다.');
   const dongCd=g.sido_cd+g.sgg_cd+g.emdong_cd,sggCd=g.sido_cd+g.sgg_cd;
   st2('sgStatus',`${g.sgg_nm} ${g.emdong_nm} 통계를 불러오는 중…`);
   const y0=new Date().getFullYear();let year=null,dong=null;
-  for(let y=y0-1;y>=y0-6&&!dong;y--){dong=await areaStats(dongCd,y);if(dong)year=y}
+  for(let y=y0-1;y>=y0-6&&!dong;y--){dong=await areaStats(dongCd,y);if(dong)year=y;else PG.add('pop',.04)}PG.set('pop',.35);
   if(!dong)throw new Error('최근 6년 안에 이 행정동의 통계가 없습니다.');
-  const sgg=await areaStats(sggCd,year);
+  const sgg=await areaStats(sggCd,year);PG.set('pop',.45);
   st2('sgStatus',`${g.emdong_nm} 연령 구조와 인구 추이를 불러오는 중…`);
-  await areaExtra(dongCd,year,dong);if(sgg)await areaExtra(sggCd,year,sgg);
+  await areaExtra(dongCd,year,dong);PG.set('pop',.72);if(sgg)await areaExtra(sggCd,year,sgg);PG.set('pop',.95);
   S.stats={year,names:{sido:g.sido_nm,sgg:g.sgg_nm,dong:g.emdong_nm},dong,sgg,at:new Date().toLocaleString('ko-KR')};
   const d=S.stats.dong,m={f_dong:g.emdong_nm,f_pop:d.pop,f_old:r1(d.old),f_young:r1(d.young),f_single:r1(d.single),f_chg:r1(d.chg),f_age:r1(d.age),f_dens:d.dens!=null?Math.round(d.dens):'',f_hh:d.hh,f_worker:d.worker};
   for(const id in m){const v=m[id];if(v===''||v==null)continue;if(force||!$(id).value.trim())$(id).value=v}fmtAll();
   renderPopCompare();st2('sgStatus',`국가데이터처 SGIS ${year}년 자료 (${g.sido_nm} ${g.sgg_nm} ${g.emdong_nm})`);markKey('sg',true);
-  if(S.res)renderAll();save();return true;
- }catch(e){st2('sgStatus','SGIS 연동 실패: '+e.message+(e instanceof TypeError?' (네트워크 또는 브라우저 차단. 웹 서버로 열었는지 확인하세요.)':''),true);markKey('sg',false);return false}
+  if(S.res)renderAll();save();if(own)PG.finish(true);else PG.done('pop');return true;
+ }catch(e){if(own)PG.finish(false);else PG.done('pop');st2('sgStatus','SGIS 연동 실패: '+e.message+(e instanceof TypeError?' (네트워크 또는 브라우저 차단. 웹 서버로 열었는지 확인하세요.)':''),true);markKey('sg',false);return false}
  finally{btn.disabled=false}
 }
 function renderPopCompare(){const s=S.stats;$('pc_head').textContent=s?s.names.sgg+' (비교)':'시군구 비교';
@@ -916,12 +947,15 @@ $('fltCat').addEventListener('change',renderFacil);
 async function run(){
  if(!S.pt){status('먼저 지번을 검색하거나 지도를 클릭해 대상지를 정하세요.',true);return}
  const R=+$('radius').value,{lat,lng}=S.pt;$('btnRun').disabled=true;status(`반경 ${mt(R)} 주변 시설을 조회하는 중… (10~40초)`);
- try{const sgP=(!S.stats&&sgKey()&&sgSec())?loadStats(false):null;
-  const[d,rd]=await Promise.all([overpass(query(lat,lng,R)),overpass(regQuery(lat,lng)).catch(()=>null)]);if(sgP)await sgP;
-  S.res=process(d,lat,lng,R,processReg(rd,lat,lng));S.res.hot=hotspot(S.res);renderAll();
+ const needPop=!S.stats&&sgKey()&&sgSec();
+ PG.start('분석',[['poi',45,`반경 ${mt(R)} 주변 시설`],['reg',15,'광역 거점'],...(needPop?[['pop',30,'인구 통계']]:[]),['calc',10,'지표 계산·그래프']]);
+ try{const sgP=needPop?loadStats(false):null;
+  const[d,rd]=await Promise.all([overpass(query(lat,lng,R)).then(x=>{PG.done('poi');return x}),overpass(regQuery(lat,lng)).catch(()=>null).then(x=>{PG.done('reg');return x})]);if(sgP)await sgP;
+  PG.set('calc',.3);await new Promise(f=>setTimeout(f,30));
+  S.res=process(d,lat,lng,R,processReg(rd,lat,lng));PG.set('calc',.6);S.res.hot=hotspot(S.res);renderAll();PG.finish(true);
   status(`분석 완료 · 시설 ${S.res.items.length}곳, 간선도로 ${S.res.roads.length}개`+(S.land?' · 토지 정보 반영':'')+(S.stats?` · 인구 통계 ${S.stats.year}년 반영`:''));
   $('ch2').scrollIntoView();save()}
- catch(e){status('주변 시설 조회 실패: '+e.message+'. 잠시 후 다시 시도하거나 반경을 줄여 보세요.',true)}
+ catch(e){PG.finish(false,'주변 시설 조회 실패: '+e.message+'. 잠시 후 다시 시도하거나 반경을 줄여 보세요.')}
  finally{$('btnRun').disabled=false}
 }
 
