@@ -169,9 +169,28 @@ footer{margin:60px 0 0;padding:20px 0 40px;border-top:6px solid var(--line);font
     <div><label for="f_single">1인가구 비율 (%)</label><input id="f_single" inputmode="decimal"></div>
     <div><label for="f_chg">5년 인구증감률 (%)</label><input id="f_chg" inputmode="decimal" placeholder="감소는 음수"></div>
    </div>
+   <div class="row f">
+    <div><label for="f_age">평균연령 (세)</label><input id="f_age" inputmode="decimal"></div>
+    <div><label for="f_dens">인구밀도 (명/㎢)</label><input id="f_dens" inputmode="numeric"></div>
+   </div>
+   <div class="row f">
+    <div><label for="f_hh">가구수</label><input id="f_hh" inputmode="numeric"></div>
+    <div><label for="f_worker">종사자수 (명)</label><input id="f_worker" inputmode="numeric"></div>
+   </div>
+   <details class="noprint">
+    <summary>SGIS 인증키 (인구 통계 자동 연동)</summary>
+    <div class="row f" style="margin-top:10px">
+     <div><label for="sgkey">서비스 ID (consumer_key)</label><input id="sgkey" type="password" autocomplete="off"></div>
+     <div><label for="sgsec">보안 Key (consumer_secret)</label><input id="sgsec" type="password" autocomplete="off"></div>
+    </div>
+    <p class="hint">이 브라우저에만 저장됩니다. 발급: <a href="https://sgis.kostat.go.kr/developer/" target="_blank" rel="noopener">SGIS 개발지원센터</a>에서 회원가입 후 서비스(인증키)를 신청합니다. 키를 넣어 두면 분석을 실행할 때 비어 있는 칸만 자동으로 채웁니다.</p>
+   </details>
+   <button id="btnSgis" type="button" class="go noprint" style="width:100%">SGIS에서 인구 통계 불러오기</button>
+   <div id="sgStatus" class="status noprint" role="status" aria-live="polite">SGIS 인증키를 넣고 지점을 지정한 뒤 불러오세요. 키가 없으면 직접 입력해도 됩니다.</div>
    <p class="src">확인처: <a href="https://sgis.kostat.go.kr" target="_blank" rel="noopener">SGIS 통계지리정보서비스</a>, <a href="https://kosis.kr" target="_blank" rel="noopener">KOSIS 국가통계포털</a>, 행정안전부 주민등록 인구통계</p>
   </div>
  </div>
+ <div id="sgBody"></div>
  <datalist id="jimoks"><option>대</option><option>전</option><option>답</option><option>임야</option><option>잡종지</option><option>주차장</option><option>공장용지</option><option>학교용지</option><option>도로</option><option>공원</option><option>종교용지</option></datalist>
  <datalist id="zones"><option>제1종전용주거지역</option><option>제2종전용주거지역</option><option>제1종일반주거지역</option><option>제2종일반주거지역</option><option>제3종일반주거지역</option><option>준주거지역</option><option>중심상업지역</option><option>일반상업지역</option><option>근린상업지역</option><option>유통상업지역</option><option>전용공업지역</option><option>일반공업지역</option><option>준공업지역</option><option>보전녹지지역</option><option>생산녹지지역</option><option>자연녹지지역</option><option>계획관리지역</option><option>생산관리지역</option><option>보전관리지역</option><option>농림지역</option><option>자연환경보전지역</option></datalist>
 </section>
@@ -272,7 +291,7 @@ const AX_H=['교육','문화·예술','복지·의료','역사·장소성','공�
 const AX_L=['대중교통','도로 접근','생활편의','상업 활력','녹지·쾌적','기능 혼합'];
 const LU={residential:'주거',commercial:'상업',retail:'판매',industrial:'공업',education:'교육',religious:'종교',cemetery:'묘지',grass:'초지',forest:'산림',farmland:'농지',meadow:'초지',construction:'공사',railway:'철도',military:'군사',recreation_ground:'여가',garages:'차고',brownfield:'유휴지',greenfield:'개발예정지',institutional:'공공기관',orchard:'과수원'};
 
-const S={pt:null,res:null,parcel:null,addrText:'',autoSwot:{}};
+const S={pt:null,res:null,parcel:null,addrText:'',autoSwot:{},stats:null};
 
 /* ---------- map ---------- */
 const map=L.map('map').setView([37.5665,126.978],14);
@@ -289,7 +308,7 @@ const status=(t,err)=>{const s=$('status');s.textContent=t;s.classList.toggle('e
 const hav=(a,b,c,d)=>{const R=6371000,r=Math.PI/180,x=(c-a)*r,y=(d-b)*r,h=Math.sin(x/2)**2+Math.cos(a*r)*Math.cos(c*r)*Math.sin(y/2)**2;return 2*R*Math.asin(Math.sqrt(h))};
 
 function setPoint(lat,lng,reverse){
- S.pt={lat,lng};S.res=null;
+ S.pt={lat,lng};S.res=null;S.stats=null;if($('sgBody'))$('sgBody').innerHTML='';
  const icon=L.divIcon({className:'pin'});
  if(pin)pin.setLatLng([lat,lng]);else pin=L.marker([lat,lng],{icon,keyboard:false}).addTo(map);
  const R=+$('radius').value;
@@ -468,6 +487,18 @@ function insights(r){
  if(old==null&&young==null&&single==null&&chg==null)A('N','H','기초 정보에 인구 지표(고령·유소년·1인가구 비율, 인구증감률)를 넣으면 인구 구조에 따른 시사점이 추가된다.');
  const cv=c.civic.near;if(cv&&cv.d<=500)A('S','H',`공공·행정 기관(${nm(cv,'civic')})이 ${mt(cv.d)} 거리로 공공 서비스 접근성이 좋다.`);
  if(c.relig.count>=3)A('O','H',`종교시설 ${c.relig.count}곳이 지역 공동체 네트워크 역할을 한다. 다만 주말 주차·소음 갈등 관리가 필요하다.`);
+ const st=S.stats;
+ if(st){const d=st.dong,g=st.sgg,dn=st.names.dong,gn=st.names.sgg;
+  if(g&&d.old!=null&&g.old!=null&&d.old-g.old>=5)A('T','H',`${dn}의 고령인구 비율(${r1(d.old)}%)이 ${gn} 평균(${r1(g.old)}%)보다 ${r1(d.old-g.old)}%p 높다. 고령층 중심의 생활 서비스를 우선 검토한다.`);
+  if(g&&d.old!=null&&g.old!=null&&g.old-d.old>=5)A('O','H',`${dn}의 고령인구 비율이 ${gn} 평균보다 ${r1(g.old-d.old)}%p 낮은 상대적으로 젊은 동네다.`);
+  if(g&&d.single!=null&&g.single!=null&&d.single-g.single>=5)A('O','H',`1인가구 비율(${r1(d.single)}%)이 ${gn} 평균보다 ${r1(d.single-g.single)}%p 높아 같은 구 안에서도 1인가구가 특히 몰린 곳이다.`);
+  if(g&&d.young!=null&&g.young!=null&&d.young-g.young>=3)A('O','H',`유소년 비율이 ${gn} 평균보다 ${r1(d.young-g.young)}%p 높은 양육 가구 밀집 지역이다.`);
+  if(d.age!=null&&d.age<=40)A('O','H',`평균연령 ${r1(d.age)}세의 젊은 인구층이다. 문화·여가·창업 공간 수요가 있다.`);
+  if(d.worker!=null&&d.pop){const k=d.worker/d.pop;
+   if(k>=1)A('S','L',`종사자 ${fmt(d.worker)}명이 거주 인구(${fmt(d.pop)}명)보다 많은 업무·상업 중심지다. 주간 인구와 직장인 수요가 두텁다.`);
+   else if(k<0.2&&/상업|복합/.test($('purpose').value))A('W','L',`종사자가 거주 인구의 ${Math.round(k*100)}% 수준이라 주간 인구가 적다. 상업 수요는 거주민에게 의존한다.`)}
+  if(d.dens!=null){if(d.dens>=20000)A('S','L',`인구밀도 ${fmt(d.dens)}명/㎢로 배후 수요가 두텁다.`);else if(d.dens<2000)A('W','L',`인구밀도 ${fmt(d.dens)}명/㎢로 배후 수요가 얇다.`)}
+ }
  if(c.health.near&&c.health.near.d>800)A('W','H',`가까운 의료시설이 ${mt(c.health.near.d)} 거리로 의료 접근성이 떨어진다.`);
  if(!c.health.count)A('W','H','반경 안에 의료시설이 없다.');
  return o;
@@ -554,12 +585,90 @@ $('fltCat').innerHTML='<option value="">전체</option>'+CATS.map(c=>`<option va
 $('fltCat').addEventListener('change',renderFacil);
 function renderAll(){renderResult();renderInsights();fillSwot(false);renderMap();renderFacil();}
 
+/* ---------- SGIS 인구 통계 ---------- */
+const SG='https://sgisapi.kostat.go.kr/OpenAPI3/';let sgTok=null,sgExp=0;
+const sgStatus=(t,err)=>{const e=$('sgStatus');e.textContent=t;e.classList.toggle('err',!!err)};
+const nz=x=>{const n=parseFloat(String(x??'').replace(/,/g,''));return isFinite(n)?n:null};
+async function sgRaw(path,params){const u=new URL(SG+path);for(const k in params)u.searchParams.set(k,params[k]);
+ const r=await fetch(u);if(!r.ok)throw new Error('HTTP '+r.status);const j=await r.json();
+ if(j.errCd!=null&&+j.errCd!==0)throw Object.assign(new Error(j.errMsg||('SGIS 오류 '+j.errCd)),{code:+j.errCd});return j.result}
+async function sgToken(force){
+ if(!force&&sgTok&&Date.now()<sgExp)return sgTok;
+ const k=$('sgkey').value.trim(),c=$('sgsec').value.trim();if(!k||!c)throw new Error('SGIS 서비스 ID와 보안 Key를 입력하세요.');
+ const r=await sgRaw('auth/authentication.json',{consumer_key:k,consumer_secret:c});sgTok=r.accessToken;sgExp=Date.now()+3.5*3600e3;return sgTok}
+async function sg(path,params){try{return await sgRaw(path,{...params,accessToken:await sgToken()})}
+ catch(e){if(e.code===-401)return sgRaw(path,{...params,accessToken:await sgToken(true)});throw e}}
+const sgTry=async(path,params)=>{try{return await sg(path,params)}catch(e){if(e.code===-100)return null;throw e}};
+function popStats(p){
+ if(!p)return null;const o=nz(p.oldage_suprt_per),j=nz(p.juv_suprt_per),base=100+(o||0)+(j||0);
+ return {pop:nz(p.tot_ppltn),age:nz(p.avg_age),dens:nz(p.ppltn_dnsty),agi:nz(p.aged_child_idx),
+  old:o!=null?o/base*100:null,young:j!=null?j/base*100:null,hh:nz(p.tot_family),fm:nz(p.avg_fmember_cnt),
+  house:nz(p.tot_house),corp:nz(p.corp_cnt),worker:nz(p.employee_cnt)}}
+async function areaStats(cd,year){
+ const [p,p5,h1,ht]=await Promise.all([
+  sgTry('stats/population.json',{year,adm_cd:cd,low_search:0}),
+  sgTry('stats/population.json',{year:year-5,adm_cd:cd,low_search:0}),
+  sgTry('stats/household.json',{year,adm_cd:cd,low_search:0,household_type:'A0'}),
+  sgTry('stats/household.json',{year,adm_cd:cd,low_search:0})]);
+ const s=popStats(p?.[0]);if(!s)return null;
+ const prev=nz(p5?.[0]?.tot_ppltn);s.pop5=prev;s.chg=prev&&s.pop?(s.pop/prev-1)*100:null;
+ const one=nz(h1?.[0]?.household_cnt),all=nz(ht?.[0]?.household_cnt)||s.hh;s.single=one!=null&&all?one/all*100:null;s.hh=s.hh??all;
+ return s}
+async function loadStats(force){
+ if(!S.pt){sgStatus('먼저 대상지를 지정하세요.',true);return false}
+ const btn=$('btnSgis');btn.disabled=true;sgStatus('SGIS 인증 중…');
+ try{
+  await sgToken();
+  sgStatus('행정동을 찾는 중…');
+  const t=await sg('transformation/transcoord.json',{src:4326,dst:5179,posX:S.pt.lng,posY:S.pt.lat});
+  const g=(await sg('addr/rgeocode.json',{x_coor:t.posX,y_coor:t.posY,addr_type:20}))?.[0];
+  if(!g)throw new Error('이 지점의 행정동을 찾지 못했습니다.');
+  const dongCd=g.sido_cd+g.sgg_cd+g.emdong_cd,sggCd=g.sido_cd+g.sgg_cd;
+  sgStatus(`${g.sido_nm} ${g.sgg_nm} ${g.emdong_nm} 통계를 불러오는 중…`);
+  const y0=new Date().getFullYear();let year=null,dong=null;
+  for(let y=y0-1;y>=y0-6&&!dong;y--){dong=await areaStats(dongCd,y);if(dong)year=y}
+  if(!dong)throw new Error('최근 6년 안에 이 행정동의 통계가 없습니다.');
+  const sgg=await areaStats(sggCd,year);
+  S.stats={year,dongCd,sggCd,names:{sido:g.sido_nm,sgg:g.sgg_nm,dong:g.emdong_nm},dong,sgg,at:new Date().toLocaleString('ko-KR')};
+  fillStats(force);renderStats();
+  sgStatus(`${g.sgg_nm} ${g.emdong_nm} ${year}년 통계를 불러왔습니다.`);
+  if(S.res){renderInsights();fillSwot(false)}save();return true;
+ }catch(e){sgStatus('SGIS 연동 실패: '+e.message+(e instanceof TypeError?' (네트워크 또는 브라우저 차단. 웹 서버로 열었는지 확인하세요.)':''),true);return false}
+ finally{btn.disabled=false}
+}
+const r1=x=>x==null?'':String(Math.round(x*10)/10);
+function fillStats(force){
+ const s=S.stats;if(!s)return;const d=s.dong;
+ const m={f_dong:s.names.dong,f_pop:d.pop,f_old:r1(d.old),f_young:r1(d.young),f_single:r1(d.single),f_chg:r1(d.chg),f_age:r1(d.age),f_dens:d.dens!=null?Math.round(d.dens):'',f_hh:d.hh,f_worker:d.worker};
+ for(const id in m){const val=m[id];if(val===''||val==null)continue;if(force||!$(id).value.trim())$(id).value=val}
+}
+const fmt=(x,dp=0)=>x==null?'—':(Math.round(x*10**dp)/10**dp).toLocaleString('ko-KR',{minimumFractionDigits:dp,maximumFractionDigits:dp});
+const STAT_ROWS=[['총인구','pop','명',0],['5년 전 인구','pop5','명',0],['5년 인구증감률','chg','%',1],['평균연령','age','세',1],['인구밀도','dens','명/㎢',0],['고령인구 비율','old','%',1],['유소년 비율','young','%',1],['노령화지수','agi','',1],['가구수','hh','가구',0],['평균 가구원수','fm','명',2],['1인가구 비율','single','%',1],['주택수','house','호',0],['사업체수','corp','개',0],['종사자수','worker','명',0]];
+const fu=(x,u,dp)=>x==null?'—':fmt(x,dp)+(u?(u==='%'?'%':' '+u):'');
+function renderStats(){
+ const s=S.stats,el=$('sgBody');if(!s){el.innerHTML='';return}
+ const cmp=new Set(['chg','age','old','young','agi','fm','single']);
+ const diff=(a,b,u,dp)=>a==null||b==null?'—':(a-b>=0?'+':'')+fmt(a-b,dp)+(u==='%'?'%p':'');
+ const mx=Math.max(s.dong.old||0,s.sgg?.old||0,s.dong.young||0,s.sgg?.young||0,1);
+ const bar=(lbl,v,c)=>`<li><span>${esc(lbl)}</span><i><s style="width:${(v||0)/mx*100}%;background:${c}"></s></i><em>${fmt(v,1)}</em></li>`;
+ el.innerHTML=`<h3>인구 통계 (SGIS ${s.year}년 · ${esc(s.names.sido)} ${esc(s.names.sgg)} ${esc(s.names.dong)})</h3>
+ <div class="grid g2"><div class="scroll"><table class="stack"><thead><tr><th>지표</th><th>${esc(s.names.dong)}</th><th>${esc(s.names.sgg)}</th><th>차이</th></tr></thead><tbody>
+ ${STAT_ROWS.map(([l,k,u,dp])=>`<tr><td>${l}</td><td class="n">${fu(s.dong[k],u,dp)}</td><td class="n">${s.sgg?fu(s.sgg[k],u,dp):'—'}</td><td class="n">${cmp.has(k)&&s.sgg?diff(s.dong[k],s.sgg[k],u,dp):''}</td></tr>`).join('')}
+ </tbody></table></div>
+ <div class="lens" style="align-self:start"><h3>연령 구조 비교 (%)</h3><ul class="bars">
+ ${bar(s.names.dong+' 고령',s.dong.old,'#0a5cff')}${bar(s.names.sgg+' 고령',s.sgg?.old,'#9db8f5')}${bar(s.names.dong+' 유소년',s.dong.young,'#e4002b')}${bar(s.names.sgg+' 유소년',s.sgg?.young,'#f2a0b0')}
+ </ul><p class="src">비율은 SGIS 노년·유년 부양비로 계산했습니다. 1인가구 비율은 1인가구 수를 일반가구 수로 나눈 값입니다. 행정동 경계가 바뀐 곳은 5년 전 값이 비어 있을 수 있습니다.</p></div></div>
+ <p class="src">출처: 통계청 SGIS OpenAPI (인구주택총조사·전국사업체조사 기반) · 조회 ${esc(s.at)}</p>`;
+}
+$('btnSgis').addEventListener('click',()=>loadStats(true));
+
 async function run(){
  if(!S.pt){status('먼저 지번을 검색하거나 지도를 클릭해 지점을 정하세요.',true);return}
  const R=+$('radius').value,{lat,lng}=S.pt;
  $('btnRun').disabled=true;status(`반경 ${mt(R)} 주변 시설을 조회하는 중… (10~40초)`);
- try{const d=await overpass(query(lat,lng,R));S.res=process(d,lat,lng,R);renderAll();
-  status(`분석 완료: 시설 ${S.res.items.length}곳, 간선도로 ${S.res.roads.length}개.`);$('result').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});save()}
+ try{const sgP=(!S.stats&&$('sgkey').value.trim()&&$('sgsec').value.trim())?loadStats(false):null;
+  const d=await overpass(query(lat,lng,R));if(sgP)await sgP;S.res=process(d,lat,lng,R);renderAll();
+  status(`분석 완료: 시설 ${S.res.items.length}곳, 간선도로 ${S.res.roads.length}개.`+(S.stats?` 인구 통계 ${S.stats.year}년 반영.`:''));$('result').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});save()}
  catch(e){status('주변 시설 조회 실패: '+e.message+'. 잠시 후 다시 시도하거나 반경을 줄여 보세요.',true)}
  finally{$('btnRun').disabled=false}
 }
@@ -575,8 +684,11 @@ function report(){
  if(r)P(`- 분석 일시: ${r.at}`);P('');
  P('## 1. 기초 정보');
  P(`| 항목 | 값 |`);P(`|---|---|`);
- [['지목','f_jimok'],['면적(㎡)','f_area'],['용도지역','f_zone'],['개별공시지가(원/㎡)','f_price'],['현황 이용','f_use'],['행정동','f_dong'],['총인구','f_pop'],['고령인구 비율(%)','f_old'],['유소년 비율(%)','f_young'],['1인가구 비율(%)','f_single'],['5년 인구증감률(%)','f_chg']].forEach(([a,b])=>P(`| ${a} | ${v(b)||'-'} |`));
+ [['지목','f_jimok'],['면적(㎡)','f_area'],['용도지역','f_zone'],['개별공시지가(원/㎡)','f_price'],['현황 이용','f_use'],['행정동','f_dong'],['총인구','f_pop'],['평균연령(세)','f_age'],['인구밀도(명/㎢)','f_dens'],['가구수','f_hh'],['종사자수','f_worker'],['고령인구 비율(%)','f_old'],['유소년 비율(%)','f_young'],['1인가구 비율(%)','f_single'],['5년 인구증감률(%)','f_chg']].forEach(([a,b])=>P(`| ${a} | ${v(b)||'-'} |`));
  P('');
+ const st=S.stats;
+ if(st){P(`### 인구 통계 (SGIS ${st.year}년, ${st.names.sido} ${st.names.sgg} ${st.names.dong})`);P(`| 지표 | ${st.names.dong} | ${st.names.sgg} |`);P('|---|---|---|');
+  STAT_ROWS.forEach(([l,k,u,dp])=>P(`| ${l} | ${fu(st.dong[k],u,dp)} | ${st.sgg?fu(st.sgg[k],u,dp):'-'} |`));P('');P('출처: 통계청 SGIS OpenAPI');P('')}
  if(r){
   P('## 2. 종합 진단');synth(r).forEach(s=>P('- '+s));P('');
   P('## 3. 입지환경 분석');P(`종합 ${r.avgL}점`);P('');P('| 축 | 점수 |');P('|---|---|');AX_L.forEach((a,i)=>P(`| ${a} | ${r.sL[i]} |`));P('');
@@ -601,16 +713,17 @@ $('btnMd').addEventListener('click',()=>{const t=report();$('report').value=t;dl
 $('btnPrint').addEventListener('click',()=>{try{window.print()}catch(e){}});
 
 /* ---------- save / load ---------- */
-const FIELDS=['addr','radius','purpose','f_jimok','f_area','f_zone','f_price','f_use','f_dong','f_pop','f_old','f_young','f_single','f_chg','sw_S','sw_W','sw_O','sw_T','m_access','m_view','m_dev','m_place','m_comm','m_issue'];
-const snap=()=>({v:1,fields:Object.fromEntries(FIELDS.map(f=>[f,$(f).value])),pt:S.pt,addrText:S.addrText,autoSwot:S.autoSwot});
-function save(){try{localStorage.setItem(KEY,JSON.stringify(snap()));localStorage.setItem(KEY+'-k',$('vwkey').value)}catch(e){}}
+const FIELDS=['addr','radius','purpose','f_jimok','f_area','f_zone','f_price','f_use','f_dong','f_pop','f_old','f_young','f_single','f_chg','f_age','f_dens','f_hh','f_worker','sw_S','sw_W','sw_O','sw_T','m_access','m_view','m_dev','m_place','m_comm','m_issue'];
+const snap=()=>({v:1,fields:Object.fromEntries(FIELDS.map(f=>[f,$(f).value])),pt:S.pt,addrText:S.addrText,autoSwot:S.autoSwot,stats:S.stats});
+function save(){try{localStorage.setItem(KEY,JSON.stringify(snap()));localStorage.setItem(KEY+'-k',$('vwkey').value);localStorage.setItem(KEY+'-sg',JSON.stringify([$('sgkey').value,$('sgsec').value]))}catch(e){}}
 function apply(d,runIt){
  if(!d)return;for(const f of FIELDS)if(d.fields?.[f]!=null)$(f).value=d.fields[f];
  S.autoSwot=d.autoSwot||{};S.addrText=d.addrText||'';
- if(d.pt){setPoint(d.pt.lat,d.pt.lng,false);if(runIt)run()}
+ if(d.pt){setPoint(d.pt.lat,d.pt.lng,false);S.stats=d.stats||null;renderStats();if(runIt)run()}
 }
 let t0;document.addEventListener('input',e=>{if(e.target.id==='fileLoad')return;clearTimeout(t0);t0=setTimeout(save,400)});
 $('vwkey').addEventListener('change',()=>{addVworldBase();save()});
+['sgkey','sgsec'].forEach(id=>$(id).addEventListener('change',()=>{sgTok=null;save()}));
 $('btnSave').addEventListener('click',()=>dl(fname('json'),JSON.stringify(snap(),null,1),'application/json'));
 $('btnLoad').addEventListener('click',()=>$('fileLoad').click());
 $('fileLoad').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{apply(JSON.parse(await f.text()),true);status('프로젝트를 불러왔습니다. 주변 시설을 다시 조회합니다.')}catch(err){status('파일을 읽지 못했습니다: '+err.message,true)}e.target.value=''});
@@ -619,9 +732,9 @@ $('addr').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();
 $('btnRun').addEventListener('click',run);
 $('btnSwot').addEventListener('click',()=>fillSwot(true));
 $('purpose').addEventListener('change',()=>{if(S.res){renderInsights();fillSwot(false)}});
-['f_old','f_young','f_single','f_chg','f_zone'].forEach(id=>$(id).addEventListener('change',()=>{if(S.res){renderInsights();fillSwot(false)}}));
+['f_old','f_young','f_single','f_chg','f_zone','f_dens','f_worker'].forEach(id=>$(id).addEventListener('change',()=>{if(S.res){renderInsights();fillSwot(false)}}));
 
-try{$('vwkey').value=localStorage.getItem(KEY+'-k')||'';addVworldBase();apply(JSON.parse(localStorage.getItem(KEY)||'null'),false)}catch(e){}
+try{$('vwkey').value=localStorage.getItem(KEY+'-k')||'';const sk=JSON.parse(localStorage.getItem(KEY+'-sg')||'[]');$('sgkey').value=sk[0]||'';$('sgsec').value=sk[1]||'';addVworldBase();apply(JSON.parse(localStorage.getItem(KEY)||'null'),false)}catch(e){}
 }
 </script>
 </body>
