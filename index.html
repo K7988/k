@@ -62,7 +62,8 @@ svg.radar{width:100%;height:auto;display:block;max-width:420px;margin:0 auto}
 .bars li{display:grid;grid-template-columns:7.5em minmax(0,1fr) 2.5em;gap:8px;align-items:center;font-size:14px;margin:6px 0}
 .bars i{display:block;height:12px;background:var(--soft)}.bars i s{display:block;height:100%;text-decoration:none}
 .lens.h .bars s{background:var(--blue)}.lens.l .bars s{background:var(--red)}
-.bars em{font-style:normal;text-align:right;font-weight:700}
+.bars em{font-style:normal;text-align:right;font-weight:700;white-space:nowrap}
+.bars.wide li{grid-template-columns:4em minmax(0,1fr) 4.5em}
 table{border-collapse:collapse;width:100%;font-size:14px}
 th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
 th{border-bottom:2px solid var(--line);font-weight:700}
@@ -122,8 +123,8 @@ footer{margin:60px 0 0;padding:20px 0 40px;border-top:6px solid var(--line);font
      <select id="purpose"><option>주거</option><option>상업·업무</option><option>공공·문화시설</option><option>복지·의료시설</option><option>교육시설</option><option selected>복합개발</option><option>기타</option></select></div>
    </div>
    <div class="f"><label>지정 좌표</label><div id="coord" class="status">지정 전</div></div>
-   <details>
-    <summary>VWorld API 키 (선택)</summary>
+   <details id="vwBox">
+    <summary>VWorld 인증키 (지번 검색·필지·토지 정보 연동)</summary>
     <div class="f" style="margin-top:10px">
      <label for="vwkey">VWorld 인증키</label>
      <input id="vwkey" type="password" autocomplete="off" placeholder="vworld.kr에서 발급한 키">
@@ -153,6 +154,12 @@ footer{margin:60px 0 0;padding:20px 0 40px;border-top:6px solid var(--line);font
     <div><label for="f_price">개별공시지가 (원/㎡)</label><input id="f_price" inputmode="numeric" placeholder="예: 8500000"></div>
    </div>
    <div class="f"><label for="f_use">현황 이용</label><input id="f_use" placeholder="예: 노후 단독주택, 나대지, 주차장"></div>
+   <div class="row f">
+    <div><label for="f_road">도로 접면</label><input id="f_road" placeholder="예: 중로각지, 세로(가), 맹지"></div>
+    <div><label for="f_terrain">지형 (높이·형상)</label><input id="f_terrain" placeholder="예: 평지 · 가로장방"></div>
+   </div>
+   <button id="btnVw" type="button" class="go noprint" style="width:100%">VWorld에서 토지 정보 불러오기</button>
+   <div id="vwStatus" class="status noprint" role="status" aria-live="polite">대상지 지정 칸의 VWorld 인증키를 넣으면 필지·토지특성·공시지가 추이·토지이용계획을 불러옵니다.</div>
    <p class="src">확인처: <a href="https://www.eum.go.kr" target="_blank" rel="noopener">토지이음</a> (용도지역·규제), <a href="https://www.realtyprice.kr" target="_blank" rel="noopener">부동산공시가격알리미</a> (공시지가)</p>
   </div>
   <div>
@@ -190,6 +197,7 @@ footer{margin:60px 0 0;padding:20px 0 40px;border-top:6px solid var(--line);font
    <p class="src">확인처: <a href="https://sgis.kostat.go.kr" target="_blank" rel="noopener">SGIS 통계지리정보서비스</a>, <a href="https://kosis.kr" target="_blank" rel="noopener">KOSIS 국가통계포털</a>, 행정안전부 주민등록 인구통계</p>
   </div>
  </div>
+ <div id="vwBody"></div>
  <div id="sgBody"></div>
  <datalist id="jimoks"><option>대</option><option>전</option><option>답</option><option>임야</option><option>잡종지</option><option>주차장</option><option>공장용지</option><option>학교용지</option><option>도로</option><option>공원</option><option>종교용지</option></datalist>
  <datalist id="zones"><option>제1종전용주거지역</option><option>제2종전용주거지역</option><option>제1종일반주거지역</option><option>제2종일반주거지역</option><option>제3종일반주거지역</option><option>준주거지역</option><option>중심상업지역</option><option>일반상업지역</option><option>근린상업지역</option><option>유통상업지역</option><option>전용공업지역</option><option>일반공업지역</option><option>준공업지역</option><option>보전녹지지역</option><option>생산녹지지역</option><option>자연녹지지역</option><option>계획관리지역</option><option>생산관리지역</option><option>보전관리지역</option><option>농림지역</option><option>자연환경보전지역</option></datalist>
@@ -291,7 +299,7 @@ const AX_H=['교육','문화·예술','복지·의료','역사·장소성','공�
 const AX_L=['대중교통','도로 접근','생활편의','상업 활력','녹지·쾌적','기능 혼합'];
 const LU={residential:'주거',commercial:'상업',retail:'판매',industrial:'공업',education:'교육',religious:'종교',cemetery:'묘지',grass:'초지',forest:'산림',farmland:'농지',meadow:'초지',construction:'공사',railway:'철도',military:'군사',recreation_ground:'여가',garages:'차고',brownfield:'유휴지',greenfield:'개발예정지',institutional:'공공기관',orchard:'과수원'};
 
-const S={pt:null,res:null,parcel:null,addrText:'',autoSwot:{},stats:null};
+const S={pt:null,res:null,parcel:null,addrText:'',autoSwot:{},stats:null,land:null};
 
 /* ---------- map ---------- */
 const map=L.map('map').setView([37.5665,126.978],14);
@@ -302,13 +310,17 @@ map.on('click',e=>setPoint(e.latlng.lat,e.latlng.lng,true));
 function addVworldBase(){const k=$('vwkey').value.trim();if(!k||vwBase)return;
  vwBase=L.tileLayer(`https://api.vworld.kr/req/wmts/1.0.0/${encodeURIComponent(k)}/Base/{z}/{y}/{x}.png`,{maxZoom:19,attribution:'VWorld'});
  const sat=L.tileLayer(`https://api.vworld.kr/req/wmts/1.0.0/${encodeURIComponent(k)}/Satellite/{z}/{y}/{x}.jpeg`,{maxZoom:19,attribution:'VWorld'});
- layerCtl.addBaseLayer(vwBase,'VWorld 배경지도');layerCtl.addBaseLayer(sat,'VWorld 항공사진');}
+ layerCtl.addBaseLayer(vwBase,'VWorld 배경지도');layerCtl.addBaseLayer(sat,'VWorld 항공사진');
+ const wms=(layers,styles,minZoom)=>L.tileLayer.wms('https://api.vworld.kr/req/wms?',{layers,styles,format:'image/png',transparent:true,version:'1.3.0',minZoom,maxZoom:19,key:k,domain:location.hostname||'localhost',attribution:'VWorld'});
+ layerCtl.addOverlay(wms('lp_pa_cbnd_bubun,lp_pa_cbnd_bonbun','lp_pa_cbnd_bubun_line,lp_pa_cbnd_bonbun_line',15),'VWorld 지적도');
+ layerCtl.addOverlay(wms('lt_c_uq111','lt_c_uq111',12),'VWorld 용도지역');
+ layerCtl.addOverlay(wms('lt_c_ud801','lt_c_ud801',10),'VWorld 개발제한구역');}
 
 const status=(t,err)=>{const s=$('status');s.textContent=t;s.classList.toggle('err',!!err)};
 const hav=(a,b,c,d)=>{const R=6371000,r=Math.PI/180,x=(c-a)*r,y=(d-b)*r,h=Math.sin(x/2)**2+Math.cos(a*r)*Math.cos(c*r)*Math.sin(y/2)**2;return 2*R*Math.asin(Math.sqrt(h))};
 
 function setPoint(lat,lng,reverse){
- S.pt={lat,lng};S.res=null;S.stats=null;if($('sgBody'))$('sgBody').innerHTML='';
+ S.pt={lat,lng};S.res=null;S.stats=null;S.land=null;if($('sgBody'))$('sgBody').innerHTML='';if($('vwBody'))$('vwBody').innerHTML='';
  const icon=L.divIcon({className:'pin'});
  if(pin)pin.setLatLng([lat,lng]);else pin=L.marker([lat,lng],{icon,keyboard:false}).addTo(map);
  const R=+$('radius').value;
@@ -317,7 +329,7 @@ function setPoint(lat,lng,reverse){
  $('coord').textContent=`${lat.toFixed(6)}, ${lng.toFixed(6)}`+(S.addrText?` · ${S.addrText}`:'');
  if(parcelLyr){map.removeLayer(parcelLyr);parcelLyr=null}
  if(reverse){S.addrText='';reverseGeo(lat,lng)}
- fetchParcel(lat,lng);
+ if($('vwkey').value.trim())loadLand(false);
  status('지점이 지정되었습니다. 분석을 실행하세요.');save();
 }
 $('radius').addEventListener('change',()=>{if(ring){ring.setRadius(+$('radius').value);map.fitBounds(ring.getBounds(),{padding:[20,20]})}save()});
@@ -356,18 +368,67 @@ async function reverseGeo(lat,lng){
   $('coord').textContent=`${lat.toFixed(6)}, ${lng.toFixed(6)}`+(S.addrText?` · ${S.addrText}`:'');save();
  }catch(e){}
 }
-async function fetchParcel(lat,lng){
- S.parcel=null;if(!$('vwkey').value.trim())return;
- try{const d=await jsonp(vwUrl(`data?service=data&request=GetFeature&data=LP_PA_CBND_BUBUN&format=json&size=1&geometry=true&attribute=true&crs=EPSG:4326&geomFilter=POINT(${lng} ${lat})`));
-  const f=d?.response?.result?.featureCollection?.features?.[0];
-  if(f){S.parcel=f.properties;parcelLyr=L.geoJSON(f,{style:{color:'#e4002b',weight:3,fillOpacity:.15}}).addTo(map);
-   if(f.properties.jiga&&!$('f_price').value)$('f_price').value=f.properties.jiga;
-   if(f.properties.addr){S.addrText=f.properties.addr;$('coord').textContent=`${lat.toFixed(6)}, ${lng.toFixed(6)} · ${S.addrText}`}}
- }catch(e){}
- try{const d=await jsonp(vwUrl(`data?service=data&request=GetFeature&data=LT_C_UQ111&format=json&size=1&geometry=false&attribute=true&crs=EPSG:4326&geomFilter=POINT(${lng} ${lat})`));
-  const p=d?.response?.result?.featureCollection?.features?.[0]?.properties;if(p?.uname&&!$('f_zone').value)$('f_zone').value=p.uname;save();
- }catch(e){}
+/* ---------- VWorld 토지 정보 ---------- */
+const nedUrl=(p)=>'https://api.vworld.kr/ned/data/'+p+'&format=json&key='+encodeURIComponent($('vwkey').value.trim())+'&domain='+encodeURIComponent(location.hostname||'localhost');
+async function vwGet(url){try{const r=await fetch(url);if(!r.ok)throw 0;return await r.json()}catch(e){return jsonp(url)}}
+const arr=x=>x==null?[]:Array.isArray(x)?x:[x];
+const vwStatus=(t,err)=>{const e=$('vwStatus');if(!e)return;e.textContent=t;e.classList.toggle('err',!!err)};
+async function vwFeature(layer,lng,lat,geom){const d=await jsonp(vwUrl(`data?service=data&request=GetFeature&data=${layer}&format=json&size=10&geometry=${geom?'true':'false'}&attribute=true&crs=EPSG:4326&geomFilter=POINT(${lng} ${lat})`));
+ const st=d?.response?.status;if(st==='ERROR')throw new Error(d.response.error?.text||'VWorld 오류');return st==='OK'?arr(d.response.result?.featureCollection?.features):[]}
+let landSeq=0;
+async function loadLand(force){
+ if(!S.pt){vwStatus('먼저 대상지를 지정하세요.',true);return false}
+ if(!$('vwkey').value.trim()){vwStatus('대상지 지정 칸에서 VWorld 인증키를 넣으세요.',true);return false}
+ const{lat,lng}=S.pt,seq=++landSeq,btn=$('btnVw');btn.disabled=true;vwStatus('필지를 찾는 중…');
+ try{
+  const f=(await vwFeature('LP_PA_CBND_BUBUN',lng,lat,true))[0];
+  if(seq!==landSeq)return false;
+  if(!f)throw new Error('이 지점에서 필지를 찾지 못했습니다. 도로·하천 위라면 필지 안쪽을 클릭하세요.');
+  const pp=f.properties||{},pnu=pp.pnu;
+  if(parcelLyr)map.removeLayer(parcelLyr);parcelLyr=L.geoJSON(f,{style:{color:'#e4002b',weight:3,fillOpacity:.15}}).addTo(map);
+  if(pp.addr){S.addrText=pp.addr;$('coord').textContent=`${lat.toFixed(6)}, ${lng.toFixed(6)} · ${S.addrText}`}
+  vwStatus(`${pp.addr||pnu} 토지 정보를 불러오는 중…`);
+  const zoneP=(async()=>{for(const ly of['LT_C_UQ111','LT_C_UQ112','LT_C_UQ113','LT_C_UQ114']){try{const z=(await vwFeature(ly,lng,lat))[0]?.properties;if(z?.uname)return z.uname}catch(e){}}return null})();
+  const gbP=vwFeature('LT_C_UD801',lng,lat).then(x=>x.length>0).catch(()=>null);
+  const chP=vwGet(nedUrl(`getLandCharacteristics?pnu=${pnu}&numOfRows=20&pageNo=1`)).then(d=>arr(d?.landCharacteristicss?.field)).catch(()=>[]);
+  const prP=vwGet(nedUrl(`getIndvdLandPriceAttr?pnu=${pnu}&numOfRows=40&pageNo=1`)).then(d=>arr(d?.indvdLandPrices?.field)).catch(()=>[]);
+  const usP=vwGet(nedUrl(`getLandUseAttr?pnu=${pnu}&numOfRows=100&pageNo=1`)).then(d=>arr(d?.landUses?.field)).catch(()=>[]);
+  const[zone,gb,chs,prs,uses]=await Promise.all([zoneP,gbP,chP,prP,usP]);
+  if(seq!==landSeq)return false;
+  const ch=chs.sort((a,b)=>(+b.stdrYear||0)-(+a.stdrYear||0))[0]||null;
+  const byY={};for(const x of prs){const y=+x.stdrYear,v=nz(x.pblntfPclnd);if(y&&v)byY[y]=v}
+  if(!Object.keys(byY).length&&pp.jiga)byY[+pp.gosi_year||new Date().getFullYear()]=nz(pp.jiga);
+  const prices=Object.entries(byY).map(([y,v])=>({y:+y,v})).sort((a,b)=>a.y-b.y);
+  const seen=new Set(),useList=[];for(const u of uses){const n=u.prposAreaDstrcCodeNm;if(!n||seen.has(n))continue;seen.add(n);useList.push({n,c:u.cnflcAtNm||''})}
+  S.land={pnu,addr:pp.addr||'',jibun:pp.jibun||'',zone:zone||ch?.prposArea1Nm||null,gb,
+   ch:ch&&{year:ch.stdrYear,jimok:ch.lndcgrCodeNm,area:nz(ch.lndpclAr),z1:ch.prposArea1Nm,z2:ch.prposArea2Nm,use:ch.ladUseSittnNm,hg:ch.tpgrphHgCodeNm,frm:ch.tpgrphFrmCodeNm,road:ch.roadSideCodeNm,price:nz(ch.pblntfPclnd)},
+   prices,uses:useList,at:new Date().toLocaleString('ko-KR')};
+  fillLand(force);renderLand();
+  const miss=[!ch&&'토지특성',!prs.length&&'공시지가 추이',!uses.length&&'토지이용계획'].filter(Boolean);
+  vwStatus(`${pp.addr||pnu} 토지 정보를 불러왔습니다.`+(miss.length?` 응답이 없는 항목: ${miss.join(', ')} (인증키의 활용 API 신청 범위를 확인하세요).`:''),false);
+  if(S.res){renderInsights();fillSwot(false)}save();return true;
+ }catch(e){if(seq===landSeq)vwStatus('VWorld 연동 실패: '+e.message+' 인증키와 등록 도메인('+(location.hostname||'localhost')+')을 확인하세요.',true);return false}
+ finally{if(seq===landSeq)btn.disabled=false}
 }
+function fillLand(force){
+ const l=S.land;if(!l)return;const c=l.ch||{},last=l.prices.at(-1);
+ const m={f_jimok:c.jimok,f_area:c.area!=null?String(c.area):'',f_zone:l.zone||c.z1,f_price:last?String(last.v):(c.price!=null?String(c.price):''),f_use:c.use,f_road:c.road,f_terrain:[c.hg,c.frm].filter(Boolean).join(' · ')};
+ for(const id in m){const v=m[id];if(!v)continue;if(force||!$(id).value.trim())$(id).value=v}
+}
+function cagr(pr,n){if(pr.length<2)return null;const b=pr.at(-1),a=pr.find(x=>x.y>=b.y-n)||pr[0];if(a===b||!a.v)return null;return{rate:((b.v/a.v)**(1/(b.y-a.y))-1)*100,from:a.y,to:b.y}}
+function renderLand(){
+ const l=S.land,el=$('vwBody');if(!l){el.innerHTML='';return}
+ const c=l.ch||{},g=cagr(l.prices,5),mx=Math.max(...l.prices.map(x=>x.v),1);
+ const rows=[['PNU',l.pnu],['지번 주소',l.addr],['지목',c.jimok],['면적',c.area!=null?fmt(c.area,1)+' ㎡':null],['용도지역',[l.zone||c.z1,c.z2].filter(Boolean).join(' / ')],['개발제한구역',l.gb==null?null:l.gb?'해당':'해당 없음'],['이용 상황',c.use],['도로 접면',c.road],['지형 높이',c.hg],['지형 형상',c.frm],['토지특성 기준연도',c.year]];
+ el.innerHTML=`<h3>VWorld 토지 정보 (${esc(l.addr||l.pnu)})</h3>
+ <div class="grid g2"><div class="scroll"><table class="stack"><thead><tr><th>항목</th><th>값</th></tr></thead><tbody>${rows.map(([a,b])=>`<tr><td>${a}</td><td>${b==null||b===''?'—':esc(b)}</td></tr>`).join('')}</tbody></table></div>
+ <div class="lens l" style="align-self:start"><h3>개별공시지가 추이 <em style="font-size:22px">${g?(g.rate>=0?'+':'')+fmt(g.rate,1)+'%':''}</em></h3>
+ ${l.prices.length?`<ul class="bars wide">${l.prices.slice(-10).map(x=>`<li><span>${x.y}년</span><i><s style="width:${x.v/mx*100}%"></s></i><em>${fmt(x.v/10000,0)}만</em></li>`).join('')}</ul><p class="src">원/㎡, 만 원 단위.${g?` ${g.from}~${g.to}년 연평균 변화율 ${fmt(g.rate,1)}%.`:''}</p>`:'<p class="src">공시지가 자료가 없습니다.</p>'}</div></div>
+ <h3>토지이용계획 (${l.uses.length}건)</h3>
+ ${l.uses.length?`<div class="scroll"><table class="stack"><thead><tr><th>지역·지구·구역</th><th>저촉 여부</th></tr></thead><tbody>${l.uses.map(u=>`<tr><td>${esc(u.n)}</td><td>${esc(u.c||'—')}</td></tr>`).join('')}</tbody></table></div>`:'<p class="src">토지이용계획 응답이 없습니다. <a href="https://www.eum.go.kr" target="_blank" rel="noopener">토지이음</a>에서 확인하세요.</p>'}
+ <p class="src">출처: VWorld 공간정보 오픈플랫폼 (연속지적도, 토지특성, 개별공시지가, 토지이용계획) · 조회 ${esc(l.at)}</p>`;
+}
+$('btnVw').addEventListener('click',()=>loadLand(true));
 
 /* ---------- overpass ---------- */
 const OVERPASS=['https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter','https://maps.mail.ru/osm/tools/overpass/api/interpreter'];
@@ -487,6 +548,28 @@ function insights(r){
  if(old==null&&young==null&&single==null&&chg==null)A('N','H','기초 정보에 인구 지표(고령·유소년·1인가구 비율, 인구증감률)를 넣으면 인구 구조에 따른 시사점이 추가된다.');
  const cv=c.civic.near;if(cv&&cv.d<=500)A('S','H',`공공·행정 기관(${nm(cv,'civic')})이 ${mt(cv.d)} 거리로 공공 서비스 접근성이 좋다.`);
  if(c.relig.count>=3)A('O','H',`종교시설 ${c.relig.count}곳이 지역 공동체 네트워크 역할을 한다. 다만 주말 주차·소음 갈등 관리가 필요하다.`);
+ const ld=S.land;
+ if(ld){const un=ld.uses.map(u=>u.n).join('|'),hit=re=>ld.uses.filter(u=>re.test(u.n)).map(u=>u.n);
+  if(ld.gb)A('T','L','개발제한구역에 해당해 건축·용도 변경이 원칙적으로 제한된다.');
+  let h;
+  if((h=hit(/교육환경보호구역|상대보호구역|절대보호구역/)).length)A('T','H',`토지이용계획상 ${h.join(', ')}에 걸린다. 유해 업종과 일부 시설의 입지가 제한된다.`);
+  if((h=hit(/역사문화환경|문화재|국가유산|보존지역/)).length)A('T','H',`${h.join(', ')}에 걸린다. 건축 시 현상변경 허가와 높이·형태 제한을 검토해야 한다.`);
+  if((h=hit(/고도지구|경관지구|최고높이|비행안전|고도제한/)).length)A('T','L',`${h.join(', ')}로 건축물 높이가 제한될 수 있다.`);
+  if((h=hit(/지구단위계획/)).length)A('O','L',`${h.join(', ')}에 포함된다. 지구단위계획의 용도·밀도·건축선 지침을 따르며, 공공기여에 따라 완화 인센티브가 가능하다.`);
+  if((h=hit(/정비구역|재정비촉진|재개발|재건축|도시재생|소규모주택정비|관리지역\(소규모/)).length)A('O','H',`${h.join(', ')}에 해당한다. 주변 정비사업과 연계하면 기회가 있으나 원주민 이주·공동체 해체 문제를 함께 다뤄야 한다.`);
+  if((h=hit(/토지거래계약에관한허가구역|토지거래허가/)).length)A('T','L','토지거래허가구역으로 매입 시 허가와 실사용 의무가 따른다.');
+  if((h=hit(/가축사육제한|군사|대공방어|비행장/)).length)A('T','L',`${h.join(', ')}에 따른 행위 제한을 확인해야 한다.`);
+  const c=ld.ch||{};
+  if(/맹지/.test(c.road||''))A('W','L','도로에 접하지 않은 맹지다. 진입도로 확보 없이는 건축 허가가 어렵다.');
+  else if(/광대/.test(c.road||''))A('S','L',`도로 접면(${c.road})이 넓어 가시성과 차량 접근이 좋다.`);
+  else if(/세로/.test(c.road||''))A('W','L',`도로 접면(${c.road})이 좁다. 차량 진입과 건축선 후퇴를 검토해야 한다.`);
+  if(/급경사|고지/.test(c.hg||''))A('W','L',`지형(${c.hg})이 토목 비용과 보행 접근에 불리하다.`);
+  if(/부정형|자루|삼각|역사다리/.test(c.frm||''))A('W','L',`토지 형상(${c.frm})이 불리해 건축 배치 효율이 떨어진다.`);
+  const g=cagr(ld.prices,5);
+  if(g){if(g.rate>=10){A('O','L',`개별공시지가가 ${g.from}~${g.to}년 연평균 ${fmt(g.rate,1)}% 올라 자산가치 상승세가 뚜렷하다.`);A('T','H','지가가 빠르게 오르고 있어 임대료 상승에 따른 원주민·소상공인 이탈(젠트리피케이션) 압력이 생길 수 있다.')}
+   else if(g.rate>=5)A('O','L',`개별공시지가가 ${g.from}~${g.to}년 연평균 ${fmt(g.rate,1)}% 올랐다.`);
+   else if(g.rate<=0)A('W','L',`개별공시지가가 ${g.from}~${g.to}년 연평균 ${fmt(g.rate,1)}%로 정체 또는 하락했다.`)}
+ }
  const st=S.stats;
  if(st){const d=st.dong,g=st.sgg,dn=st.names.dong,gn=st.names.sgg;
   if(g&&d.old!=null&&g.old!=null&&d.old-g.old>=5)A('T','H',`${dn}의 고령인구 비율(${r1(d.old)}%)이 ${gn} 평균(${r1(g.old)}%)보다 ${r1(d.old-g.old)}%p 높다. 고령층 중심의 생활 서비스를 우선 검토한다.`);
@@ -684,8 +767,13 @@ function report(){
  if(r)P(`- 분석 일시: ${r.at}`);P('');
  P('## 1. 기초 정보');
  P(`| 항목 | 값 |`);P(`|---|---|`);
- [['지목','f_jimok'],['면적(㎡)','f_area'],['용도지역','f_zone'],['개별공시지가(원/㎡)','f_price'],['현황 이용','f_use'],['행정동','f_dong'],['총인구','f_pop'],['평균연령(세)','f_age'],['인구밀도(명/㎢)','f_dens'],['가구수','f_hh'],['종사자수','f_worker'],['고령인구 비율(%)','f_old'],['유소년 비율(%)','f_young'],['1인가구 비율(%)','f_single'],['5년 인구증감률(%)','f_chg']].forEach(([a,b])=>P(`| ${a} | ${v(b)||'-'} |`));
+ [['지목','f_jimok'],['면적(㎡)','f_area'],['용도지역','f_zone'],['개별공시지가(원/㎡)','f_price'],['현황 이용','f_use'],['도로 접면','f_road'],['지형','f_terrain'],['행정동','f_dong'],['총인구','f_pop'],['평균연령(세)','f_age'],['인구밀도(명/㎢)','f_dens'],['가구수','f_hh'],['종사자수','f_worker'],['고령인구 비율(%)','f_old'],['유소년 비율(%)','f_young'],['1인가구 비율(%)','f_single'],['5년 인구증감률(%)','f_chg']].forEach(([a,b])=>P(`| ${a} | ${v(b)||'-'} |`));
  P('');
+ const ld=S.land;
+ if(ld){const c=ld.ch||{};P(`### 토지 정보 (VWorld, ${ld.addr||ld.pnu})`);P('| 항목 | 값 |');P('|---|---|');
+  [['PNU',ld.pnu],['지목',c.jimok],['면적(㎡)',c.area],['용도지역',[ld.zone||c.z1,c.z2].filter(Boolean).join(' / ')],['개발제한구역',ld.gb==null?null:ld.gb?'해당':'해당 없음'],['이용 상황',c.use],['도로 접면',c.road],['지형',[c.hg,c.frm].filter(Boolean).join(' · ')]].forEach(([a,b])=>P(`| ${a} | ${b??'-'} |`));P('');
+  if(ld.prices.length){const g=cagr(ld.prices,5);P('개별공시지가 추이(원/㎡): '+ld.prices.slice(-10).map(x=>`${x.y} ${fmt(x.v)}`).join(' → ')+(g?` (연평균 ${fmt(g.rate,1)}%)`:''));P('')}
+  if(ld.uses.length){P('토지이용계획: '+ld.uses.map(u=>u.n+(u.c?`(${u.c})`:'')).join(', '));P('')}}
  const st=S.stats;
  if(st){P(`### 인구 통계 (SGIS ${st.year}년, ${st.names.sido} ${st.names.sgg} ${st.names.dong})`);P(`| 지표 | ${st.names.dong} | ${st.names.sgg} |`);P('|---|---|---|');
   STAT_ROWS.forEach(([l,k,u,dp])=>P(`| ${l} | ${fu(st.dong[k],u,dp)} | ${st.sgg?fu(st.sgg[k],u,dp):'-'} |`));P('');P('출처: 통계청 SGIS OpenAPI');P('')}
@@ -713,16 +801,16 @@ $('btnMd').addEventListener('click',()=>{const t=report();$('report').value=t;dl
 $('btnPrint').addEventListener('click',()=>{try{window.print()}catch(e){}});
 
 /* ---------- save / load ---------- */
-const FIELDS=['addr','radius','purpose','f_jimok','f_area','f_zone','f_price','f_use','f_dong','f_pop','f_old','f_young','f_single','f_chg','f_age','f_dens','f_hh','f_worker','sw_S','sw_W','sw_O','sw_T','m_access','m_view','m_dev','m_place','m_comm','m_issue'];
-const snap=()=>({v:1,fields:Object.fromEntries(FIELDS.map(f=>[f,$(f).value])),pt:S.pt,addrText:S.addrText,autoSwot:S.autoSwot,stats:S.stats});
+const FIELDS=['addr','radius','purpose','f_jimok','f_area','f_zone','f_price','f_use','f_road','f_terrain','f_dong','f_pop','f_old','f_young','f_single','f_chg','f_age','f_dens','f_hh','f_worker','sw_S','sw_W','sw_O','sw_T','m_access','m_view','m_dev','m_place','m_comm','m_issue'];
+const snap=()=>({v:1,fields:Object.fromEntries(FIELDS.map(f=>[f,$(f).value])),pt:S.pt,addrText:S.addrText,autoSwot:S.autoSwot,stats:S.stats,land:S.land});
 function save(){try{localStorage.setItem(KEY,JSON.stringify(snap()));localStorage.setItem(KEY+'-k',$('vwkey').value);localStorage.setItem(KEY+'-sg',JSON.stringify([$('sgkey').value,$('sgsec').value]))}catch(e){}}
 function apply(d,runIt){
  if(!d)return;for(const f of FIELDS)if(d.fields?.[f]!=null)$(f).value=d.fields[f];
  S.autoSwot=d.autoSwot||{};S.addrText=d.addrText||'';
- if(d.pt){setPoint(d.pt.lat,d.pt.lng,false);S.stats=d.stats||null;renderStats();if(runIt)run()}
+ if(d.pt){setPoint(d.pt.lat,d.pt.lng,false);S.stats=d.stats||null;renderStats();if(d.land){landSeq++;S.land=d.land;renderLand()}if(runIt)run()}
 }
 let t0;document.addEventListener('input',e=>{if(e.target.id==='fileLoad')return;clearTimeout(t0);t0=setTimeout(save,400)});
-$('vwkey').addEventListener('change',()=>{addVworldBase();save()});
+$('vwkey').addEventListener('change',()=>{addVworldBase();if(S.pt&&!S.land&&$('vwkey').value.trim())loadLand(false);save()});
 ['sgkey','sgsec'].forEach(id=>$(id).addEventListener('change',()=>{sgTok=null;save()}));
 $('btnSave').addEventListener('click',()=>dl(fname('json'),JSON.stringify(snap(),null,1),'application/json'));
 $('btnLoad').addEventListener('click',()=>$('fileLoad').click());
@@ -734,7 +822,7 @@ $('btnSwot').addEventListener('click',()=>fillSwot(true));
 $('purpose').addEventListener('change',()=>{if(S.res){renderInsights();fillSwot(false)}});
 ['f_old','f_young','f_single','f_chg','f_zone','f_dens','f_worker'].forEach(id=>$(id).addEventListener('change',()=>{if(S.res){renderInsights();fillSwot(false)}}));
 
-try{$('vwkey').value=localStorage.getItem(KEY+'-k')||'';const sk=JSON.parse(localStorage.getItem(KEY+'-sg')||'[]');$('sgkey').value=sk[0]||'';$('sgsec').value=sk[1]||'';addVworldBase();apply(JSON.parse(localStorage.getItem(KEY)||'null'),false)}catch(e){}
+try{$('vwkey').value=localStorage.getItem(KEY+'-k')||'';const sk=JSON.parse(localStorage.getItem(KEY+'-sg')||'[]');$('sgkey').value=sk[0]||'';$('sgsec').value=sk[1]||'';if(!$('vwkey').value)$('vwBox').open=true;addVworldBase();apply(JSON.parse(localStorage.getItem(KEY)||'null'),false)}catch(e){}
 }
 </script>
 </body>
