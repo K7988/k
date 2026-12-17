@@ -5,7 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>입지·인문사회환경 분석서</title>
 <meta name="claude:search" content="지번을 지정하면 주변 반경의 시설, 토지, 인구 통계를 불러와 입지환경과 인문사회환경을 장·절 구조의 보고서 양식으로 채우는 분석서 도구. 대상지 개요, 입지환경 4개 절, 인문사회환경 5개 절, 종합 진단과 SWOT으로 구성되며 인쇄해 제출할 수 있다. 부지 분석서, 대상지 분석 보고서, 시장환경분석 양식과 비슷하다.">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" onerror="this.onerror=null;this.href='https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css'">
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<script>if(!window.maplibregl)document.write('<script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"><\/script>')</script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#f5f5f3,#0e0f11);--paper:light-dark(#fff,#16171a);--ink:light-dark(#17181c,#ececef);--mut:light-dark(#6c6d74,#9b9ca4);--line:light-dark(#e7e7e4,#2a2b30);--soft:light-dark(#f5f5f3,#1e1f23);
@@ -74,10 +76,24 @@ tbody th{font-weight:500;color:var(--mut);width:34%;font-size:14px}
 td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 td input{width:100%;border:0;border-radius:6px;background:transparent;padding:4px 8px;margin:-4px -8px;min-height:34px;font-weight:500}
 td input:hover{background:var(--soft)}td input:focus{background:var(--soft);outline:1px solid var(--line)}
-.ov{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:28px;align-items:start}
+.mapbox{position:relative;height:clamp(400px,64vh,660px);border-radius:16px;overflow:hidden;border:1px solid var(--line);background:#dfe3e8;margin-bottom:12px}
+#map,#nmap,#vw3d{position:absolute;inset:0;width:100%;height:100%;border:0}
+#vw3d{background:#0b1320}
+.mapctl{position:absolute;left:12px;top:12px;z-index:5;display:flex;flex-wrap:wrap;gap:6px;max-width:calc(100% - 70px)}
+.seg{display:inline-flex;background:#fff;border-radius:10px;box-shadow:0 2px 10px #0002;overflow:hidden}
+.seg button{border:0;background:transparent;color:#5b5c63;font:600 13px/1 inherit;padding:0 12px;min-height:36px;cursor:pointer;white-space:nowrap}
+.seg button.on{background:#17181c;color:#fff}
+.seg[hidden],.seg button[hidden]{display:none!important}
+@media(max-width:700px){.mapbox{height:440px}.mapctl{left:8px;top:8px;gap:4px;max-width:calc(100% - 56px)}.seg button{padding:0 9px;min-height:32px;font-size:12px}}
+.seg button:focus-visible{outline:2px solid var(--H);outline-offset:-2px}
+.mapmsg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;color:#555;font-size:14px;line-height:1.7;padding:40px}
+.legend{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 6px}
+.legend button{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--paper);border-radius:99px;padding:0 12px;min-height:34px;font-size:13px;cursor:pointer}
+.legend button.off{opacity:.45}.legend button.off .dot{background:transparent!important;box-shadow:inset 0 0 0 1.5px currentColor}
+.legend .dot{margin:0}
+.maplibregl-popup-content{font:13px/1.5 "Pretendard Variable",Pretendard,sans-serif;border-radius:10px;padding:10px 12px;color:#17181c}
+.ov{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 36px;align-items:start}
 @media(max-width:820px){.ov{grid-template-columns:minmax(0,1fr)}}
-#map{height:clamp(340px,52vh,520px);border-radius:14px;overflow:hidden;border:1px solid var(--line);background:var(--soft)}
-.pin{width:18px!important;height:18px!important;margin:-9px 0 0 -9px!important;background:var(--L);border:3px solid #fff;border-radius:50%;box-shadow:0 2px 8px #0005}
 .st2{font-size:13px;color:var(--mut);margin:8px 0 0;min-height:20px}
 .ph{color:var(--mut);font-size:14px}
 .ins{list-style:none;margin:0;padding:0;display:grid;gap:8px}
@@ -117,12 +133,17 @@ details.ap{border:1px solid var(--line);border-radius:14px;padding:4px 18px;marg
 details.ap summary{cursor:pointer;font-weight:600;min-height:48px;display:flex;align-items:center}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:12px 0}
 #report{min-height:200px;font:13px/1.5 ui-monospace,Menlo,Consolas,monospace}
-.leaflet-container{font:13px/1.4 "Pretendard Variable",Pretendard,sans-serif}
 @media(max-width:600px){table{font-size:14px}tbody th{width:40%}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:2px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mut)}.stack td:empty{display:none}}
-@media print{@page{size:A4;margin:14mm}body{background:#fff;color:#000;font-size:10.5pt}.bar,.side,.noprint,dialog,.leaflet-control-container{display:none!important}.wrap{display:block;padding:0}.paper{border:0;padding:0}h2{break-before:page;margin-top:0}#map{height:300px}textarea{border:0;background:none;resize:none;min-height:0;padding:0}details.ap{display:none}}
+@media print{@page{size:A4;margin:14mm}body{background:#fff;color:#000;font-size:10.5pt}.bar,.side,.noprint,dialog,.mapctl,.legend,.maplibregl-ctrl-top-right{display:none!important}.wrap{display:block;padding:0}.paper{border:0;padding:0}h2{break-before:page;margin-top:0}.mapbox{height:340px;break-inside:avoid}textarea{border:0;background:none;resize:none;min-height:0;padding:0}details.ap{display:none}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 <script src="config.js" onerror="window.APP_CONFIG=window.APP_CONFIG||null"></script>
+<script>
+ /* 네이버 지도 (Maps JS v3 + geocoder). 키는 config.js 또는 브라우저 저장값. 인증 실패 시 기본 지도로 전환 */
+ window.navermap_authFailure=function(){window.__nvAuthFail=true;if(window.onNaverAuthFail)window.onNaverAuthFail()};
+ (function(){var k=(window.APP_CONFIG&&APP_CONFIG.naverKeyId)||'';try{var s=JSON.parse(localStorage.getItem('lsa-v2-keys')||'[]');if(s[3])k=s[3]}catch(e){}
+  if(k)document.write('<script src="https://oapi.map.naver.com/openapi/v3/maps.js?ncpKeyId='+encodeURIComponent(k)+'&submodules=geocoder"><\/script>')})();
+</script>
 </head>
 <body>
 <div class="bar">
@@ -143,9 +164,10 @@ details.ap summary{cursor:pointer;font-weight:600;min-height:48px;display:flex;a
  <h3>인증키</h3>
  <p class="src" id="cfgNote"></p>
  <label for="vwkey">VWorld 인증키</label><input id="vwkey" class="fld" type="password" autocomplete="off">
+ <label for="nvkey">네이버 지도 Client ID (ncpKeyId)</label><input id="nvkey" class="fld" type="password" autocomplete="off">
  <label for="sgkey">SGIS 서비스 ID (consumer_key)</label><input id="sgkey" class="fld" type="password" autocomplete="off">
  <label for="sgsec">SGIS 보안 Key (consumer_secret)</label><input id="sgsec" class="fld" type="password" autocomplete="off">
- <p class="src">여기 넣은 키는 이 브라우저에만 저장되고 config.js보다 우선합니다. 비워 두면 config.js의 키를 씁니다.</p>
+ <p class="src">여기 넣은 키는 이 브라우저에만 저장되고 config.js보다 우선합니다. 비워 두면 config.js의 키를 씁니다. 네이버 키를 바꾸면 페이지를 새로 고쳐야 적용됩니다.</p>
  <div class="row"><button id="btnKeyClose" class="btn pri" type="button">저장</button></div>
 </dialog>
 
@@ -165,26 +187,39 @@ details.ap summary{cursor:pointer;font-weight:600;min-height:48px;display:flex;a
  </header>
 
  <h2 id="ch1"><span class="no">Ⅰ</span>대상지 개요</h2>
- <p class="lead">지도를 클릭하면 그 지점이 대상지가 됩니다. 토지 정보는 VWorld에서 자동으로 채워지며 값을 눌러 고칠 수 있습니다.</p>
- <div class="ov">
-  <div><div id="map" role="application" aria-label="대상지 지도. 클릭하면 대상지를 지정합니다."></div><p class="src">점선 원은 분석 반경, 붉은 면은 대상 필지입니다. 오른쪽 위 버튼으로 지적도·용도지역·시설 레이어를 켭니다.</p></div>
-  <div>
-   <table><tbody>
-    <tr><th>소재지</th><td id="ov_addr">—</td></tr>
-    <tr><th>좌표</th><td id="coord">—</td></tr>
-    <tr><th>PNU</th><td id="ov_pnu">—</td></tr>
-    <tr><th><label for="f_jimok">지목</label></th><td><input id="f_jimok" list="jimoks"></td></tr>
-    <tr><th><label for="f_area">면적 (㎡)</label></th><td><input id="f_area" inputmode="decimal"></td></tr>
-    <tr><th><label for="f_zone">용도지역</label></th><td><input id="f_zone" list="zones"></td></tr>
-    <tr><th><label for="f_price">공시지가 (원/㎡)</label></th><td><input id="f_price" inputmode="numeric"></td></tr>
-    <tr><th><label for="f_use">이용 상황</label></th><td><input id="f_use"></td></tr>
-    <tr><th><label for="f_road">도로 접면</label></th><td><input id="f_road"></td></tr>
-    <tr><th><label for="f_terrain">지형</label></th><td><input id="f_terrain"></td></tr>
-   </tbody></table>
-   <div class="row noprint"><button id="btnVw" class="btn" type="button">VWorld 토지 정보 다시 불러오기</button></div>
-   <p class="st2 noprint" id="vwStatus" role="status" aria-live="polite"></p>
+ <p class="lead">지번을 검색하거나 지도를 클릭하면 대상지가 정해지고, 필지와 토지 정보가 VWorld에서 자동으로 채워집니다. 값은 눌러서 고칠 수 있습니다.</p>
+ <div class="mapbox">
+  <div id="map" role="application" aria-label="대상지 지도. 클릭하면 대상지를 지정합니다."></div>
+  <div id="nmap" hidden></div>
+  <iframe id="vw3d" title="브이월드 3D 지도" hidden></iframe>
+  <div class="mapctl">
+   <span class="seg" id="viewSeg"><button data-v="bird" class="on">버드아이뷰</button><button data-v="top">평면</button><button data-v="naver" hidden>네이버 지도</button><button data-v="vw3d" hidden>브이월드 3D</button></span>
+   <span class="seg" id="baseSeg"><button data-b="sat" class="on">항공사진</button><button data-b="hyb">항공+지명</button><button data-b="map">일반</button></span>
+   <span class="seg" id="nvSeg" hidden><button data-n="normal" class="on">일반</button><button data-n="hybrid">위성</button><button data-n="cad" class="on">지적편집도</button></span>
+   <span class="seg" id="wmsSeg" hidden><button data-w="cadastral">지적도</button><button data-w="zoning">용도지역</button><button data-w="gb">개발제한</button></span>
+   <span class="seg" id="orbitSeg"><button id="orbitBtn">회전</button></span>
   </div>
  </div>
+ <div class="legend noprint" id="legend"></div>
+ <p class="src">노란 점은 대상지, 붉은 면은 대상 필지, 흰 점선 원은 분석 반경입니다. 범례를 눌러 시설 분류를 켜고 끕니다. 지도를 클릭하면 그 지점이 대상지가 됩니다.</p>
+ <div class="ov">
+  <table><tbody>
+   <tr><th>소재지</th><td id="ov_addr">—</td></tr>
+   <tr><th>좌표</th><td id="coord">—</td></tr>
+   <tr><th>PNU</th><td id="ov_pnu">—</td></tr>
+   <tr><th><label for="f_jimok">지목</label></th><td><input id="f_jimok" list="jimoks"></td></tr>
+   <tr><th><label for="f_area">면적 (㎡)</label></th><td><input id="f_area" inputmode="decimal"></td></tr>
+  </tbody></table>
+  <table><tbody>
+   <tr><th><label for="f_zone">용도지역</label></th><td><input id="f_zone" list="zones"></td></tr>
+   <tr><th><label for="f_price">공시지가 (원/㎡)</label></th><td><input id="f_price" inputmode="numeric"></td></tr>
+   <tr><th><label for="f_use">이용 상황</label></th><td><input id="f_use"></td></tr>
+   <tr><th><label for="f_road">도로 접면</label></th><td><input id="f_road"></td></tr>
+   <tr><th><label for="f_terrain">지형</label></th><td><input id="f_terrain"></td></tr>
+  </tbody></table>
+ </div>
+ <div class="row noprint"><button id="btnVw" class="btn" type="button">VWorld 토지 정보 다시 불러오기</button></div>
+ <p class="st2 noprint" id="vwStatus" role="status" aria-live="polite"></p>
 
  <h2 id="ch2" class="L"><span class="no">Ⅱ</span>입지환경 분석</h2>
  <p class="lead">교통, 생활편의와 상권, 토지와 법규, 녹지와 환경을 봅니다.</p>
@@ -226,13 +261,13 @@ details.ap summary{cursor:pointer;font-weight:600;min-height:48px;display:flex;a
 </main>
 </div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const KEY='lsa-v2',CFG=window.APP_CONFIG||{};
 const vwKey=()=>($('vwkey').value.trim()||CFG.vworldKey||'').trim();
+const nvKey=()=>($('nvkey').value.trim()||CFG.naverKeyId||'').trim();
 const sgKey=()=>($('sgkey').value.trim()||CFG.sgisKey||'').trim();
 const sgSec=()=>($('sgsec').value.trim()||CFG.sgisSecret||'').trim();
 const CL='#c4122f',CH='#1d4fa8';
@@ -280,22 +315,141 @@ $('cv_date').textContent=new Date().toLocaleDateString('ko-KR');
 
 const S={pt:null,res:null,addrText:'',autoSwot:{},stats:null,land:null,ins:null};
 
-/* ---------- map ---------- */
-const map=L.map('map').setView([37.5665,126.978],14);
-const osm=L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',{maxZoom:20,attribution:'&copy; OpenStreetMap &copy; CARTO'}).addTo(map);
-const osmStd=L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap contributors'});
-const layerCtl=L.control.layers({'기본 (밝은 지도)':osm,'OpenStreetMap':osmStd},{},{collapsed:true}).addTo(map);
-let vwOn=false,pin=null,ring=null,parcelLyr=null,roadLyr=null;const overlays={};
-map.on('click',e=>setPoint(e.latlng.lat,e.latlng.lng,true));
-const host=()=>location.hostname||'localhost';
-function addVworldLayers(){const k=vwKey();if(!k||vwOn)return;vwOn=true;
- const base=L.tileLayer(`https://api.vworld.kr/req/wmts/1.0.0/${encodeURIComponent(k)}/Base/{z}/{y}/{x}.png`,{maxZoom:19,attribution:'VWorld'});
- const sat=L.tileLayer(`https://api.vworld.kr/req/wmts/1.0.0/${encodeURIComponent(k)}/Satellite/{z}/{y}/{x}.jpeg`,{maxZoom:19,attribution:'VWorld'});
- layerCtl.addBaseLayer(base,'VWorld 배경지도');layerCtl.addBaseLayer(sat,'VWorld 항공사진');
- const wms=(layers,styles,minZoom)=>L.tileLayer.wms('https://api.vworld.kr/req/wms?',{layers,styles,format:'image/png',transparent:true,version:'1.3.0',minZoom,maxZoom:19,key:k,domain:host(),attribution:'VWorld'});
- layerCtl.addOverlay(wms('lp_pa_cbnd_bubun,lp_pa_cbnd_bonbun','lp_pa_cbnd_bubun_line,lp_pa_cbnd_bonbun_line',15),'VWorld 지적도');
- layerCtl.addOverlay(wms('lt_c_uq111','lt_c_uq111',12),'VWorld 용도지역');
- layerCtl.addOverlay(wms('lt_c_ud801','lt_c_ud801',10),'VWorld 개발제한구역');}
+/* ---------- 지도 (MapLibre GL · VWorld 항공사진 · 3D 건물 · 버드아이뷰) ---------- */
+const vwDomain=()=>location.hostname?location.origin:(CFG.vworldDomain||'http://localhost:8000');
+const MAP_OK=!!window.maplibregl;
+const EMPTY={type:'FeatureCollection',features:[]};
+const shown=new Set(CATS.map(c=>c.id).filter(id=>!/^(bus|food|retail|parking)$/.test(id)));
+function baseTiles(){const k=encodeURIComponent(vwKey());
+ if(k)return{sat:[`https://api.vworld.kr/req/wmts/1.0.0/${k}/Satellite/{z}/{y}/{x}.jpeg`],hyb:[`https://api.vworld.kr/req/wmts/1.0.0/${k}/Hybrid/{z}/{y}/{x}.png`],base:[`https://api.vworld.kr/req/wmts/1.0.0/${k}/Base/{z}/{y}/{x}.png`],vw:true};
+ return{sat:['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'],hyb:['https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}'],base:['https://tile.openstreetmap.org/{z}/{x}/{y}.png'],vw:false}}
+const WMS={cadastral:['lp_pa_cbnd_bubun,lp_pa_cbnd_bonbun','lp_pa_cbnd_bubun_line,lp_pa_cbnd_bonbun_line',14],zoning:['lt_c_uq111','lt_c_uq111',10],gb:['lt_c_ud801','lt_c_ud801',8]};
+function wmsTiles(n){const[layers,styles]=WMS[n];const p=new URLSearchParams({SERVICE:'WMS',REQUEST:'GetMap',VERSION:'1.3.0',LAYERS:layers,STYLES:styles,CRS:'EPSG:900913',WIDTH:'256',HEIGHT:'256',FORMAT:'image/png',TRANSPARENT:'true',BGCOLOR:'0xFFFFFF',EXCEPTIONS:'text/xml',KEY:vwKey(),DOMAIN:vwDomain()});return['https://api.vworld.kr/req/wms?'+p+'&BBOX={bbox-epsg-3857}']}
+let map=null,mapReady=false,viewMode='bird',baseMode='sat';
+if(MAP_OK){const T=baseTiles();
+ map=new maplibregl.Map({container:'map',center:[126.978,37.5665],zoom:14.4,pitch:60,bearing:-24,maxPitch:80,preserveDrawingBuffer:true,attributionControl:{compact:true},
+  style:{version:8,sources:{
+   sat_fb:{type:'raster',tileSize:256,maxzoom:19,tiles:['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}']},
+   osm_fb:{type:'raster',tileSize:256,maxzoom:19,tiles:['https://tile.openstreetmap.org/{z}/{x}/{y}.png']},
+   sat:{type:'raster',tileSize:256,maxzoom:19,tiles:T.sat,attribution:T.vw?'© 브이월드(국토교통부)':'Imagery © Esri · © OpenStreetMap contributors'},
+   hyb:{type:'raster',tileSize:256,maxzoom:19,tiles:T.hyb},osm:{type:'raster',tileSize:256,maxzoom:19,tiles:T.base},
+   ...(vwKey()?{wms_cadastral:{type:'raster',tileSize:256,minzoom:WMS.cadastral[2],tiles:wmsTiles('cadastral')},wms_zoning:{type:'raster',tileSize:256,minzoom:WMS.zoning[2],tiles:wmsTiles('zoning')},wms_gb:{type:'raster',tileSize:256,minzoom:WMS.gb[2],tiles:wmsTiles('gb')}}:{}),
+   omt:{type:'vector',url:'https://tiles.openfreemap.org/planet'}},
+  layers:[{id:'bg',type:'background',paint:{'background-color':'#dfe3e8'}},
+   ...(T.vw?[{id:'osm_fb',type:'raster',source:'osm_fb',layout:{visibility:'none'}},{id:'sat_fb',type:'raster',source:'sat_fb'}]:[]),
+   {id:'osm',type:'raster',source:'osm',layout:{visibility:'none'}},{id:'sat',type:'raster',source:'sat'},{id:'hyb',type:'raster',source:'hyb',layout:{visibility:'none'}},
+   ...(vwKey()?[{id:'wms_zoning',type:'raster',source:'wms_zoning',layout:{visibility:'none'},paint:{'raster-opacity':.55}},{id:'wms_gb',type:'raster',source:'wms_gb',layout:{visibility:'none'},paint:{'raster-opacity':.5}},{id:'wms_cadastral',type:'raster',source:'wms_cadastral',layout:{visibility:'none'},paint:{'raster-opacity':.9}}]:[]),
+   {id:'bldg3d',type:'fill-extrusion',source:'omt','source-layer':'building',minzoom:13,paint:{'fill-extrusion-color':['interpolate',['linear'],['coalesce',['get','render_height'],10],0,'#e9edf2',60,'#c9d3df',200,'#9fb0c6'],'fill-extrusion-height':['coalesce',['get','render_height'],10],'fill-extrusion-base':['coalesce',['get','render_min_height'],0],'fill-extrusion-opacity':.55}}]}});
+ map.addControl(new maplibregl.NavigationControl({visualizePitch:true}),'top-right');
+ map.addControl(new maplibregl.ScaleControl({unit:'metric'}),'bottom-right');
+ map.once('style.load',()=>{
+  for(const id of['radius','parcel','roads','pts','subject'])map.addSource(id,{type:'geojson',data:EMPTY});
+  map.addLayer({id:'roads',type:'line',source:'roads',paint:{'line-color':'#ffffff','line-width':4,'line-opacity':.55}});
+  map.addLayer({id:'radius-fill',type:'fill',source:'radius',paint:{'fill-color':'#1d4fa8','fill-opacity':.07}});
+  map.addLayer({id:'radius-line',type:'line',source:'radius',paint:{'line-color':'#ffffff','line-width':2.5,'line-dasharray':[2,1.5]}});
+  map.addLayer({id:'parcel-fill',type:'fill',source:'parcel',paint:{'fill-color':CL,'fill-opacity':.35}});
+  map.addLayer({id:'parcel-line',type:'line',source:'parcel',paint:{'line-color':CL,'line-width':2.5}});
+  map.addLayer({id:'pts',type:'circle',source:'pts',paint:{'circle-radius':['interpolate',['linear'],['zoom'],12,3.5,16,7.5],'circle-color':['get','color'],'circle-stroke-color':'#fff','circle-stroke-width':1.3}});
+  map.addLayer({id:'subject',type:'circle',source:'subject',paint:{'circle-radius':10,'circle-color':'#ffd400','circle-stroke-color':'#111','circle-stroke-width':2.5}});
+  map.on('click','pts',e=>{const f=e.features[0].properties;new maplibregl.Popup({offset:10,maxWidth:'260px'}).setLngLat(e.lngLat).setHTML(`<b>${esc(f.name||'(이름 없음)')}</b><br>${esc(f.label)} · ${esc(f.dist)}`).addTo(map)});
+  map.on('mouseenter','pts',()=>map.getCanvas().style.cursor='pointer');map.on('mouseleave','pts',()=>map.getCanvas().style.cursor='');
+  map.on('click',e=>{if(map.queryRenderedFeatures(e.point,{layers:['pts']}).length)return;setPoint(e.lngLat.lat,e.lngLat.lng,true)});
+  mapReady=true;updateMap(false)});
+}else $('map').innerHTML='<div class="mapmsg">지도 라이브러리(MapLibre)를 불러오지 못했습니다.<br>인터넷 연결 또는 unpkg.com · cdn.jsdelivr.net 차단 여부를 확인하세요.<br>분석 기능은 지도 없이도 동작합니다.</div>';
+function geoCircle(c,r){const o=[],R=6371008.8,la=c.lat*Math.PI/180,lo=c.lng*Math.PI/180,d=r/R;
+ for(let i=0;i<=96;i++){const b=i*2*Math.PI/96,la2=Math.asin(Math.sin(la)*Math.cos(d)+Math.cos(la)*Math.sin(d)*Math.cos(b)),lo2=lo+Math.atan2(Math.sin(b)*Math.sin(d)*Math.cos(la),Math.cos(d)-Math.sin(la)*Math.sin(la2));o.push([lo2*180/Math.PI,la2*180/Math.PI])}return o}
+const primary=i=>i.cats.find(id=>shown.has(id));
+function ptsData(){const r=S.res;if(!r)return EMPTY;return{type:'FeatureCollection',features:r.items.filter(primary).map(i=>{const id=primary(i);return{type:'Feature',geometry:{type:'Point',coordinates:[i.lng,i.lat]},properties:{name:i.name,color:CAT[id].c,label:CAT[id].n,dist:mt(i.d)}}})}}
+function zoomFor(R){const h=$('map').clientHeight||500;return Math.min(17.5,Math.log2(156543*Math.cos((S.pt?.lat||37.5)*Math.PI/180)*h*.8/(2*R)))}
+function updateMap(fly){
+ if(mapReady){const c=S.pt,R=+$('radius').value,src=id=>map.getSource(id);
+  src('radius').setData(c?{type:'Feature',geometry:{type:'Polygon',coordinates:[geoCircle(c,R)]}}:EMPTY);
+  src('subject').setData(c?{type:'Feature',geometry:{type:'Point',coordinates:[c.lng,c.lat]}}:EMPTY);
+  src('parcel').setData(S.land?.geom?{type:'Feature',geometry:S.land.geom}:EMPTY);
+  src('pts').setData(ptsData());
+  src('roads').setData(S.res?{type:'FeatureCollection',features:S.res.roads.flatMap(rd=>rd.geoms.map(g=>({type:'Feature',geometry:{type:'LineString',coordinates:g.map(p=>[p.lon,p.lat])}})))}:EMPTY);
+  if(fly&&c)map.flyTo({center:[c.lng,c.lat],zoom:zoomFor(R),pitch:viewMode==='top'?0:60,bearing:viewMode==='top'?0:-24,duration:1400})}
+ if(viewMode==='naver')nvRender(fly);
+ if(viewMode==='vw3d')sendVw3d(fly);
+ renderLegend();
+}
+function renderLegend(){const r=S.res;
+ $('legend').innerHTML=r?CATS.filter(c=>r.cat[c.id].count).map(c=>`<button type="button" data-c="${c.id}" class="${shown.has(c.id)?'':'off'}" aria-pressed="${shown.has(c.id)}"><span class="dot" style="background:${c.c}"></span>${esc(c.n)} ${r.cat[c.id].count}</button>`).join(''):''}
+$('legend').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const id=b.dataset.c;shown.has(id)?shown.delete(id):shown.add(id);updateMap(false)});
+/* 보기 전환 */
+const segOn=(seg,btn)=>[...seg.children].forEach(x=>x.classList.toggle('on',x===btn));
+$('viewSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const v=b.dataset.v;
+ if(v==='vw3d'&&!vwKey()){status('브이월드 3D는 VWorld 인증키가 있어야 합니다.',true);return}
+ if(v==='naver'&&!nvAvail()){status('네이버 지도를 쓸 수 없습니다. 인증키와 서비스 URL을 확인하세요.',true);return}
+ segOn(e.currentTarget,b);viewMode=v;const is3d=v==='vw3d',isNv=v==='naver';
+ $('vw3d').hidden=!is3d;$('nmap').hidden=!isNv;$('map').style.visibility=isNv||is3d?'hidden':'visible';
+ $('nvSeg').hidden=!isNv;$('baseSeg').hidden=$('orbitSeg').hidden=is3d||isNv;$('wmsSeg').hidden=!vwKey()||is3d||isNv;
+ if(is3d){openVw3d();return}if(isNv){nvEnsure();nvRender(true);return}
+ if(map){map.resize();map.easeTo(v==='bird'?{pitch:60,bearing:-24,duration:900}:{pitch:0,bearing:0,duration:900})}});
+$('baseSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!mapReady)return;segOn(e.currentTarget,b);baseMode=b.dataset.b;const m=baseMode,vis=(id,on)=>map.getLayer(id)&&map.setLayoutProperty(id,'visibility',on?'visible':'none');
+ vis('sat',m!=='map');vis('hyb',m==='hyb');vis('osm',m==='map');vis('sat_fb',m!=='map');vis('osm_fb',m==='map');map.setPaintProperty('bldg3d','fill-extrusion-opacity',m==='map'?.85:.5)});
+$('wmsSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!mapReady)return;const w=b.dataset.w,on=!b.classList.contains('on');b.classList.toggle('on',on);
+ if(map.getLayer('wms_'+w))map.setLayoutProperty('wms_'+w,'visibility',on?'visible':'none');if(on&&w==='cadastral'&&map.getZoom()<15)map.easeTo({zoom:16})});
+let orbiting=false,orbitRaf=0;
+$('orbitBtn').addEventListener('click',()=>{if(!map)return;orbiting=!orbiting;$('orbitBtn').textContent=orbiting?'정지':'회전';$('orbitBtn').classList.toggle('on',orbiting);
+ const step=()=>{if(!orbiting)return;map.setBearing(map.getBearing()+.15);orbitRaf=requestAnimationFrame(step)};if(orbiting){if(map.getPitch()<30)map.setPitch(60);step()}else cancelAnimationFrame(orbitRaf)});
+if(matchMedia('(prefers-reduced-motion: reduce)').matches)$('orbitSeg').hidden=true;
+
+/* ---------- 네이버 지도 (지적편집도 · 위성 · 지오코딩) ---------- */
+const NV={map:null,ov:[],cad:null,info:null,failed:false};
+const nvAvail=()=>!!(nvKey()&&window.naver&&naver.maps&&naver.maps.LatLng&&!NV.failed&&!window.__nvAuthFail);
+window.onNaverAuthFail=()=>{NV.failed=true;$('viewSeg').querySelector('[data-v=naver]').hidden=true;if(viewMode==='naver')$('viewSeg').querySelector('[data-v=bird]').click();markKey('nv',false);
+ status('네이버 지도 인증에 실패해 기본 지도로 전환했습니다. 네이버 클라우드 콘솔에서 Client ID와 Web 서비스 URL(http://localhost:8000)을 확인하세요.',true)};
+function nvEnsure(){if(NV.map||!nvAvail())return;const c=S.pt||{lat:37.5665,lng:126.978};
+ NV.map=new naver.maps.Map('nmap',{center:new naver.maps.LatLng(c.lat,c.lng),zoom:16,scaleControl:true,mapDataControl:false,zoomControl:true,zoomControlOptions:{position:naver.maps.Position.TOP_RIGHT}});
+ NV.cad=new naver.maps.CadastralLayer();NV.cad.setMap(NV.map);
+ NV.info=new naver.maps.InfoWindow({content:'',maxWidth:260,borderColor:'#ccc'});
+ naver.maps.Event.addListener(NV.map,'click',e=>setPoint(e.coord.lat(),e.coord.lng(),true))}
+function nvRender(fly){if(!NV.map||!nvAvail())return;NV.ov.forEach(o=>o.setMap(null));NV.ov=[];const c=S.pt;if(!c)return;const LL=(a,b)=>new naver.maps.LatLng(a,b);
+ NV.ov.push(new naver.maps.Circle({map:NV.map,center:LL(c.lat,c.lng),radius:+$('radius').value,fillColor:'#1d4fa8',fillOpacity:.07,strokeColor:'#1d4fa8',strokeWeight:2,strokeStyle:'shortdash'}));
+ const gm=S.land?.geom;if(gm){const polys=gm.type==='MultiPolygon'?gm.coordinates:[gm.coordinates];polys.forEach(pl=>NV.ov.push(new naver.maps.Polygon({map:NV.map,paths:pl.map(ring=>ring.map(([x,y])=>LL(y,x))),fillColor:CL,fillOpacity:.3,strokeColor:CL,strokeWeight:2})))}
+ NV.ov.push(new naver.maps.Marker({map:NV.map,position:LL(c.lat,c.lng),zIndex:200,icon:{content:'<div style="width:18px;height:18px;border-radius:50%;background:#ffd400;border:3px solid #111"></div>',anchor:new naver.maps.Point(9,9)}}));
+ if(S.res)S.res.items.filter(primary).slice(0,600).forEach(i=>{const id=primary(i),m=new naver.maps.Marker({map:NV.map,position:LL(i.lat,i.lng),zIndex:50,icon:{content:`<div style="width:11px;height:11px;border-radius:50%;background:${CAT[id].c};border:1.5px solid #fff"></div>`,anchor:new naver.maps.Point(6,6)}});
+  naver.maps.Event.addListener(m,'click',()=>{NV.info.setContent(`<div style="padding:8px 10px;font-size:13px"><b>${esc(i.name||'(이름 없음)')}</b><br>${esc(CAT[id].n)} · ${mt(i.d)}</div>`);NV.info.open(NV.map,m)});NV.ov.push(m)});
+ if(fly)NV.map.morph(LL(c.lat,c.lng),Math.round(zoomFor(+$('radius').value))+1)}
+$('nvSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!NV.map)return;const n=b.dataset.n;
+ if(n==='cad'){const on=!b.classList.contains('on');b.classList.toggle('on',on);NV.cad.setMap(on?NV.map:null);return}
+ [...e.currentTarget.querySelectorAll('[data-n=normal],[data-n=hybrid]')].forEach(x=>x.classList.toggle('on',x===b));NV.map.setMapTypeId(n==='hybrid'?naver.maps.MapTypeId.HYBRID:naver.maps.MapTypeId.NORMAL)});
+function nvService(fn,opts){return new Promise((res,rej)=>{const t=setTimeout(()=>rej(new Error('네이버 지오코딩 응답 시간 초과')),10000);
+ try{naver.maps.Service[fn](opts,(st,r)=>{clearTimeout(t);st===naver.maps.Service.Status.OK?res(r):rej(new Error('네이버 지오코딩 오류 (인증·등록 URL 확인)'))})}catch(e){clearTimeout(t);rej(e)}})}
+
+/* ---------- 브이월드 3D (WebGL 3D 지도 API 3.0, iframe 격리) ---------- */
+let vw3dKey=null,vw3dReady=false;
+function vw3dDoc(key){return `<!DOCTYPE html><html><head><meta charset="utf-8"><style>html,body,#vmap{margin:0;width:100%;height:100%;overflow:hidden;background:#0b1320;font-family:sans-serif}#msg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);color:#cfd8e3;font-size:13px;text-align:center;line-height:1.6;max-width:80%;z-index:9}</style>
+<script src="https://map.vworld.kr/js/webglMapInit.js.do?version=3.0&apiKey=${encodeURIComponent(key)}"><\/script></head><body><div id="vmap"></div><div id="msg">브이월드 3D 지도를 불러오는 중…</div><script>
+var map=null,scene=null,drawn=[],ready=false;
+function msg(t){var m=document.getElementById('msg');m.style.display=t?'block':'none';m.innerHTML=t||''}
+function viewer(){try{return(window.ws3d&&ws3d.viewer)||(map&&map.viewer)||null}catch(e){return null}}
+function camTo(c,r){var h=Math.max(900,r*2.2),dLat=-(h*.9)/111320,V=viewer();
+ if(V&&window.Cesium){V.camera.flyTo({destination:Cesium.Cartesian3.fromDegrees(c.lng,c.lat+dLat,h),orientation:{heading:0,pitch:Cesium.Math.toRadians(-42),roll:0},duration:2});return}
+ try{map.moveTo(new vw.CameraPosition(new vw.CoordZ(c.lng,c.lat+dLat,h),new vw.Direction(0,-42,0)))}catch(e){}}
+function ring(c,r){var o=[],R=6371008.8,la=c.lat*Math.PI/180,lo=c.lng*Math.PI/180,d=r/R;for(var i=0;i<=96;i++){var b=i*2*Math.PI/96,la2=Math.asin(Math.sin(la)*Math.cos(d)+Math.cos(la)*Math.sin(d)*Math.cos(b)),lo2=lo+Math.atan2(Math.sin(b)*Math.sin(d)*Math.cos(la),Math.cos(d)-Math.sin(la)*Math.sin(la2));o.push(lo2*180/Math.PI,la2*180/Math.PI)}return o}
+function dot(color,size){var cv=document.createElement('canvas');cv.width=cv.height=size;var g=cv.getContext('2d');g.beginPath();g.arc(size/2,size/2,size/2-2,0,Math.PI*2);g.fillStyle=color;g.fill();g.lineWidth=2;g.strokeStyle='#fff';g.stroke();return cv.toDataURL()}
+function draw(){if(!ready||!scene)return;var V=viewer(),s=scene;
+ if(V&&window.Cesium){drawn.forEach(function(e){V.entities.remove(e)});drawn=[];var C=Cesium,add=function(o){var e=V.entities.add(o);drawn.push(e);return e};
+  add({polyline:{positions:C.Cartesian3.fromDegreesArray(ring(s.center,s.radius)),width:3,clampToGround:true,material:new C.PolylineDashMaterialProperty({color:C.Color.WHITE})}});
+  add({position:C.Cartesian3.fromDegrees(s.center.lng,s.center.lat),billboard:{image:dot('#ffd400',26),heightReference:C.HeightReference.CLAMP_TO_GROUND,disableDepthTestDistance:Number.POSITIVE_INFINITY},label:{text:'대상지',font:'bold 14px sans-serif',fillColor:C.Color.WHITE,outlineColor:C.Color.BLACK,outlineWidth:3,style:C.LabelStyle.FILL_AND_OUTLINE,pixelOffset:new C.Cartesian2(0,-24),heightReference:C.HeightReference.CLAMP_TO_GROUND,disableDepthTestDistance:Number.POSITIVE_INFINITY}});
+  var cache={};s.points.forEach(function(p){var img=cache[p.color]||(cache[p.color]=dot(p.color,16));add({position:C.Cartesian3.fromDegrees(p.lng,p.lat),name:p.title,billboard:{image:img,heightReference:C.HeightReference.CLAMP_TO_GROUND,disableDepthTestDistance:Number.POSITIVE_INFINITY}})});return}
+ try{drawn.forEach(function(o){try{o.destroy&&o.destroy()}catch(e){}});drawn=[];var mk=function(lng,lat,img,name){var pt=new vw.geom.Point(new vw.Coord(lng,lat));pt.setImage(img);if(name)pt.setName(name);pt.create();drawn.push(pt)};
+  mk(s.center.lng,s.center.lat,dot('#ffd400',26),'대상지');s.points.forEach(function(p){mk(p.lng,p.lat,dot(p.color,16),p.title)})}catch(e){msg('3D 지도에 위치를 표시하지 못했습니다: '+e.message)}}
+window.addEventListener('message',function(e){if(!e.data||e.data.type!=='scene')return;var first=!scene;scene=e.data;if(ready){draw();if(first||e.data.fly)camTo(scene.center,scene.radius)}});
+function onReady(){if(ready)return;ready=true;msg('');parent.postMessage({type:'vw3d-ready'},'*');if(scene){draw();camTo(scene.center,scene.radius)}}
+try{if(typeof vw==='undefined')throw new Error('브이월드 3D 스크립트를 불러오지 못했습니다');vw.ws3dInitCallBack=function(){onReady()};map=new vw.Map();
+ map.setOption({mapId:'vmap',logo:true,navigation:true,initPosition:new vw.CameraPosition(new vw.CoordZ(126.978,37.55,2200),new vw.Direction(0,-42,0))});map.start();
+ var t0=Date.now(),iv=setInterval(function(){if(viewer()){clearInterval(iv);setTimeout(onReady,500)}else if(Date.now()-t0>20000){clearInterval(iv);if(!ready)msg('브이월드 3D 지도 초기화가 지연되고 있습니다.<br>인증키와 등록 도메인(서비스 URL)을 확인하세요.')}},300)}
+catch(e){msg(e.message+'<br>인증키, 등록 도메인, 네트워크(map.vworld.kr) 접근을 확인하세요.')}
+<\/script></body></html>`}
+function openVw3d(){const k=vwKey(),f=$('vw3d');if(vw3dKey!==k){vw3dKey=k;vw3dReady=false;f.srcdoc=vw3dDoc(k)}sendVw3d(true)}
+function sendVw3d(fly){const f=$('vw3d');if(!f.contentWindow||!S.pt)return;
+ f.contentWindow.postMessage({type:'scene',fly:!!fly,center:S.pt,radius:+$('radius').value,points:S.res?S.res.items.filter(primary).slice(0,500).map(i=>({lng:i.lng,lat:i.lat,color:CAT[primary(i)].c,title:i.name||CAT[primary(i)].n})):[]},'*')}
+window.addEventListener('message',e=>{if(e.data?.type==='vw3d-ready'){vw3dReady=true;sendVw3d(true)}});
+if(vwKey()){$('viewSeg').querySelector('[data-v=vw3d]').hidden=false;$('wmsSeg').hidden=false}
+if(nvAvail())$('viewSeg').querySelector('[data-v=naver]').hidden=false;
 
 const status=(t,err)=>{const s=$('status');s.textContent=t;s.classList.toggle('err',!!err)};
 const st2=(id,t,err)=>{const e=$(id);if(!e)return;e.textContent=t;e.classList.toggle('err',!!err)};
@@ -311,31 +465,28 @@ function showAddr(){$('ov_addr').textContent=S.addrText||'—';$('cv_addr').text
 let landSeq=0;
 function setPoint(lat,lng,reverse){
  S.pt={lat,lng};S.res=null;S.stats=null;S.land=null;landSeq++;
- if(pin)pin.setLatLng([lat,lng]);else pin=L.marker([lat,lng],{icon:L.divIcon({className:'pin'}),keyboard:false}).addTo(map);
- const R=+$('radius').value;
- if(ring)ring.setLatLng([lat,lng]).setRadius(R);else ring=L.circle([lat,lng],{radius:R,color:CL,weight:1.5,fill:false,dashArray:'5 6'}).addTo(map);
- map.fitBounds(ring.getBounds(),{padding:[16,16]});
- if(parcelLyr){map.removeLayer(parcelLyr);parcelLyr=null}
+ updateMap(true);
  $('ov_pnu').textContent='—';renderPopCompare();
  if(reverse){S.addrText='';reverseGeo(lat,lng)}
  showAddr();
  if(vwKey())loadLand(false);else st2('vwStatus','VWorld 인증키가 없어 토지 정보는 직접 입력합니다.');
  status('대상지가 지정되었습니다. 분석 실행을 누르세요.');save();
 }
-$('radius').addEventListener('change',()=>{if(ring){ring.setRadius(+$('radius').value);map.fitBounds(ring.getBounds(),{padding:[16,16]})}showAddr();save()});
+$('radius').addEventListener('change',()=>{updateMap(true);showAddr();save()});
 
 /* ---------- geocoding ---------- */
 function jsonp(url){return new Promise((res,rej)=>{const cb='cb_'+Date.now()+'_'+Math.floor(Math.random()*1e6),s=document.createElement('script');
  const done=()=>{clearTimeout(tm);delete window[cb];s.remove()};const tm=setTimeout(()=>{done();rej(new Error('응답 시간 초과'))},12000);
  window[cb]=d=>{done();res(d)};s.onerror=()=>{done();rej(new Error('요청 실패'))};s.src=url+'&callback='+cb;document.head.appendChild(s)})}
-const vwUrl=p=>'https://api.vworld.kr/req/'+p+'&key='+encodeURIComponent(vwKey())+'&domain='+encodeURIComponent(host());
+const vwUrl=p=>'https://api.vworld.kr/req/'+p+'&key='+encodeURIComponent(vwKey())+'&domain='+encodeURIComponent(vwDomain());
 async function geocode(){
  const q=$('addr').value.trim();if(!q){status('주소를 입력하세요.',true);return}
  const m=q.match(/^\s*(-?\d{1,2}\.\d+)\s*[, ]\s*(-?\d{2,3}\.\d+)\s*$/);
  if(m){S.addrText='';setPoint(+m[1],+m[2],true);return}
  status('위치를 찾는 중…');$('btnGeo').disabled=true;
  try{let hit=null;
-  if(vwKey())for(const type of['PARCEL','ROAD']){try{const d=await jsonp(vwUrl(`address?service=address&request=getcoord&version=2.0&crs=epsg:4326&refine=true&simple=false&format=json&type=${type}&address=${encodeURIComponent(q)}`));
+  if(nvAvail()){try{const r=await nvService('geocode',{query:q}),a=r?.v2?.addresses?.[0];if(a)hit={lat:+a.y,lng:+a.x,text:a.jibunAddress||a.roadAddress||q}}catch(e){}}
+  if(!hit&&vwKey())for(const type of['PARCEL','ROAD']){try{const d=await jsonp(vwUrl(`address?service=address&request=getcoord&version=2.0&crs=epsg:4326&refine=true&simple=false&format=json&type=${type}&address=${encodeURIComponent(q)}`));
    if(d?.response?.status==='OK'){const p=d.response.result.point;hit={lat:+p.y,lng:+p.x,text:d.response.refined?.text||q};break}}catch(e){}}
   if(!hit){const r=await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&countrycodes=kr&limit=1&accept-language=ko&q='+encodeURIComponent(q));const j=await r.json();if(j[0])hit={lat:+j[0].lat,lng:+j[0].lon,text:j[0].display_name}}
   if(!hit){status('주소를 찾지 못했습니다. 지도를 직접 클릭해 대상지를 정하세요.',true);return}
@@ -344,13 +495,14 @@ async function geocode(){
  finally{$('btnGeo').disabled=false}
 }
 async function reverseGeo(lat,lng){
- try{if(vwKey()){const d=await jsonp(vwUrl(`address?service=address&request=getAddress&version=2.0&crs=epsg:4326&format=json&type=parcel&point=${lng},${lat}`));if(d?.response?.status==='OK'&&!S.addrText)S.addrText=d.response.result[0].text}
+ try{if(nvAvail()){try{const O=naver.maps.Service.OrderType,r=await nvService('reverseGeocode',{coords:new naver.maps.LatLng(lat,lng),orders:[O.ADDR,O.ROAD_ADDR].join(',')}),a=r?.v2?.address?.jibunAddress;if(a&&!S.addrText)S.addrText=a.trim()}catch(e){}}
+  if(!S.addrText&&vwKey()){const d=await jsonp(vwUrl(`address?service=address&request=getAddress&version=2.0&crs=epsg:4326&format=json&type=parcel&point=${lng},${lat}`));if(d?.response?.status==='OK'&&!S.addrText)S.addrText=d.response.result[0].text}
   if(!S.addrText){const r=await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=18&accept-language=ko&lat=${lat}&lon=${lng}`);const j=await r.json();if(!S.addrText)S.addrText=j.display_name||''}
   showAddr();save()}catch(e){}
 }
 
 /* ---------- VWorld 토지 정보 ---------- */
-const nedUrl=p=>'https://api.vworld.kr/ned/data/'+p+'&format=json&key='+encodeURIComponent(vwKey())+'&domain='+encodeURIComponent(host());
+const nedUrl=p=>'https://api.vworld.kr/ned/data/'+p+'&format=json&key='+encodeURIComponent(vwKey())+'&domain='+encodeURIComponent(vwDomain());
 async function vwGet(url){try{const r=await fetch(url);if(!r.ok)throw 0;return await r.json()}catch(e){return jsonp(url)}}
 const arr=x=>x==null?[]:Array.isArray(x)?x:[x];
 async function vwFeature(layer,lng,lat,geom){const d=await jsonp(vwUrl(`data?service=data&request=GetFeature&data=${layer}&format=json&size=10&geometry=${geom?'true':'false'}&attribute=true&crs=EPSG:4326&geomFilter=POINT(${lng} ${lat})`));
@@ -363,7 +515,6 @@ async function loadLand(force){
   const f=(await vwFeature('LP_PA_CBND_BUBUN',lng,lat,true))[0];if(seq!==landSeq)return false;
   if(!f)throw new Error('이 지점에서 필지를 찾지 못했습니다. 도로·하천 위라면 필지 안쪽을 클릭하세요.');
   const pp=f.properties||{},pnu=pp.pnu;
-  if(parcelLyr)map.removeLayer(parcelLyr);parcelLyr=L.geoJSON(f,{style:{color:CL,weight:2.5,fillColor:CL,fillOpacity:.15}}).addTo(map);
   if(pp.addr)S.addrText=pp.addr;$('ov_pnu').textContent=pnu||'—';showAddr();
   st2('vwStatus','토지특성·공시지가·토지이용계획을 불러오는 중…');
   const zoneP=(async()=>{for(const ly of['LT_C_UQ111','LT_C_UQ112','LT_C_UQ113','LT_C_UQ114']){try{const z=(await vwFeature(ly,lng,lat))[0]?.properties;if(z?.uname)return z.uname}catch(e){}}return null})();
@@ -377,14 +528,14 @@ async function loadLand(force){
   if(!Object.keys(byY).length&&pp.jiga)byY[+pp.gosi_year||new Date().getFullYear()]=nz(pp.jiga);
   const prices=Object.entries(byY).map(([y,v])=>({y:+y,v})).sort((a,b)=>a.y-b.y);
   const seen=new Set(),useList=[];for(const u of uses){const n=u.prposAreaDstrcCodeNm;if(!n||seen.has(n))continue;seen.add(n);useList.push({n,c:u.cnflcAtNm||''})}
-  S.land={pnu,addr:pp.addr||'',zone:zone||ch?.prposArea1Nm||null,gb,
+  S.land={pnu,geom:f.geometry||null,addr:pp.addr||'',zone:zone||ch?.prposArea1Nm||null,gb,
    ch:ch&&{year:ch.stdrYear,jimok:ch.lndcgrCodeNm,area:nz(ch.lndpclAr),z1:ch.prposArea1Nm,z2:ch.prposArea2Nm,use:ch.ladUseSittnNm,hg:ch.tpgrphHgCodeNm,frm:ch.tpgrphFrmCodeNm,road:ch.roadSideCodeNm,price:nz(ch.pblntfPclnd)},
    prices,uses:useList,at:new Date().toLocaleString('ko-KR')};
   fillLand(force);
   const miss=[!ch&&'토지특성',!prs.length&&'공시지가 추이',!uses.length&&'토지이용계획'].filter(Boolean);
   st2('vwStatus','VWorld 토지 정보를 불러왔습니다.'+(miss.length?` 응답이 없는 항목: ${miss.join(', ')} (인증키의 활용 API 신청 범위를 확인하세요).`:''));
-  markKey('vw',true);if(S.res)renderAll();save();return true;
- }catch(e){if(seq===landSeq){st2('vwStatus','VWorld 연동 실패: '+e.message+` 인증키와 등록 도메인(${host()})을 확인하세요.`,true);markKey('vw',false)}return false}
+  markKey('vw',true);updateMap(false);if(S.res)renderAll();save();return true;
+ }catch(e){if(seq===landSeq){st2('vwStatus','VWorld 연동 실패: '+e.message+` 인증키와 등록 도메인(${vwDomain()})을 확인하세요.`,true);markKey('vw',false)}return false}
  finally{if(seq===landSeq)btn.disabled=false}
 }
 function fillLand(force){const l=S.land;if(!l)return;const c=l.ch||{},last=l.prices.at(-1);
@@ -611,15 +762,7 @@ function fillSwot(force){if(!S.ins)return;const T=k=>SEC.find(s=>s.k===k).t;
   if(force||!el.value.trim()||el.value===S.autoSwot[q]){el.value=txt;S.autoSwot[q]=txt}grow(el)}save()}
 function grow(el){el.style.height='auto';el.style.height=Math.max(170,el.scrollHeight+4)+'px'}
 document.addEventListener('input',e=>{if(e.target.closest?.('.swot'))grow(e.target)});
-function renderMap(){const r=S.res;if(!r)return;
- for(const k in overlays){map.removeLayer(overlays[k]);layerCtl.removeLayer(overlays[k]);delete overlays[k]}
- if(roadLyr){map.removeLayer(roadLyr);layerCtl.removeLayer(roadLyr)}
- roadLyr=L.layerGroup(r.roads.flatMap(rd=>rd.geoms.map(g=>L.polyline(g.map(p=>[p.lat,p.lon]),{color:'#6c6d74',weight:4,opacity:.5}).bindTooltip(rd.name)))).addTo(map);
- layerCtl.addOverlay(roadLyr,'<span class="dot" style="background:#6c6d74"></span>간선도로');
- for(const c of CATS){const its=r.cat[c.id].items;if(!its.length)continue;
-  const lg=L.layerGroup(its.map(i=>L.circleMarker([i.lat,i.lng],{radius:c.id==='bus'?3.5:5.5,color:'#fff',weight:1.2,fillColor:c.c,fillOpacity:.95}).bindPopup(`<b>${esc(i.name||'(이름 없음)')}</b><br>${esc(c.n)} · ${mt(i.d)}`)));
-  if(!/^(bus|food|retail|parking)$/.test(c.id))lg.addTo(map);overlays[c.id]=lg;layerCtl.addOverlay(lg,`<span class="dot" style="background:${c.c}"></span>${esc(c.n)} (${its.length})`)}
- if(parcelLyr)parcelLyr.bringToFront();if(pin)pin.setZIndexOffset(1000)}
+function renderMap(){updateMap(false)}
 $('fltCat').innerHTML='<option value="">전체</option>'+CATS.map(c=>`<option value="${c.id}">${esc(c.n)}</option>`).join('');
 function renderFacil(){const r=S.res;if(!r)return;const f=$('fltCat').value,list=r.items.filter(i=>!f||i.cats.includes(f)),sh=list.slice(0,300);
  $('facBody').innerHTML=`<p class="src">${list.length}곳${list.length>300?' 중 가까운 300곳':''} · 거리순</p><div class="scroll"><table class="stack"><thead><tr><th>이름</th><th>분류</th><th class="n">거리</th></tr></thead><tbody>${sh.map(i=>`<tr><td>${esc(i.name||'(이름 없음)')}</td><td>${i.cats.map(id=>`<span class="dot" style="background:${CAT[id].c}"></span>${esc(CAT[id].n)}`).join(' ')}</td><td class="n">${mt(i.d)}</td></tr>`).join('')}</tbody></table></div>`}
@@ -662,14 +805,14 @@ $('btnMd').addEventListener('click',()=>{const t=report();$('report').value=t;dl
 $('btnPrint').addEventListener('click',()=>{try{window.print()}catch(e){}});
 
 /* ---------- 인증키 · 저장 ---------- */
-const KS={vw:null,sg:null};
+const KS={vw:null,sg:null,nv:null};
 function markKey(k,ok){KS[k]=ok;renderKeys()}
 function renderKeys(){const it=(lab,has,ok,src)=>`<i class="${!has?'':ok===false?'bad':'on'}">${lab} · ${!has?'키 없음':ok===false?'연결 실패':ok?'연결됨':'준비됨'}${has?` (${src})`:''}</i>`;
- $('keyState').innerHTML=it('VWorld',!!vwKey(),KS.vw,$('vwkey').value.trim()?'브라우저':'config.js')+it('SGIS',!!(sgKey()&&sgSec()),KS.sg,$('sgkey').value.trim()?'브라우저':'config.js');
- $('cfgNote').textContent=window.APP_CONFIG?`config.js 읽음 — VWorld ${CFG.vworldKey?'있음':'없음'}, SGIS ${CFG.sgisKey&&CFG.sgisSecret?'있음':CFG.sgisKey?'서비스 ID만 있음':'없음'}.`:'config.js가 없습니다. index.html과 같은 폴더에 두면 매번 넣지 않아도 됩니다.'}
+ $('keyState').innerHTML=it('VWorld',!!vwKey(),KS.vw,$('vwkey').value.trim()?'브라우저':'config.js')+(nvKey()?it('네이버',true,KS.nv,$('nvkey').value.trim()?'브라우저':'config.js'):'')+it('SGIS',!!(sgKey()&&sgSec()),KS.sg,$('sgkey').value.trim()?'브라우저':'config.js');
+ $('cfgNote').textContent=window.APP_CONFIG?`config.js 읽음 — VWorld ${CFG.vworldKey?'있음':'없음'}, 네이버 ${CFG.naverKeyId?'있음':'없음'}, SGIS ${CFG.sgisKey&&CFG.sgisSecret?'있음':CFG.sgisKey?'서비스 ID만 있음':'없음'}.`:'config.js가 없습니다. index.html과 같은 폴더에 두면 매번 넣지 않아도 됩니다.'}
 const FIELDS=['addr','radius','purpose','author','f_jimok','f_area','f_zone','f_price','f_use','f_road','f_terrain',...POPF.map(x=>x[0]),'sw_S','sw_W','sw_O','sw_T','strat',...SEC.map(s=>'op_'+s.k)];
 const snap=()=>({v:2,fields:Object.fromEntries(FIELDS.map(f=>[f,$(f).value])),pt:S.pt,addrText:S.addrText,autoSwot:S.autoSwot,stats:S.stats,land:S.land});
-function save(){try{localStorage.setItem(KEY,JSON.stringify(snap()));localStorage.setItem(KEY+'-keys',JSON.stringify([$('vwkey').value,$('sgkey').value,$('sgsec').value]))}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(snap()));localStorage.setItem(KEY+'-keys',JSON.stringify([$('vwkey').value,$('sgkey').value,$('sgsec').value,$('nvkey').value]))}catch(e){}}
 function apply(d,runIt){if(!d)return;
  for(const f of FIELDS)if(d.fields?.[f]!=null)$(f).value=d.fields[f];
  S.autoSwot=d.autoSwot||{};S.addrText=d.addrText||'';
@@ -680,7 +823,7 @@ function apply(d,runIt){if(!d)return;
 let t0;document.addEventListener('input',e=>{if(e.target.id==='fileLoad')return;clearTimeout(t0);t0=setTimeout(save,400)});
 document.addEventListener('change',e=>{if(S.res&&(/^f_/.test(e.target.id)||e.target.id==='purpose'))renderAll();if(e.target.id==='purpose')showAddr()});
 $('btnKeys').addEventListener('click',()=>$('dlgKeys').showModal());
-$('btnKeyClose').addEventListener('click',()=>{$('dlgKeys').close();KS.vw=KS.sg=null;addVworldLayers();renderKeys();save();if(S.pt&&!S.land&&vwKey())loadLand(false)});
+$('btnKeyClose').addEventListener('click',()=>{const before=JSON.stringify([vwKey(),nvKey()]);$('dlgKeys').close();KS.vw=KS.sg=KS.nv=null;renderKeys();save();if(JSON.stringify([vwKey(),nvKey()])!==before)status('지도 인증키가 바뀌었습니다. 페이지를 새로 고치면 지도에 적용됩니다.');if(S.pt&&!S.land&&vwKey())loadLand(false)});
 $('btnSave').addEventListener('click',()=>dl(fname('json'),JSON.stringify(snap(),null,1),'application/json'));
 $('btnLoad').addEventListener('click',()=>$('fileLoad').click());
 $('fileLoad').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{apply(JSON.parse(await f.text()),true);status('프로젝트를 불러왔습니다. 주변 시설을 다시 조회합니다.')}catch(err){status('파일을 읽지 못했습니다: '+err.message,true)}e.target.value=''});
@@ -691,8 +834,8 @@ $('btnVw').addEventListener('click',()=>loadLand(true));
 $('btnSgis').addEventListener('click',()=>loadStats(true));
 $('btnSwot').addEventListener('click',()=>fillSwot(true));
 
-try{const k=JSON.parse(localStorage.getItem(KEY+'-keys')||'[]');$('vwkey').value=k[0]||'';$('sgkey').value=k[1]||'';$('sgsec').value=k[2]||''}catch(e){}
-addVworldLayers();renderKeys();showAddr();
+try{const k=JSON.parse(localStorage.getItem(KEY+'-keys')||'[]');$('vwkey').value=k[0]||'';$('sgkey').value=k[1]||'';$('sgsec').value=k[2]||'';$('nvkey').value=k[3]||''}catch(e){}
+renderKeys();showAddr();
 try{apply(JSON.parse(localStorage.getItem(KEY)||'null'),false)}catch(e){}
 if(!vwKey()&&!sgKey())status('인증키가 없습니다. config.js를 두거나 ‘인증키’에서 한 번만 넣으면 다음부터 자동으로 씁니다.');
 }
