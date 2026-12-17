@@ -558,6 +558,8 @@ const PG={on:false,t:{},shown:0,label:'',timer:0,hideT:0,
  finish(ok,msg){if(!this.on)return;for(const x of Object.values(this.t)){x.f=1;x.v=1}this.paint();clearInterval(this.timer);this.on=false;
   const e=$('pg');e.classList.add(ok===false?'bad':'ok');$('pgTxt').textContent=`${this.label} · ${ok===false?'실패':'완료'}`;
   this.hideT=setTimeout(()=>{e.hidden=true;if(msg)status(msg,ok===false)},ok===false?1200:700);if(!msg)this.hideT=setTimeout(()=>{e.hidden=true},ok===false?1200:700)}};
+window.addEventListener('error',e=>{if(e.message&&!/ResizeObserver|Script error/.test(e.message))status('스크립트 오류: '+e.message+(e.lineno?` (줄 ${e.lineno})`:''),true)});
+window.addEventListener('unhandledrejection',e=>{const m=e.reason?.message||String(e.reason||'');if(m&&!/AbortError|Failed to fetch/.test(m))status('처리 오류: '+m,true)});
 const st2=(id,t,err)=>{const e=$(id);if(!e)return;e.textContent=t;e.classList.toggle('err',!!err)};
 const hav=(a,b,c,d)=>{const R=6371000,r=Math.PI/180,x=(c-a)*r,y=(d-b)*r,h=Math.sin(x/2)**2+Math.cos(a*r)*Math.cos(c*r)*Math.sin(y/2)**2;return 2*R*Math.asin(Math.sqrt(h))};
 const mt=d=>d>=1000?(d/1000).toFixed(1)+'km':Math.round(d)+'m';
@@ -601,7 +603,8 @@ async function geocode(){
   if(nvAvail()){try{const r=await nvService('geocode',{query:q}),a=r?.v2?.addresses?.[0];if(a)hit={lat:+a.y,lng:+a.x,text:a.jibunAddress||a.roadAddress||q}}catch(e){}}
   if(!hit&&vwKey())for(const type of['PARCEL','ROAD']){try{const d=await jsonp(vwUrl(`address?service=address&request=getcoord&version=2.0&crs=epsg:4326&refine=true&simple=false&format=json&type=${type}&address=${encodeURIComponent(q)}`));
    if(d?.response?.status==='OK'){const p=d.response.result.point;hit={lat:+p.y,lng:+p.x,text:d.response.refined?.text||q};break}}catch(e){}}
-  if(!hit){const r=await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&countrycodes=kr&limit=1&accept-language=ko&q='+encodeURIComponent(q));const j=await r.json();if(j[0])hit={lat:+j[0].lat,lng:+j[0].lon,text:j[0].display_name,approx:true}}
+  if(!hit&&sgKey()&&sgSec()){try{const d=await sg('addr/geocodewgs84.json',{address:q,resultcount:1}),a=d?.resultdata?.[0];if(a&&+a.x&&+a.y)hit={lat:+a.y,lng:+a.x,text:q}}catch(e){}}
+  if(!hit){let j=[];try{const r=await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&countrycodes=kr&limit=1&accept-language=ko&q='+encodeURIComponent(q));if(r.ok)j=await r.json()}catch(e){}if(j[0])hit={lat:+j[0].lat,lng:+j[0].lon,text:j[0].display_name,approx:true}}
   if(!hit){PG.finish(false,'주소를 찾지 못했습니다. 지도를 직접 클릭해 대상지를 정하세요.');return}
   PG.done('geo');S.addrText=hit.text;const lp=setPoint(hit.lat,hit.lng,false);
   const ok=await lp;PG.finish(ok!==false,hit.approx?null:ok===false?'위치는 찾았지만 토지 정보를 불러오지 못했습니다. 아래 상태 줄을 확인하세요.':'대상지가 지정되었습니다. 분석 실행을 누르세요.');
@@ -1178,10 +1181,10 @@ async function run(){
   const coP=useDg?loadCom(lat,lng,R).then(o=>{o.R=R;S.com=o;markKey('dg',true)},e=>{S.com={err:e.message,items:[],zones:[],R};markKey('dg',false);PG.done('store')})
    .then(async()=>{if(!useSe)return;const dg=comAgg()?.dong;if(!dg||!/^11/.test(dg.cd)){PG.done('seoul');return}
     const o=await loadSeoul(dg);S.seoul=S.seoul||{};for(const k of['flpop','sales'])if(o[k]&&S.seoul[k]?.src!=='csv')S.seoul[k]=o[k];S.seoulErr=o.err}):null;
-  const[d,rd]=await Promise.all([overpass(query(lat,lng,R)).then(x=>{PG.done('poi');return x}),overpass(regQuery(lat,lng)).catch(()=>null).then(x=>{PG.done('reg');return x})]);if(sgP)await sgP;if(coP)await coP;
+  let osmErr=null;const[d,rd]=await Promise.all([overpass(query(lat,lng,R)).catch(e=>{osmErr=e.message;return{elements:[]}}).then(x=>{PG.done('poi');return x}),overpass(regQuery(lat,lng)).catch(()=>null).then(x=>{PG.done('reg');return x})]);if(sgP)await sgP;if(coP)await coP;
   PG.set('calc',.3);await new Promise(f=>setTimeout(f,30));
   S.res=process(d,lat,lng,R,processReg(rd,lat,lng));PG.set('calc',.6);S.res.hot=hotspot(S.res);renderAll();PG.finish(true);
-  status(`분석 완료 · 시설 ${S.res.items.length}곳, 간선도로 ${S.res.roads.length}개`+(S.land?' · 토지 정보 반영':'')+(S.stats?` · 인구 통계 ${S.stats.year}년 반영`:'')+(S.com?.items?.length?` · 점포 ${fmt(S.com.items.length)}곳`:S.com?.err?` · 점포 조회 실패(${S.com.err})`:'')+(S.seoul?.sales||S.seoul?.flpop?` · 서울시 ${[S.seoul.sales&&'매출',S.seoul.flpop&&'유동인구'].filter(Boolean).join('·')} 반영`:''));
+  status((osmErr?`주변 시설(OSM) 조회 실패(${osmErr}) — 시설 점수는 비어 있고 나머지 자료로 분석했습니다 · `:'')+`분석 완료 · 시설 ${S.res.items.length}곳, 간선도로 ${S.res.roads.length}개`+(S.land?' · 토지 정보 반영':'')+(S.stats?` · 인구 통계 ${S.stats.year}년 반영`:'')+(S.com?.items?.length?` · 점포 ${fmt(S.com.items.length)}곳`:S.com?.err?` · 점포 조회 실패(${S.com.err})`:'')+(S.seoul?.sales||S.seoul?.flpop?` · 서울시 ${[S.seoul.sales&&'매출',S.seoul.flpop&&'유동인구'].filter(Boolean).join('·')} 반영`:''));
   $('ch2').scrollIntoView();save()}
  catch(e){PG.finish(false,'주변 시설 조회 실패: '+e.message+'. 잠시 후 다시 시도하거나 반경을 줄여 보세요.')}
  finally{$('btnRun').disabled=false}
