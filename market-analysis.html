@@ -431,6 +431,8 @@ const map = new maplibregl.Map({
     version:8,
     glyphs:'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf',
     sources:{
+      sat_fb:{type:'raster',tileSize:256,maxzoom:19,tiles:['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}']},
+      osm_fb:{type:'raster',tileSize:256,maxzoom:19,tiles:['https://tile.openstreetmap.org/{z}/{x}/{y}.png']},
       sat:{type:'raster',tileSize:256,maxzoom:19,tiles:T0.sat,attribution:'© 브이월드(국토교통부) · 인증키 미입력 시 Imagery © Esri, © OpenStreetMap contributors'},
       hyb:{type:'raster',tileSize:256,maxzoom:19,tiles:T0.hyb},
       osm:{type:'raster',tileSize:256,maxzoom:19,tiles:T0.base},
@@ -440,6 +442,8 @@ const map = new maplibregl.Map({
     },
     layers:[
       {id:'bg',type:'background',paint:{'background-color':'#dfe3e8'}},
+      // 브이월드 타일이 안 올 때(등록 도메인 외 실행 등) 아래의 Esri/OSM이 보이도록 깔아 둠
+      ...(T0.vw?[{id:'osm_fb',type:'raster',source:'osm_fb',layout:{visibility:'none'}},{id:'sat_fb',type:'raster',source:'sat_fb'}]:[]),
       {id:'osm',type:'raster',source:'osm',layout:{visibility:'none'}},
       {id:'sat',type:'raster',source:'sat'},
       {id:'hyb',type:'raster',source:'hyb',layout:{visibility:'none'}},
@@ -521,6 +525,7 @@ function applyBase(){
   map.setLayoutProperty('sat','visibility',b!=='map'?'visible':'none');
   map.setLayoutProperty('hyb','visibility',b==='hyb'?'visible':'none');
   map.setLayoutProperty('osm','visibility',b==='map'?'visible':'none');
+  if(T0.vw){ map.setLayoutProperty('sat_fb','visibility',b!=='map'?'visible':'none'); map.setLayoutProperty('osm_fb','visibility',b==='map'?'visible':'none'); }
   map.setPaintProperty('bldg3d','fill-extrusion-opacity',b==='map'?0.85:0.5);
 }
 $('#baseSeg').addEventListener('click',e=>{
@@ -740,11 +745,12 @@ async function kakaoGeocode(q){
   return {lat:+d.y,lng:+d.x,bcode:d.address?.b_code||'',addr:d.address_name,
           road:d.road_address?.address_name||'', bname:d.road_address?.building_name||''};
 }
-let lastGeoError=null;
+let lastGeoError=null, vwFail=0, vwOk=0;
+const vwDown=()=>vwFail>=6 && !vwOk;   // 연속 실패 시 브이월드 호출 중단 (응답 대기로 멈추지 않도록)
 async function geocode(q){
   if(geoCache[q]) return geoCache[q];
   let out=null, failed=false;
-  if(vwKey()){ try{ out=await vwGeocode(q); }catch(e){ failed=true; lastGeoError=e; } }
+  if(vwKey() && !vwDown()){ try{ out=await vwGeocode(q); vwOk++; }catch(e){ failed=true; vwFail++; lastGeoError=e; } }
   if(!out && CONFIG.KAKAO_KEY){ try{ out=await kakaoGeocode(q); failed=false; }catch(e){ failed=true; lastGeoError=e; } }
   if(out) geoCache[q]=out;
   if(!out && failed) throw lastGeoError;
@@ -985,7 +991,16 @@ async function runReal(centerOverride){
   setStatus('대상지 위치 확인 중…',2);
   let g;
   if(centerOverride) g={...centerOverride, addr: state.subject?.addr||q, road:'', bname:''};
-  else if(PRECISE) g=await geocode(q);
+  let precise=PRECISE, preciseNote='';
+  if(!centerOverride && precise){
+    try{ g=await geocode(q); }catch(e){ g=null; preciseNote=e.message; }
+    if(!g){ precise=false;
+      preciseNote=`지번 단위 위치 변환(브이월드${CONFIG.KAKAO_KEY?'·카카오':''})에 실패해 <b>법정동 단위 근사</b>로 대체했습니다.`+
+        (location.protocol==='file:'?' 브이월드는 등록한 주소(<b>http://localhost:8000</b>)에서 열어야 작동합니다.':'')+
+        (lastGeoError?` (${esc(lastGeoError.message)})`:''); }
+  } else if(centerOverride && precise && vwDown() && !CONFIG.KAKAO_KEY) precise=false;
+  if(g){}
+  else if(centerOverride){}
   else {
     try{ g=await osmSearch(q); if(g && !['house','building','apartments','commercial','residential','yes','retail','office'].includes(g.type)) g=null; }catch(e){ g=null; }
     if(g) g.addr=q;
@@ -1004,7 +1019,7 @@ async function runReal(centerOverride){
   setStatus('반경 내 행정구역 확인 중…',5);
   const probe=[state.center, ...Array.from({length:8},(_,i)=>offset(state.center,state.radius*1.05,i*45))];
   const regions=new Map();
-  if(!PRECISE && EMD_ROWS.length){
+  if(!precise && EMD_ROWS.length){
     // 반경 + 2.5km 안에 중심이 있는 법정동의 시군구 전부
     for(const e of EMD_BY.values()) if(haversine(state.center,e)<=state.radius+2500){
       const c5=e.code.slice(0,5); if(!regions.has(c5) && SGG[c5]){ const [sido,sgg]=SGG[c5].split('|'); regions.set(c5,{sido,sgg}); }
@@ -1012,7 +1027,11 @@ async function runReal(centerOverride){
   }
   if(!regions.size) for(const [i,p] of probe.entries()){
     setStatus(`반경 내 행정구역 확인 중… ${i+1}/${probe.length}`,2+i/probe.length*6);
-    try{ const r=PRECISE? await regionAt(p) : await osmRegionAt(p); if(r && !regions.has(r.lawd)) regions.set(r.lawd,{sido:r.sido,sgg:r.sgg}); }catch(e){}
+    try{ const r=precise? await regionAt(p) : await osmRegionAt(p); if(r && !regions.has(r.lawd)) regions.set(r.lawd,{sido:r.sido,sgg:r.sgg}); }catch(e){}
+  }
+  if(!regions.size && EMD_ROWS.length){ // 정밀 모드에서 역지오코딩 실패 시 내장 법정동으로 대체
+    for(const e of EMD_BY.values()) if(haversine(state.center,e)<=state.radius+2500){
+      const c5=e.code.slice(0,5); if(!regions.has(c5) && SGG[c5]){ const [sido,sgg]=SGG[c5].split('|'); regions.set(c5,{sido,sgg}); } }
   }
   if(!regions.size){ setStatus('행정구역(시군구)을 확인하지 못했습니다.'); return; }
 
@@ -1034,7 +1053,7 @@ async function runReal(centerOverride){
 
   // ④ 위치 판정
   const recs=[];
-  if(PRECISE){
+  if(precise){
     const keys=new Map();
     for(const r of raw){
       const masked=!r.jibun || /\*/.test(r.jibun); r.approx=masked;
@@ -1044,7 +1063,17 @@ async function runReal(centerOverride){
     const gres=await pool(keyList.map(k=>()=>geocode(k)),8,(d,t)=>setStatus(`거래 위치 좌표 변환 중… ${d}/${t}`,60+d/t*38));
     keyList.forEach((k,i)=>keys.set(k,gres[i]&&!gres[i].error?gres[i]:null));
     saveGeoCache();
-    for(const r of raw){ const p=keys.get(r.gkey); if(!p) continue; r.lat=p.lat; r.lng=p.lng; r.dist=haversine(state.center,r); if(r.dist<=state.radius) recs.push(r); }
+    let fb=0;
+    for(const r of raw){
+      let p=keys.get(r.gkey);
+      if(!p){ // 좌표 변환 실패 → 내장 법정동 중심으로 근사
+        const e=EMD_BY.get(String(r.lawd)+'|'+r.umd); if(!e) continue;
+        if(haversine(state.center,e)>state.radius) continue;
+        p=offset(e, 40+Math.random()*120, Math.random()*360); r.approx=true; fb++;
+      }
+      r.lat=p.lat; r.lng=p.lng; r.dist=haversine(state.center,r); if(r.dist<=state.radius) recs.push(r);
+    }
+    if(fb) preciseNote=`${fb.toLocaleString()}건은 지번 좌표 변환에 실패해 법정동 중심 근사 위치로 표시했습니다.`;
   } else {
     const dongs=[...new Set(raw.map(dongOf))];
     const dpos={}; let k=0;
@@ -1086,7 +1115,8 @@ async function runReal(centerOverride){
   state.records=recs.concat(state.records.filter(r=>r.csv));
 
   const warn=[];
-  if(!PRECISE){
+  if(preciseNote) warn.push(preciseNote);
+  if(!precise){
     const inc=state.dongs.filter(x=>x.dist<=state.radius||x.home), near=state.dongs.filter(x=>!(x.dist<=state.radius||x.home)).slice(0,6);
     warn.push(`위치는 <b>법정동 단위 근사</b>입니다. 대상지 소재 동과, 중심이 반경 ${fmtDist(state.radius)} 안인 법정동의 거래를 집계했습니다.<br>`+
       `· 포함: ${inc.map(x=>`${x.d.split(' ').pop()}(${fmtDist(x.dist)})`).join(', ')||'없음'}<br>`+
