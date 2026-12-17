@@ -2,7 +2,7 @@
 """config.js의 인증키를 index.html 안에 넣은 단일 파일을 dist/에 만든다.
 
 저장소는 공개이므로 키가 든 결과물(dist/)은 커밋하지 않는다(.gitignore).
-사용: python3 build.py  →  dist/입지인문사회분석서.html
+사용: python3 build.py  →  dist/Site-Socio-Cultural-Analysis.html
 """
 import pathlib, sys
 
@@ -16,7 +16,7 @@ if html.count(tag) != 1:
     sys.exit('index.html에서 config.js 태그를 찾지 못했습니다.')
 js = cfg.read_text(encoding='utf-8').replace('</script', '<\\/script')
 html = html.replace(tag, '<script>\n' + js + '\nwindow.APP_CONFIG.__embedded = true;\n</script>')
-out = root / 'dist' / '입지인문사회분석서.html'
+out = root / 'dist' / 'Site-Socio-Cultural-Analysis.html'
 out.parent.mkdir(exist_ok=True)
 out.write_text(html, encoding='utf-8')
 print(out)
