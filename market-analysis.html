@@ -70,6 +70,9 @@
   .stat2 .v.eok{font-size:14px;font-weight:700}
   .stat2 .v.py{font-size:12.5px;font-weight:600;color:#3a4350}
   .stat2 .v.med{color:var(--accent)}
+  .subt{display:flex;justify-content:space-between;font-size:12px;font-weight:700;margin:10px 0 6px;padding-top:8px;border-top:1px dashed var(--line)}
+  .subt:first-of-type{border-top:0;padding-top:0;margin-top:2px}
+  .subt span{font-weight:400;color:var(--muted)}
   .range{position:relative;height:22px;margin-top:9px}
   .range .track{position:absolute;top:10px;left:0;right:0;height:2px;background:var(--line)}
   .range .bar{position:absolute;top:7px;height:8px;border-radius:4px;opacity:.35}
@@ -197,7 +200,8 @@
         <p style="font-size:11px;color:var(--muted);line-height:1.6;margin-top:10px">
           · 국토교통부 실거래가(공공데이터포털 API)는 해제 신고 건 제외 · 지도/지오코딩: 브이월드(국토교통부)<br>
           · 네이버부동산 호가·부동산114 시세는 실거래가가 아니며, 리서치사 지표는 권역 평균입니다<br>
-          · 전용평단가 = 거래금액 ÷ (전용면적 ÷ 3.3058㎡). 상업용은 건물면적 기준<br>
+          · 전용평단가 = 거래금액 ÷ (전용면적 ÷ 3.3058㎡)<br>
+          · 상업용: 통건물(일반건물)은 연면적(지하 포함) 기준 + 대지 평단가, 구분호실(집합건물)은 전유면적 기준으로 따로 집계. 거래금액에는 토지가 포함됨<br>
           · 위치: 브이월드 키가 내장되면 지번 단위, 없으면 법정동 중심 기준(근사, OpenStreetMap). 지도를 클릭하면 대상지를 옮겨 다시 분석합니다<br>
           · 상업업무용은 지번이 일부 비공개(예: 1**)여서 항상 법정동 단위 근사입니다 <span class="approx">(근사)</span><br>          · 상업업무용 지분거래(건물 일부 지분 매매)는 단가 왜곡으로 제외<br>
           · 분양가: 청약홈 분양정보(한국부동산원) 주택형별 최고 분양가 → 아파트 분양권 전매 실거래(참고) → CSV 자료. 분양 공고는 최소 36개월 조회
@@ -478,7 +482,7 @@ function popup(r){
      ${esc(r.addr)} ${r.approx?'<span class="approx">(근사 위치)</span>':''}<br>
      계약일 ${r.date} · ${r.area?r.area.toFixed(1)+'㎡':''} ${r.floor!=null&&r.floor!==''?'· '+esc(String(r.floor))+'층':''}<br>
      ${r.use?'용도 '+esc(r.use)+'<br>':''}
-     거래금액 <b>${fmtEok(r.price)}</b><br>${COMMERCIAL.has(r.cat)?'평단가(건물면적)':'전용평단가'} <b>${fmtPy(r.py)}원/평</b><br>
+     거래금액 <b>${fmtEok(r.price)}</b><br>${COMMERCIAL.has(r.cat)?(r.bt==='일반'?'연면적 평단가':r.bt==='집합'?'전유 평단가':'평단가'):'전용평단가'} <b>${fmtPy(r.py)}원/평</b>${r.landPy?` · 대지 평단가 <b>${fmtPy(r.landPy)}원/평</b>`:''}<br>
      대상지로부터 ${r.dongDist!=null?'약 '+fmtDist(r.dist)+' (법정동 중심 기준, 표시 위치는 근사)':fmtDist(r.dist)}<br><span style="color:#888">출처: ${SRC[r.srcKey]?.label||''}${r.kind?' ('+esc(r.kind)+')':''}</span>`
   ).addTo(map);
 }
@@ -633,7 +637,7 @@ function sendVw3d(fly){
   if(viewMode!=='vw3d' || !state.center) return;
   const pts=state.records.filter(r=>state.enabled.has(r.cat)).map(r=>({lng:r.lng,lat:r.lat,color:CATS[r.cat].color,
     title:`${CATS[r.cat].label} · ${r.name||''}`,
-    html:`<p><b>${esc(r.name||'-')}</b> (${CATS[r.cat].label})<br>${esc(r.addr)}<br>계약일 ${r.date} · ${r.area?r.area.toFixed(1)+'㎡':''}<br>거래금액 ${fmtEok(r.price)}<br>${COMMERCIAL.has(r.cat)?'평단가(건물면적)':'전용평단가'} ${fmtPy(r.py)}원/평<br>대상지로부터 ${fmtDist(r.dist)}</p>`}));
+    html:`<p><b>${esc(r.name||'-')}</b> (${CATS[r.cat].label})<br>${esc(r.addr)}<br>계약일 ${r.date} · ${r.area?r.area.toFixed(1)+'㎡':''}<br>거래금액 ${fmtEok(r.price)}<br>${COMMERCIAL.has(r.cat)?(r.bt==='일반'?'연면적 평단가':'전유 평단가'):'전용평단가'} ${fmtPy(r.py)}원/평${r.landPy?` · 대지 ${fmtPy(r.landPy)}원/평`:''}<br>대상지로부터 ${fmtDist(r.dist)}</p>`}));
   $('#vw3d').contentWindow?.postMessage({type:'scene',center:state.center,radius:state.radius,points:pts,fly:!!fly},'*');
 }
 window.addEventListener('message',e=>{ if(e.data?.type==='vw3d-ready'){ vw3dReady=true; sendVw3d(true); } });
@@ -779,7 +783,11 @@ function normalize(apiKey, it){
   if(apiKey==='nrg'){
     if((it.shareDealingType||'').trim()==='지분') return null;   // 지분거래는 건물 일부 지분 매매라 단가 왜곡 → 제외
     const cat=classifyNrg(it.buildingUse);
-    return {cat,name:`${it.buildingType||''} ${it.buildingUse||''}`.trim(),umd:it.umdNm,jibun:it.jibun,area:num(it.buildingAr),price,date,floor:it.floor,build:it.buildYear,sgg:it.sggCd,use:it.buildingUse};
+    const bt=(it.buildingType||'').trim()==='집합'?'집합':'일반';
+    // 건물면적: 일반건물=연면적(지하 포함 전체), 집합건물=해당 호실 전유면적 / 대지면적: 일반건물만 의미 있음
+    return {cat,bt,name:`${bt==='일반'?'통건물':'구분호실'} ${it.buildingUse||''}`.trim(),umd:it.umdNm,jibun:it.jibun,area:num(it.buildingAr),
+            land:bt==='일반'?num(it.plottageAr):null,price,date,floor:it.floor,build:it.buildYear,sgg:it.sggCd,use:`${it.buildingUse||''}${it.landUse?' · '+it.landUse:''}`,
+            kind:bt==='일반'?'통건물':'구분호실'};
   }
 }
 
@@ -1021,7 +1029,7 @@ async function runReal(centerOverride){
     }
     state.dongs=Object.entries(dpos).filter(([d,p])=>p).map(([d,p])=>({d,dist:haversine(state.center,p),home:d===home})).sort((a,b)=>a.dist-b.dist);
   }
-  for(const r of recs){ r.py=r.area?r.price/(r.area/PY):null; r.srcKey='molit'; r.kind='실거래'; }
+  for(const r of recs){ r.py=r.area?r.price/(r.area/PY):null; r.landPy=r.land?r.price/(r.land/PY):null; r.srcKey='molit'; r.kind=r.kind||'실거래'; }
 
   // ⑤ 청약홈 분양정보 (한국부동산원) — 최근 분양공고의 주택형별 분양가
   let ahN=0;
@@ -1077,10 +1085,11 @@ async function runDemo(){
       const d=new Date(today); d.setDate(d.getDate()-Math.floor(rnd()*30*+$('#period').value));
       const nm=names[cat][i%names[cat].length];
       recs.push({cat,name:nm,addr:'샘플 주소',area,price:Math.round(py*area/PY/100)*100,date:d.toISOString().slice(0,10),
-        floor:1+Math.floor(rnd()*20),lat:p.lat,lng:p.lng,approx:cat in{retail:1,office:1,hotel:1,etc:1},srcKey:'demo',kind:'샘플',use:''});
+        floor:1+Math.floor(rnd()*20),lat:p.lat,lng:p.lng,approx:cat in{retail:1,office:1,hotel:1,etc:1},srcKey:'demo',kind:'샘플',use:'',
+        ...(COMMERCIAL.has(cat)?(rnd()<0.5?{bt:'집합'}:{bt:'일반',land:area*(0.25+rnd()*0.3)}):{})});
     }
   }
-  for(const r of recs){ r.dist=haversine(c,r); r.py=r.price/(r.area/PY); }
+  for(const r of recs){ r.dist=haversine(c,r); r.py=r.price/(r.area/PY); r.landPy=r.land?r.price/(r.land/PY):null; }
   state.records=recs.filter(r=>r.dist<=state.radius); state.bench=[];
   flyToCenter();
   setStatus(`샘플 데이터 ${state.records.length}건 표시 중 — 실제 거래가 아닙니다.`);
@@ -1176,6 +1185,29 @@ function render(){
     <br>좌표 ${state.center.lat.toFixed(6)}, ${state.center.lng.toFixed(6)} · 반경 ${fmtDist(state.radius)} · 최근 ${$('#period').value}개월`;
   renderCards(); renderTable(); updateMap();
 }
+/* 통계 블록: [거래금액(억원)] / [평단가] / (선택)[대지 평단가] + 평단가 분포 막대 */
+function statBlock(rs, opt, pos, color){
+  const st=stats(rs.map(r=>r.price)), sp=stats(rs.map(r=>r.py)), sl=opt.land?stats(rs.map(r=>r.landPy)):null;
+  if(!st) return '';
+  const cells=(s,f,cls)=>['min','med','max'].map(q=>`<span class="v ${cls} ${q==='med'?'med':''}">${s?f(s[q]):'-'}</span>`).join('');
+  const won=v=>fmtPy(v)+'원';
+  return `
+    ${opt.title?`<div class="subt">${opt.title}<span>${st.n}건</span></div>`:''}
+    <div class="stat2">
+      <span></span><span class="h">최하위</span><span class="h">중위값</span><span class="h">최상위</span>
+      <span class="rl">${opt.priceLbl}</span>${cells(st,fmtEok,'eok')}
+      <span class="rl">${opt.pyLbl}</span>${cells(sp,won,'py')}
+      ${opt.land?`<span class="rl">대지<br>평단가</span>${cells(sl,won,'py')}`:''}
+    </div>
+    ${sp?`<div class="range" title="${opt.pyLbl.replace(/<br>/g,' ')} · 공통 로그 축 · 점=개별 거래, 막대=사분위(25~75%), 세로선=중위값">
+      <div class="track"></div>
+      ${sp.vals.map(x=>`<span class="pt" style="left:${pos(x)}%;background:${color}"></span>`).join('')}
+      <div class="bar" style="left:${pos(sp.q1)}%;width:${Math.max(.8,pos(sp.q3)-pos(sp.q1))}%;background:${color}"></div>
+      <div class="tick" style="left:calc(${pos(sp.med)}% - 1px);background:${color}"></div>
+    </div>
+    <div class="sub"><span>평단가 단위: 원/평(3.3058㎡)</span><span>사분위 ${fmtPy(sp.q1)} ~ ${fmtPy(sp.q3)}</span></div>`:''}
+    ${opt.note?`<div class="alt" style="margin-top:2px">${opt.note}</div>`:''}`;
+}
 function renderCards(){
   const box=$('#cards'); box.innerHTML='';
   const groups = Object.keys(CATS).filter(k=>state.enabled.has(k)).map(k=>{
@@ -1183,39 +1215,33 @@ function renderCards(){
     const bySrc={}; for(const r of rs) (bySrc[r.srcKey]||(bySrc[r.srcKey]=[])).push(r);
     const order=Object.keys(bySrc).sort((a,b)=>SRC[a].rank-SRC[b].rank);
     const use = state.mix==='prio' ? (order[0]?bySrc[order[0]]:[]) : rs;
-    return {k, st:stats(use.map(r=>r.price)), sp:stats(use.map(r=>r.py)), primary:state.mix==='prio'?order[0]:null, order, bySrc,
-            bench:state.bench.filter(b=>b.cat===k)};
+    return {k, use, primary:state.mix==='prio'?order[0]:null, order, bySrc, bench:state.bench.filter(b=>b.cat===k)};
   });
-  const all = groups.filter(g=>g.sp);
-  if(!groups.some(g=>g.st) && !groups.some(g=>g.bench.length)){ box.innerHTML='<div class="empty">반경 내 거래가 없습니다.</div>'; return; }
-  // 전용평단가 공통 축 (로그 스케일 → 유형 간 비교)
-  const lo=all.length?Math.min(...all.map(g=>g.sp.min)):1, hi=all.length?Math.max(...all.map(g=>g.sp.max)):1;
+  if(!groups.some(g=>g.use.length) && !groups.some(g=>g.bench.length)){ box.innerHTML='<div class="empty">반경 내 거래가 없습니다.</div>'; return; }
+  // 평단가 공통 축 (로그 스케일 → 유형 간 비교)
+  const allPy=groups.flatMap(g=>g.use.map(r=>r.py)).filter(v=>v!=null && v>0);
+  const lo=allPy.length?Math.min(...allPy):1, hi=allPy.length?Math.max(...allPy):1;
   const L=v=>Math.log(Math.max(v,1)); const pos=v=> hi===lo?50:((L(v)-L(lo))/(L(hi)-L(lo)))*100;
-  for(const {k,st,sp,primary,order,bySrc,bench} of groups){
+  for(const {k,use,primary,order,bySrc,bench} of groups){
     const c=CATS[k]; const el=document.createElement('div'); el.className='card';
     const benchHtml=renderBench(k,bench);
-    if(!st){ el.innerHTML=`<div class="head"><span class="name"><span class="dot" style="background:${c.color}"></span>${c.label}</span><span class="cnt">0건</span></div><div class="empty" style="padding:4px 0">반경 내 거래 자료 없음</div>${benchHtml}`; box.appendChild(el); continue; }
-    const pyLbl = COMMERCIAL.has(k) ? '평단가<br>(건물면적)' : '전용<br>평단가';
+    if(!use.length){ el.innerHTML=`<div class="head"><span class="name"><span class="dot" style="background:${c.color}"></span>${c.label}</span><span class="cnt">0건</span></div><div class="empty" style="padding:4px 0">반경 내 거래 자료 없음</div>${benchHtml}`; box.appendChild(el); continue; }
     const badge = primary ? `<span class="srcbadge">${SRC[primary].short} 기준</span>` : `<span class="srcbadge">전체 합산</span>`;
     const others = order.filter(o=>o!==primary).map(o=>{ const a=stats(bySrc[o].map(r=>r.price)), b=stats(bySrc[o].map(r=>r.py)); return `${SRC[o].short} ${a.n}건 중위 ${fmtEok(a.med)}${b?` (${fmtPy(b.med)}원/평)`:''}`; });
     const altHtml = state.mix==='prio' && others.length ? `<div class="alt">참고 · ${others.join(' · ')}</div>`
                   : state.mix==='all' && order.length>1 ? `<div class="alt">구성 · ${order.map(o=>`${SRC[o].short} ${bySrc[o].length}건`).join(' · ')}</div>` : '';
-    el.innerHTML=`
-      <div class="head"><span class="name"><span class="dot" style="background:${c.color}"></span>${c.label}${badge}</span><span class="cnt">${st.n}건</span></div>
-      <div class="stat2">
-        <span></span><span class="h">최하위</span><span class="h">중위값</span><span class="h">최상위</span>
-        <span class="rl">${k==='presale'||k==='offisale'?'분양가':'거래금액'}</span>
-        <span class="v eok">${fmtEok(st.min)}</span><span class="v eok med">${fmtEok(st.med)}</span><span class="v eok">${fmtEok(st.max)}</span>
-        <span class="rl">${pyLbl}</span>
-        <span class="v py">${sp?fmtPy(sp.min)+'원':'-'}</span><span class="v py med">${sp?fmtPy(sp.med)+'원':'-'}</span><span class="v py">${sp?fmtPy(sp.max)+'원':'-'}</span>
-      </div>
-      ${sp?`<div class="range" title="전용평단가 · 공통 로그 축 · 점=개별 거래, 막대=사분위(25~75%), 세로선=중위값">
-        <div class="track"></div>
-        ${sp.vals.map(x=>`<span class="pt" style="left:${pos(x)}%;background:${c.color}"></span>`).join('')}
-        <div class="bar" style="left:${pos(sp.q1)}%;width:${Math.max(.8,pos(sp.q3)-pos(sp.q1))}%;background:${c.color}"></div>
-        <div class="tick" style="left:calc(${pos(sp.med)}% - 1px);background:${c.color}"></div>
-      </div>
-      <div class="sub"><span>평단가 단위: 원/평(3.3058㎡)</span><span>사분위 ${fmtPy(sp.q1)} ~ ${fmtPy(sp.q3)}</span></div>`:''}${altHtml}${benchHtml}`;
+    let body='';
+    if(COMMERCIAL.has(k)){
+      const whole=use.filter(r=>r.bt==='일반'), unit=use.filter(r=>r.bt==='집합'), unk=use.filter(r=>!r.bt);
+      if(whole.length) body+=statBlock(whole,{title:'통건물 (일반건물)',priceLbl:'거래금액',pyLbl:'연면적<br>평단가',land:true,
+        note:'연면적 = 지하층 포함 전체 바닥면적 합계 · 대지 평단가 = 거래금액 ÷ 대지면적'},pos,c.color);
+      if(unit.length) body+=statBlock(unit,{title:'구분호실 (집합건물)',priceLbl:'거래금액',pyLbl:'전유<br>평단가',
+        note:'전유면적 = 해당 호실 전용 부분(공용·주차장 제외)'},pos,c.color);
+      if(unk.length) body+=statBlock(unk,{title:'구분 미상 (CSV 등)',priceLbl:'거래금액',pyLbl:'평단가'},pos,c.color);
+    } else {
+      body=statBlock(use,{priceLbl:(k==='presale'||k==='offisale')?'분양가':'거래금액',pyLbl:'전용<br>평단가'},pos,c.color);
+    }
+    el.innerHTML=`<div class="head"><span class="name"><span class="dot" style="background:${c.color}"></span>${c.label}${badge}</span><span class="cnt">${use.length}건</span></div>${body}${altHtml}${benchHtml}`;
     box.appendChild(el);
   }
 }
@@ -1264,17 +1290,21 @@ $('#mixSeg').addEventListener('click',e=>{
 $('#exportBtn').addEventListener('click',()=>{
   const q=v=>`"${String(v??'').replace(/"/g,'""')}"`;
   const lines=['[대상지]',q(state.subject?.addr),`반경(m),${state.radius}`,'',
-    '[유형별 요약],건수,거래금액 최하위(억원),거래금액 중위(억원),거래금액 최상위(억원),전용평단가 최하위(만원/평),전용평단가 중위(만원/평),전용평단가 최상위(만원/평)'];
+    '[유형별 요약],건수,거래금액 최하위(억원),거래금액 중위(억원),거래금액 최상위(억원),평단가 최하위(만원/평),평단가 중위(만원/평),평단가 최상위(만원/평),대지평단가 최하위(만원/평),대지평단가 중위(만원/평),대지평단가 최상위(만원/평)'];
   for(const k of Object.keys(CATS)){ if(!state.enabled.has(k)) continue;
     let rs=state.records.filter(r=>r.cat===k); if(!rs.length) continue;
     let srcLbl='전체 합산';
     if(state.mix==='prio'){ const top=rs.map(r=>r.srcKey).sort((x,y)=>SRC[x].rank-SRC[y].rank)[0]; rs=rs.filter(r=>r.srcKey===top); srcLbl=SRC[top].label; }
-    const a=stats(rs.map(r=>r.price)), b=stats(rs.map(r=>r.py))||{};
-    lines.push([CATS[k].label+' ('+srcLbl+')',a.n,(a.min/1e4).toFixed(2),(a.med/1e4).toFixed(2),(a.max/1e4).toFixed(2),Math.round(b.min),Math.round(b.med),Math.round(b.max)].map(q).join(','));
+    const subs = COMMERCIAL.has(k) ? [['통건물(연면적)',rs.filter(r=>r.bt==='일반')],['구분호실(전유)',rs.filter(r=>r.bt==='집합')],['구분미상',rs.filter(r=>!r.bt)]] : [['',rs]];
+    for(const [sub,arr] of subs){ if(!arr.length) continue;
+      const a=stats(arr.map(r=>r.price)), b=stats(arr.map(r=>r.py))||{}, l=stats(arr.map(r=>r.landPy))||{};
+      const R=v=>v==null?'':Math.round(v);
+      lines.push([CATS[k].label+(sub?' '+sub:'')+' ('+srcLbl+')',a.n,(a.min/1e4).toFixed(2),(a.med/1e4).toFixed(2),(a.max/1e4).toFixed(2),R(b.min),R(b.med),R(b.max),R(l.min),R(l.med),R(l.max)].map(q).join(','));
+    }
   }
-  lines.push('','유형,명칭,주소,근사위치,계약일,전용(건물)면적(㎡),층,거래금액(억원),전용평단가(만원/평),거리(m),출처');
+  lines.push('','유형,명칭,주소,근사위치,계약일,면적(㎡: 주거=전용 · 통건물=연면적 · 구분호실=전유),대지면적(㎡),층,거래금액(억원),평단가(만원/평),대지평단가(만원/평),거리(m),출처');
   for(const r of state.records) if(state.enabled.has(r.cat))
-    lines.push([CATS[r.cat].label,r.name,r.addr,r.approx?'Y':'',r.date,r.area?.toFixed(2),r.floor,(r.price/1e4).toFixed(2),r.py?Math.round(r.py):'',Math.round(r.dist),(SRC[r.srcKey]?.label||'')+(r.kind?' '+r.kind:'')].map(q).join(','));
+    lines.push([CATS[r.cat].label,r.name,r.addr,r.approx?'Y':'',r.date,r.area?.toFixed(2),r.land?.toFixed(2)??'',r.floor,(r.price/1e4).toFixed(2),r.py?Math.round(r.py):'',r.landPy?Math.round(r.landPy):'',Math.round(r.dist),(SRC[r.srcKey]?.label||'')+(r.kind?' '+r.kind:'')].map(q).join(','));
   if(state.bench.length){
     lines.push('','[시장 리서치],출처,권역,지표,값,단위,기준시점');
     for(const b of state.bench) lines.push([CATS[b.cat].label,SRC[b.srcKey].kind==='research'?SRC[b.srcKey].label:b.srcRaw,b.region,b.metric,b.value,b.unit,b.period].map(q).join(','));
