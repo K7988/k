@@ -130,7 +130,7 @@
   <!-- ================= 좌측: 입력 및 결과 ================= -->
   <aside class="side">
     <header>
-      <h1>시장환경분석</h1>
+      <h1>Market Environment Analysis</h1>
       <p>지번 기준 반경 내 아파트·오피스텔·상가·오피스·호텔 매매가 / 분양가 조사</p>
     </header>
     <div class="scroll">
@@ -142,8 +142,8 @@
         <div class="field">
           <label for="radius">반경</label>
           <select id="radius">
-            <option value="500">500m</option>
-            <option value="1000" selected>1km</option>
+            <option value="500" selected>500m</option>
+            <option value="1000">1km</option>
             <option value="1500">1.5km</option>
             <option value="2000">2km</option>
           </select>
@@ -151,8 +151,8 @@
         <div class="field">
           <label for="period">조사 기간</label>
           <select id="period">
-            <option value="6">최근 6개월</option>
-            <option value="12" selected>최근 12개월</option>
+            <option value="6" selected>최근 6개월</option>
+            <option value="12">최근 12개월</option>
             <option value="24">최근 24개월</option>
             <option value="36">최근 36개월</option>
           </select>
@@ -318,7 +318,7 @@ function catOf(type, kind){
 const $ = s => document.querySelector(s);
 
 const state = {
-  center:null, subject:null, radius:1000, records:[], unit:'py', sort:{k:'date',dir:-1},
+  center:null, subject:null, radius:500, records:[], unit:'py', sort:{k:'date',dir:-1},
   enabled:new Set(Object.keys(CATS)), demo:false, mix:'prio', bench:[],
 };
 
