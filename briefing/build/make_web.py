@@ -5,7 +5,7 @@ h = src.read_text(encoding="utf-8")
 h = re.sub(r"@import url\(fonts/[^)]*\);", "", h)
 m = re.search(r"<title>(.*?)</title>", h)
 title = m.group(1)
-head = ('<meta name="viewport" content="width=device-width,initial-scale=1">'
+head = ('<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="#141a45"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">'
  f'<title>{title}</title>'
  '<meta name="claude:search" content="경제·부동산 통계 기사에서 뽑은 데일리 트렌드 브리핑. A4 가로 페이지를 차례로 넘겨 읽는 보고서 형식으로, 기사 요약·차트·뉴 키워드·용도별 설계 아이디어·용도 융합 아이디어를 담았다. 데일리 리포트, 트렌드 리포트.">'
  '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'
@@ -14,34 +14,34 @@ h = h.replace(m.group(0), head, 1)
 screen = """
 @media screen{
  :root{color-scheme:light dark}
- html{background:light-dark(#e9eaef,#15161c)}
+ html{background:#e9eaef}
  body{margin:0;padding:24px 0 48px;display:flex;flex-direction:column;align-items:center;gap:20px}
  .page{flex:none;box-shadow:0 2px 14px rgba(20,23,46,.18);zoom:var(--z,1)}
- .nav{position:sticky;top:0;z-index:5;display:flex;gap:6px;flex-wrap:nowrap;overflow-x:auto;justify-content:safe center;padding:8px 12px;margin:-24px 0 0;width:100%;background:light-dark(rgba(233,234,239,.92),rgba(21,22,28,.92));backdrop-filter:blur(6px);font:600 13px/1 'Noto Sans KR',sans-serif}
- .nav a{flex:none;color:light-dark(#1c1f4a,#d9dbf0);text-decoration:none;padding:9px 10px;border-radius:6px;min-height:36px;display:flex;align-items:center}
- .nav a:hover,.nav a:focus-visible{background:light-dark(#fff,#262838);outline:2px solid #7b3fd0;outline-offset:-2px}
+ .nav{position:sticky;top:0;z-index:5;display:flex;gap:6px;flex-wrap:nowrap;overflow-x:auto;justify-content:safe center;padding:8px 12px;margin:-24px 0 0;width:100%;background:rgba(233,234,239,.94);backdrop-filter:blur(6px);font:600 13px/1 'Noto Sans KR',sans-serif}
+ .nav a{flex:none;color:#1c1f4a;text-decoration:none;padding:9px 10px;border-radius:6px;min-height:36px;display:flex;align-items:center}
+ .nav a:hover,.nav a:focus-visible{background:#fff;outline:2px solid #7b3fd0;outline-offset:-2px}
 }
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 """+r'''
 @media screen{
- .kp{position:fixed;right:16px;top:64px;width:min(360px,calc(100vw - 32px));max-height:calc(100vh - 88px);overflow:auto;z-index:9;background:light-dark(#fff,#1d1f2b);color:light-dark(#14172e,#e6e7f2);border-radius:12px;box-shadow:0 10px 40px rgba(10,12,30,.28);padding:16px 18px;font:14px/1.55 'Noto Sans KR',sans-serif;transform:translateX(calc(100% + 24px));transition:transform .35s cubic-bezier(.2,.8,.2,1);visibility:hidden}
- .kp.open{transform:none;visibility:visible}
- .kp,.kp>*,.kp h3,.kp h4,.kp p,.kp ul,.kp li{display:block;writing-mode:horizontal-tb}
- .kp h4::before{content:none}
- .kp .all{display:flex}
- .kp h3{margin:0 28px 2px 0;font-size:19px;line-height:1.3;color:#7b3fd0}
- .kp .en{font:600 12px Inter,sans-serif;color:#9a8fc0;margin-bottom:8px}
- .kp .df{margin:0 0 10px;color:light-dark(#3a3f52,#c9cbe0)}
- .kp .x{position:absolute;right:10px;top:10px;width:36px;height:36px;border:0;border-radius:8px;background:transparent;color:inherit;font-size:20px;cursor:pointer}
- .kp .x:hover,.kp .x:focus-visible{background:light-dark(#f1eefa,#2b2d3d)}
- .kp h4{font-size:12px;color:#ec3d8c;margin:12px 0 6px;font-weight:700}
- .kp ul{list-style:none;margin:0;padding:0}
- .kp li button{all:unset;box-sizing:border-box;display:block;width:100%;padding:8px 10px;border-radius:8px;cursor:pointer;font-size:13px;line-height:1.45}
- .kp li button:hover,.kp li button:focus-visible{background:light-dark(#f4f0fc,#2b2d3d);outline:2px solid #c9b6ef}
- .kp li b{color:#ec3d8c;font-family:Inter,sans-serif;margin-right:6px}
- .kp .all{display:flex;flex-wrap:wrap;gap:6px}
- .kp .all button{all:unset;padding:7px 10px;border-radius:16px;background:light-dark(#f1eefa,#2b2d3d);font-size:13px;cursor:pointer}
- .kp .all button:hover,.kp .all button:focus-visible{background:#7b3fd0;color:#fff}
+ .kwp{position:fixed;right:16px;top:64px;width:min(360px,calc(100vw - 32px));max-height:calc(100vh - 88px);overflow:auto;z-index:9;background:#fff;color:#14172e;border-radius:12px;box-shadow:0 10px 40px rgba(10,12,30,.28);padding:16px 18px;font:14px/1.55 'Noto Sans KR',sans-serif;transform:translateX(calc(100% + 24px));transition:transform .35s cubic-bezier(.2,.8,.2,1);visibility:hidden}
+ .kwp.open{transform:none;visibility:visible}
+ .kwp,.kwp>*,.kwp h3,.kwp h4,.kwp p,.kwp ul,.kwp li{display:block;writing-mode:horizontal-tb}
+ .kwp h4::before{content:none}
+ .kwp .all{display:flex}
+ .kwp h3{margin:0 28px 2px 0;font-size:19px;line-height:1.3;color:#7b3fd0}
+ .kwp .en{font:600 12px Inter,sans-serif;color:#9a8fc0;margin-bottom:8px}
+ .kwp .df{margin:0 0 10px;color:#3a3f52}
+ .kwp .x{position:absolute;right:10px;top:10px;width:36px;height:36px;border:0;border-radius:8px;background:transparent;color:inherit;font-size:20px;cursor:pointer}
+ .kwp .x:hover,.kwp .x:focus-visible{background:#f1eefa}
+ .kwp h4{font-size:12px;color:#ec3d8c;margin:12px 0 6px;font-weight:700}
+ .kwp ul{list-style:none;margin:0;padding:0}
+ .kwp li button{all:unset;box-sizing:border-box;display:block;width:100%;padding:8px 10px;border-radius:8px;cursor:pointer;font-size:13px;line-height:1.45}
+ .kwp li button:hover,.kwp li button:focus-visible{background:#f4f0fc;outline:2px solid #c9b6ef}
+ .kwp li b{color:#ec3d8c;font-family:Inter,sans-serif;margin-right:6px}
+ .kwp .all{display:flex;flex-wrap:wrap;gap:6px}
+ .kwp .all button{all:unset;padding:7px 10px;border-radius:16px;background:#f1eefa;font-size:13px;cursor:pointer}
+ .kwp .all button:hover,.kwp .all button:focus-visible{background:#7b3fd0;color:#fff}
  .nav .kb{all:unset;flex:none;padding:9px 12px;border-radius:6px;background:#7b3fd0;color:#fff;cursor:pointer;min-height:18px}
  .nav .kb:focus-visible{outline:2px solid #ec3d8c}
  mark.kwm{background:none;color:inherit;border-bottom:1.5px dotted #a47be6;cursor:pointer;transition:background .2s}
@@ -60,17 +60,17 @@ screen = """
  @keyframes fl{0%,40%{box-shadow:0 0 0 3px #ec3d8c;background-color:#fff0f7}100%{box-shadow:0 0 0 0 transparent}}
  /* motion */
  .bt i{transition:width 1.1s cubic-bezier(.2,.8,.2,1)}
- .page:not(.in) .bt i{width:0!important}
+ .js .page:not(.in) .bt i{width:0!important}
  .page .bar{transition:opacity .5s,transform .5s}
- .page:not(.in) .bar{opacity:0;transform:translateX(-8px)}
- .page:not(.in) .kpi,.page:not(.in) .kw.kc,.page:not(.in) .fx,.page:not(.in) .dv,.page:not(.in) .uses .ug,.page:not(.in) .three>div,.page:not(.in) .fxm td.on{opacity:0;transform:translateY(10px)}
+ .js .page:not(.in) .bar{opacity:0;transform:translateX(-8px)}
+ .js .page:not(.in) .kpi,.js .page:not(.in) .kw.kc,.js .page:not(.in) .fx,.js .page:not(.in) .dv,.js .page:not(.in) .uses .ug,.js .page:not(.in) .three>div,.js .page:not(.in) .fxm td.on{opacity:0;transform:translateY(10px)}
  .kpi,.uses .ug,.fxm td.on{transition:opacity .6s,transform .6s}
  .kw.kc,.fx,.dv,.three>div{transition:opacity .6s,transform .6s,box-shadow .25s}
  .page.in .fxm td.on{transition-delay:calc(var(--d,0) * 25ms)}
  .page.in [style*="--i"]{transition-delay:calc(var(--i) * 70ms)}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}.page .bar,.page .kpi,.page .kw.kc,.page .fx,.page .dv,.page .ug,.page .three>div,.page td.on{opacity:1!important;transform:none!important}.page .bt i{width:revert}}
-@media print{.kp,.nav{display:none}mark.kwm{border:0}}
+@media print{.kwp,.nav{display:none}mark.kwm{border:0}}
 '''
 h = h.replace("</style>", screen + "</style>", 1)
 # 페이지 id + 내비게이션
@@ -83,11 +83,11 @@ h = re.sub(r'<section class="page', tag, h)
 for i, sec in enumerate(re.findall(r'<section id="p\d+" class="page[^"]*">(.*?)</section>', h, re.S), 1):
     k = re.search(r'<div class="num">(.*?)<small>', sec)
     labels.append((i, "표지" if i == 1 else (k.group(1) if k else str(i))))
-nav = '<nav class="nav">' + "".join(f'<a href="#p{i}">{t}</a>' for i, t in labels) + '<button class="kb" id="kb" type="button">키워드</button></nav><aside class="kp" id="kp" aria-live="polite"></aside>'
+nav = '<nav class="nav">' + "".join(f'<a href="#p{i}">{t}</a>' for i, t in labels) + '<button class="kb" id="kb" type="button">키워드</button></nav><aside class="kwp" id="kp" aria-live="polite"></aside>'
 h = h.replace("<body>", "<body>" + nav, 1)
 script = r'''<script>{
 const D=document,R=D.documentElement,$$=(q,r=D)=>[...r.querySelectorAll(q)];
-const fit=()=>{R.style.setProperty('--z',Math.min(1,(R.clientWidth-24)/1123).toFixed(4))};addEventListener('resize',fit);fit();
+R.classList.add('js');$$('table.idx,table.fxm').forEach(t=>{const w=D.createElement('div');w.className='tw';t.replaceWith(w);w.append(t)});const fit=()=>{const cw=R.clientWidth,m=cw<1000;R.classList.toggle('m',m);if(m){const mz=cw<480?1.3:1.45;R.style.setProperty('--mz',mz);R.style.setProperty('--pw',((cw-20)/mz).toFixed(1)+'px');R.style.setProperty('--z',1)}else{R.style.setProperty('--z',Math.min(1,(cw-24)/1123).toFixed(4))}};addEventListener('resize',fit);addEventListener('orientationchange',fit);fit();
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const pages=$$('.page');
 /* 순서 지연 */
@@ -104,7 +104,7 @@ $$('.idx.km tbody tr').forEach(tr=>{const td=tr.querySelector('td.k');if(!td)ret
 const names=[...K.keys()].sort((a,b)=>b.length-a.length);
 const esc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
 const re=new RegExp(names.map(esc).join('|'),'g');
-const walk=D.createTreeWalker(D.body,NodeFilter.SHOW_TEXT,{acceptNode:n=>{const p=n.parentElement;if(!p||p.closest('.nav,.kp,script,style,.kwn,.kwh,mark,.idx.km td.k,.cover,h2'))return 2;re.lastIndex=0;return re.test(n.nodeValue)?1:2}});
+const walk=D.createTreeWalker(D.body,NodeFilter.SHOW_TEXT,{acceptNode:n=>{const p=n.parentElement;if(!p||p.closest('.nav,.kwp,script,style,.kwn,.kwh,mark,.idx.km td.k,.cover,h2'))return 2;re.lastIndex=0;return re.test(n.nodeValue)?1:2}});
 const tn=[];while(walk.nextNode())tn.push(walk.currentNode);
 tn.forEach(n=>{const f=D.createDocumentFragment();let last=0,t=n.nodeValue;re.lastIndex=0;for(const m of t.matchAll(re)){f.append(t.slice(last,m.index));const mk=D.createElement('mark');mk.className='kwm';mk.dataset.k=m[0];mk.textContent=m[0];mk.tabIndex=0;f.append(mk);last=m.index+m[0].length}f.append(t.slice(last));n.replaceWith(f)});
 $$('.kwn').forEach(el=>{el.dataset.k=el.textContent.trim();el.tabIndex=0;el.setAttribute('role','button')});
@@ -130,5 +130,6 @@ D.addEventListener('click',e=>{hit(e)});
 D.addEventListener('keydown',e=>{if(e.key==='Escape')close();if((e.key==='Enter'||e.key===' ')&&e.target.matches('mark.kwm,.kwn')){e.preventDefault();hit(e)}});
 }</script>'''
 h = h.replace("</body>", script + "</body>", 1)
+h = h.replace("</style>", pathlib.Path(__file__).with_name("web_device.css").read_text(encoding="utf-8") + "</style>", 1)
 dst.write_text(h, encoding="utf-8")
 print(dst, len(h))
