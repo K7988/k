@@ -6,10 +6,16 @@
 <title>시장환경분석 · 반경 매매/분양가 조사</title>
 <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css"
       onerror="this.onerror=null;this.href='https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css'">
-<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js" crossorigin="anonymous"></script>
 <script>
+  /* 외부 스크립트 오류("Script error.")가 나도 화면에 이유를 표시 */
+  window.addEventListener('error',function(e){
+    var m=(e&&e.message)||''; if(!/Script error/i.test(m)) return;
+    var s=document.getElementById('status'); if(s && !s.textContent) s.textContent='외부 지도 스크립트 오류가 있었지만 분석은 계속 사용할 수 있습니다. (미리보기 창이 아니라 Chrome·Edge에서 파일을 직접 여세요)';
+    e.preventDefault && e.preventDefault(); return true;
+  });
   /* unpkg가 막힌 네트워크용 예비 CDN */
-  if(!window.maplibregl) document.write('<script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"><\/script>');
+  if(!window.maplibregl) document.write('<script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js" crossorigin="anonymous"><\/script>');
   /* 네이버 지도 (NAVER Maps JS v3 + geocoder) — 인증 실패 시 기존 지도로 자동 전환 */
   /* 네이버 SDK가 콘솔에 남기는 오류 문구(Error Code 등)를 잡아 화면에 표시 */
   ['log','info','warn','error'].forEach(function(m){ var o=console[m]; console[m]=function(){
@@ -420,11 +426,15 @@ function notice(msg){ const n=$('#notice'); n.style.display=msg?'block':'none'; 
    ========================================================= */
 const vwKey = () => CONFIG.VWORLD_KEY;
 /* 지도 라이브러리를 못 불러와도 좌측 분석 기능은 동작하도록 빈 객체로 대체 */
-const MAP_OK = !!window.maplibregl;
+let MAP_OK = !!window.maplibregl;
+const NOOP = new Proxy(function(){}, {get:(t,k)=>k==='then'?undefined:k===Symbol.toPrimitive?(()=>0):NOOP, apply:()=>NOOP, construct:()=>NOOP});
+function mapUnavailable(why){
+  MAP_OK=false;
+  setTimeout(()=>{ $('#map').innerHTML='<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;color:#555;font-size:14px;line-height:1.7;padding:40px;background:#eef1f4">'+why+'<br>좌측 가격 분석은 지도 없이도 사용할 수 있습니다.</div>'; },0);
+}
 if(!MAP_OK){
-  const noop = new Proxy(function(){}, {get:(t,k)=>k==='then'?undefined:k===Symbol.toPrimitive?(()=>0):noop, apply:()=>noop, construct:()=>noop});
-  window.maplibregl = noop;
-  setTimeout(()=>{ $('#map').innerHTML='<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;color:#555;font-size:14px;line-height:1.7;padding:40px">지도 라이브러리(MapLibre)를 불러오지 못했습니다.<br>인터넷 연결 또는 회사 네트워크의 unpkg.com / cdn.jsdelivr.net 차단 여부를 확인하세요.<br>좌측 가격 분석은 지도 없이도 사용할 수 있습니다.</div>'; },0);
+  window.maplibregl = NOOP;
+  mapUnavailable('지도 라이브러리(MapLibre)를 불러오지 못했습니다.<br>인터넷 연결 또는 회사 네트워크의 unpkg.com / cdn.jsdelivr.net 차단 여부를 확인하세요.');
 }
 function baseTiles(){
   const k=encodeURIComponent(vwKey());
@@ -453,7 +463,8 @@ function wmsTiles(name){
   p.set('DOMAIN',vwDomain());
   return ['https://api.vworld.kr/req/wms?'+p+'&BBOX={bbox-epsg-3857}'];
 }
-const map = new maplibregl.Map({
+let map;
+try{ map = new maplibregl.Map({
   container:'map',
   center:[127.05232,37.52575], zoom:14.6, pitch:62, bearing:-25, maxPitch:80,
   attributionControl:{compact:true},
@@ -487,7 +498,11 @@ const map = new maplibregl.Map({
           'fill-extrusion-opacity':0.55}},
     ]
   }
-});
+}); }catch(e){
+  // WebGL 미지원·미리보기 창(샌드박스) 등으로 지도를 만들 수 없을 때 → 지도 없이 계속 동작
+  console.warn('지도 생성 실패:',e); map=NOOP; window.maplibregl=NOOP;
+  mapUnavailable('이 화면에서는 지도를 표시할 수 없습니다 ('+String(e&&e.message||'WebGL/보안 제한').replace(/[<>&]/g,'')+').<br>파일을 내려받아 Chrome·Edge에서 직접 여세요.');
+}
 map.addControl(new maplibregl.NavigationControl({visualizePitch:true}),'top-right');
 map.addControl(new maplibregl.ScaleControl({unit:'metric'}),'bottom-right');
 
