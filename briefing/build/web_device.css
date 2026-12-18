@@ -40,3 +40,4 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%;-webkit-tap-highlight-c
 :root[data-theme=light] .nav a{color:#1c1f4a}
 @media (hover:none){.kw.kc:hover,.fx:hover{transform:none;box-shadow:none}}
 @media screen{.nav .kb{position:sticky;right:0;box-shadow:-8px 0 12px rgba(233,234,239,.9)}.page{scroll-margin-top:68px}html{scroll-padding-top:68px}}
+@media screen{html.m .page{overflow-wrap:anywhere}}
