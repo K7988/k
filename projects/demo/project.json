@@ -1,0 +1,45 @@
+{
+  "project": "DEMO PROJECT",
+  "title": "공간별 인테리어 대안",
+  "docTitle": "Demo · 공간별 인테리어 대안",
+  "output": "공간별_대안_DEMO",
+  "labels": {"before": "BEFORE · 1차", "after": "AFTER · 2차"},
+  "spaces": [
+    {
+      "en": "LOBBY",
+      "ko": "로비",
+      "ch": "6,000 / 3,200",
+      "alternatives": [
+        {"name": "2차안", "pages": [{"a": 1, "b": "b2"}, 2, 3]}
+      ]
+    },
+    {
+      "en": "LOUNGE",
+      "ko": "라운지",
+      "ch": "3,000",
+      "noCompare": true,
+      "alternatives": [
+        {"name": "2차안", "pages": [4, {"a": 5, "note": "시점 B"}]}
+      ]
+    },
+    {
+      "en": "FITNESS",
+      "ko": "피트니스",
+      "ch": "3,000",
+      "alternatives": [
+        {"name": "A안", "pages": [6]},
+        {"name": "B안", "pages": [7]}
+      ]
+    },
+    {
+      "en": "STORAGE ROOM",
+      "ko": "스토리지룸",
+      "ch": "5,400",
+      "alternatives": [
+        {"name": "1차 ALT_1 → 2차", "pages": [{"a": 8, "b": "b1", "bl": "BEFORE · 1차 ALT_1"}]}
+      ]
+    }
+  ],
+  "images": {"1": "img/1.jpg", "2": "img/2.jpg", "3": "img/3.jpg", "4": "img/4.jpg", "5": "img/5.jpg", "6": "img/6.jpg", "7": "img/7.jpg", "8": "img/8.jpg"},
+  "before": {"b1": "before/b1.jpg", "b2": "before/b2.jpg"}
+}

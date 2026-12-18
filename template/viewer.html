@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>/*__DOC_TITLE__*/</title>
+<style>
+  :root{
+    --bg:#121110; --panel:#1b1a18; --panel2:#24221f; --ink:#f1ede6; --sub:#9c968c; --line:#34312c;
+    --gold:#c8a36a; --gold-soft:rgba(200,163,106,.14);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;background:var(--bg);color:var(--ink);
+       display:grid;grid-template-columns:270px 1fr;height:100vh;overflow:hidden}
+  button{font:inherit;color:inherit}
+
+  /* ---------- 좌측: 공간 목록 ---------- */
+  aside{background:var(--panel);border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+  .brand{padding:22px 20px 16px;border-bottom:1px solid var(--line)}
+  .brand .proj{font-size:11px;letter-spacing:.18em;color:var(--gold);font-weight:700}
+  .brand h1{font-size:17px;font-weight:700;margin-top:6px;letter-spacing:-.01em}
+  .brand p{font-size:12px;color:var(--sub);margin-top:4px}
+  .sort{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;margin:14px 20px 4px;background:var(--bg);border-radius:8px;padding:3px}
+  .sort button{border:0;background:none;padding:6px 0;border-radius:6px;font-size:12px;color:var(--sub);cursor:pointer}
+  .sort button[aria-pressed="true"]{background:var(--panel2);color:var(--ink);font-weight:600}
+  .logo{padding:16px 20px 18px;border-top:1px solid var(--line);flex-shrink:0}
+  .logo img{display:block;width:130px;height:auto;opacity:.9}
+  .logo:empty{display:none}
+  #spaceList{list-style:none;overflow-y:auto;flex:1;padding:10px}
+  #spaceList button{width:100%;text-align:left;border:0;background:none;padding:10px 12px;border-radius:8px;cursor:pointer;
+       display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px 8px;border-left:2px solid transparent}
+  #spaceList button:hover{background:var(--panel2)}
+  #spaceList button[aria-current="true"]{background:var(--gold-soft);border-left-color:var(--gold)}
+  #spaceList .en{font-size:13px;font-weight:600;letter-spacing:.02em}
+  #spaceList .ko{font-size:12px;color:var(--sub);grid-column:1}
+  #spaceList .n{grid-row:1/3;grid-column:2;font-size:11px;color:var(--sub);background:var(--bg);border-radius:10px;padding:2px 8px}
+
+  /* ---------- 상단 바: 대안 ---------- */
+  main{display:flex;flex-direction:column;min-width:0;min-height:0}
+  .topbar{display:flex;align-items:stretch;gap:24px;padding:0 28px;height:62px;border-bottom:1px solid var(--line);background:var(--panel);flex-shrink:0}
+  .title{display:flex;flex-direction:column;justify-content:center;min-width:0}
+  .title .en{font-size:16px;font-weight:700;letter-spacing:.02em;white-space:nowrap}
+  .title .meta{font-size:12px;color:var(--sub);white-space:nowrap}
+  .tabs{display:flex;gap:2px;margin-left:auto;overflow-x:auto}
+  .tabs button{border:0;background:none;padding:0 18px;cursor:pointer;color:var(--sub);font-size:13px;border-bottom:2px solid transparent;white-space:nowrap}
+  .tabs button:hover{color:var(--ink)}
+  .tabs button[aria-selected="true"]{color:var(--gold);border-bottom-color:var(--gold);font-weight:700}
+
+  /* ---------- 옵션: 좌우 슬라이드 ---------- */
+  .stage{flex:1;min-height:0;display:flex;flex-direction:column;padding:20px 28px 16px;gap:14px}
+  .viewer{position:relative;flex:1;min-height:0;border-radius:10px;overflow:hidden;background:#000;user-select:none}
+  .track{display:flex;height:100%;transition:transform .55s cubic-bezier(.22,.8,.24,1)}
+  .track.dragging{transition:none}
+  .slide{flex:0 0 100%;height:100%;position:relative}
+
+  /* BEFORE / AFTER 비교: 두 사진을 같은 틀에 겹치고 수직 바로 경계를 옮김 */
+  .cmp{position:absolute;inset:0;cursor:ew-resize;touch-action:none;--pos:50%}
+  .cmp img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none;-webkit-user-drag:none}
+  .cmp .after{clip-path:inset(0 0 0 var(--pos))}
+  .cmp .bar{position:absolute;top:0;bottom:0;left:var(--pos);width:2px;margin-left:-1px;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.25);pointer-events:none}
+  .cmp .knob{position:absolute;top:50%;left:50%;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;background:#fff;color:#1b1a18;
+       display:grid;place-items:center;font-size:13px;font-weight:700;letter-spacing:-2px;box-shadow:0 2px 10px rgba(0,0,0,.4)}
+  .cmp .lbl{position:absolute;bottom:14px;padding:4px 10px;border-radius:4px;font-size:11px;font-weight:700;letter-spacing:.08em;
+       background:rgba(18,17,16,.75);pointer-events:none;transition:opacity .2s}
+  .cmp .lbl.b{left:14px} .cmp .lbl.a{right:80px;color:var(--gold)}
+  .cmp.no-before .lbl.b{display:none}
+  .cmp.no-before{cursor:grab}
+  .cmp.no-before .after{clip-path:none}
+  .cmp.no-before .bar{display:none}
+  .empty-before{position:absolute;left:14px;bottom:14px;display:flex;gap:8px;align-items:center;font-size:12px;
+       background:rgba(18,17,16,.8);padding:6px 6px 6px 12px;border-radius:6px;color:var(--sub)}
+  .empty-before label{background:var(--gold);color:#1b1a18;font-weight:700;padding:5px 10px;border-radius:4px;cursor:pointer}
+  .empty-before input{display:none}
+  .note{position:absolute;top:14px;right:14px;background:rgba(18,17,16,.8);color:var(--gold);font-size:12px;padding:5px 10px;border-radius:4px}
+  .thumbs button{position:relative}
+  .has-b{position:absolute;left:4px;top:4px;font-size:9px;font-weight:700;background:var(--gold);color:#1b1a18;padding:1px 4px;border-radius:3px}
+  .slide.drop .cmp{outline:3px dashed var(--gold);outline-offset:-6px}
+  .nav{position:absolute;top:50%;transform:translateY(-50%);width:46px;height:46px;border-radius:50%;border:0;cursor:pointer;
+       background:rgba(18,17,16,.6);backdrop-filter:blur(6px);font-size:22px;line-height:1;display:grid;place-items:center;transition:opacity .2s}
+  .nav:hover{background:rgba(18,17,16,.85)}
+  .nav:disabled{opacity:0;pointer-events:none}
+  .nav.prev{left:16px} .nav.next{right:16px}
+  .counter{position:absolute;right:16px;bottom:14px;background:rgba(18,17,16,.7);border-radius:14px;padding:4px 12px;font-size:12px;font-variant-numeric:tabular-nums}
+
+  .thumbs{display:flex;gap:8px;overflow-x:auto;flex-shrink:0;padding-bottom:2px}
+  .thumbs button{flex:0 0 auto;width:112px;aspect-ratio:16/9;border:2px solid transparent;border-radius:6px;overflow:hidden;cursor:pointer;
+       background:#000;opacity:.5;transition:opacity .2s,border-color .2s;padding:0}
+  .thumbs button:hover{opacity:.85}
+  .thumbs button[aria-current="true"]{opacity:1;border-color:var(--gold)}
+  .thumbs img{width:100%;height:100%;object-fit:cover;display:block}
+
+  :focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+
+  @media (max-width:860px){
+    body{grid-template-columns:1fr;grid-template-rows:auto 1fr;height:auto;min-height:100vh;overflow:auto}
+    aside{max-height:none}
+    .logo{display:none}
+    #spaceList{display:flex;overflow-x:auto;padding:8px}
+    #spaceList li{flex:0 0 auto}
+    .stage{padding:12px}
+    .viewer{flex:none;aspect-ratio:16/9}
+    .topbar{padding:0 12px}
+  }
+</style>
+</head>
+<body>
+
+<aside>
+  <div class="brand">
+    <div class="proj" id="projName"></div>
+    <h1 id="projTitle"></h1>
+    <p id="summary"></p>
+  </div>
+  <div class="sort" role="group" aria-label="정렬">
+    <button data-sort="doc">자료순</button>
+    <button data-sort="en">ABC</button>
+    <button data-sort="ko">가나다</button>
+  </div>
+  <ul id="spaceList"></ul>
+  <div class="logo" id="logo"></div>
+</aside>
+
+<main>
+  <div class="topbar">
+    <div class="title"><span class="en" id="spaceEn"></span><span class="meta" id="spaceMeta"></span></div>
+    <div class="tabs" id="altTabs" role="tablist" aria-label="대안 선택"></div>
+  </div>
+  <div class="stage">
+    <div class="viewer" id="viewer" tabindex="0" aria-roledescription="carousel">
+      <div class="track" id="track"></div>
+      <button class="nav prev" id="prev" aria-label="이전 이미지">‹</button>
+      <button class="nav next" id="next" aria-label="다음 이미지">›</button>
+      <div class="counter" id="counter"></div>
+    </div>
+    <div class="thumbs" id="thumbs"></div>
+  </div>
+</main>
+
+<script>
+/* =====================================================================
+   프로젝트 데이터 (tools/build.py 가 project.json 을 읽어 이 자리에 넣음)
+   구조: 공간(spaces) → 대안(alternatives, 상단 탭) → 이미지(pages, 좌우 슬라이드)
+   pages 항목: 숫자(=images 키) 또는 {a:AFTER키, b:BEFORE키, bl:BEFORE라벨, al:AFTER라벨, note:메모}
+   ===================================================================== */
+const PROJECT = /*__PROJECT__*/;
+
+const IMG = PROJECT.images, BEFORE = PROJECT.before || {}, SPACES = PROJECT.spaces;
+const LBL = Object.assign({ before:"BEFORE", after:"AFTER" }, PROJECT.labels);
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c]));
+const koColl = new Intl.Collator("ko"), enColl = new Intl.Collator("en");
+const state = { sort:"doc", space:SPACES[0], alt:0, idx:0 };
+
+$("projName").textContent = PROJECT.project || "";
+$("projTitle").textContent = PROJECT.title || "";
+$("summary").textContent = `${SPACES.length}개 공간 · 이미지 ${Object.keys(IMG).length}장`;
+if(PROJECT.logo){ const im = new Image(); im.src = PROJECT.logo.src; im.alt = PROJECT.logo.alt || ""; $("logo").appendChild(im); }
+
+/* ---------- 좌측 목록 ---------- */
+function renderList(){
+  const list = [...SPACES];
+  if(state.sort === "en") list.sort((a,b)=>enColl.compare(a.en,b.en));
+  if(state.sort === "ko") list.sort((a,b)=>koColl.compare(a.ko,b.ko));
+  document.querySelectorAll(".sort button").forEach(b => b.setAttribute("aria-pressed", b.dataset.sort === state.sort));
+  const ul = $("spaceList"); ul.innerHTML = "";
+  list.forEach(s => {
+    const total = s.alternatives.reduce((n,a)=>n+a.pages.length,0);
+    const li = document.createElement("li");
+    li.innerHTML = `<button aria-current="${s===state.space}"><span class="en"></span><span class="ko"></span><span class="n">${total}</span></button>`;
+    li.querySelector(".en").textContent = s.en;
+    li.querySelector(".ko").textContent = s.ko;
+    li.firstChild.onclick = () => { state.space = s; state.alt = 0; state.idx = 0; renderList(); renderSpace(); };
+    ul.appendChild(li);
+  });
+}
+document.querySelectorAll(".sort button").forEach(b => b.onclick = () => { state.sort = b.dataset.sort; renderList(); });
+
+/* ---------- 상단 바 (대안) ---------- */
+function renderSpace(){
+  const s = state.space;
+  $("spaceEn").textContent = s.en;
+  $("spaceMeta").textContent = s.ko + (s.ch ? ` · CH ${s.ch}` : "");
+  const tabs = $("altTabs"); tabs.innerHTML = "";
+  s.alternatives.forEach((a,i) => {
+    const b = document.createElement("button");
+    b.setAttribute("role","tab"); b.textContent = a.name;
+    b.setAttribute("aria-selected", i === state.alt);
+    b.onclick = () => { state.alt = i; state.idx = 0; renderSpace(); };
+    tabs.appendChild(b);
+  });
+  renderSlides();
+}
+
+/* ---------- 이미지 넘기기 + BEFORE/AFTER 비교 ---------- */
+function pages(){ return state.space.alternatives[state.alt].pages.map(x => typeof x === "object" ? x : {a:x}); }
+const keyOf = i => `${SPACES.indexOf(state.space)}-${state.alt}-${i}`;
+const barPos = {};   // 이미지별 수직 바 위치(%)
+
+function slideHTML(it, i){
+  const k = keyOf(i), b = it.b && BEFORE[it.b], nc = state.space.noCompare;
+  return `<div class="slide" data-k="${k}" data-i="${i}">
+    <div class="cmp ${b ? "" : "no-before"}" style="--pos:${barPos[k] ?? 50}%">
+      ${b ? `<img class="before" src="${b}" alt="BEFORE">` : ""}
+      <img class="after" src="${IMG[it.a]}" alt="AFTER">
+      <div class="bar"><div class="knob">◀▶</div></div>
+      ${nc ? "" : `<span class="lbl b">${esc(it.bl || LBL.before)}</span><span class="lbl a">${esc(it.al || LBL.after)}</span>`}
+    </div>
+    ${it.note ? `<div class="note">${esc(it.note)}</div>` : ""}
+    ${b || nc ? "" : `<div class="empty-before">BEFORE 사진 없음 <label>사진 넣기<input type="file" accept="image/*"></label></div>`}
+  </div>`;
+}
+
+function renderSlides(){
+  const p = pages();
+  $("track").innerHTML = p.map(slideHTML).join("");
+  $("thumbs").innerHTML = p.map((it,i) => `<button data-i="${i}" aria-label="${i+1}번 이미지"><img src="${IMG[it.a]}" alt="">${it.b && BEFORE[it.b] ? '<span class="has-b">B/A</span>' : ""}</button>`).join("");
+  $("thumbs").querySelectorAll("button").forEach(b => b.onclick = () => go(+b.dataset.i));
+  $("track").querySelectorAll(".slide").forEach(bindSlide);
+  $("track").classList.add("dragging"); go(state.idx); $("track").offsetWidth; $("track").classList.remove("dragging");
+}
+
+function setBar(cmp, k, pct){
+  pct = Math.max(0, Math.min(100, pct));
+  barPos[k] = pct; cmp.style.setProperty("--pos", pct + "%");
+}
+
+function bindSlide(slide){
+  const k = slide.dataset.k, it = pages()[+slide.dataset.i], cmp = slide.querySelector(".cmp");
+  const hasB = () => it.b && BEFORE[it.b];
+  // 수직 바 드래그 (사진 어디를 눌러도 바가 그 위치로 이동)
+  let on = false;
+  const move = e => { const r = cmp.getBoundingClientRect(); setBar(cmp, k, (e.clientX - r.left) / r.width * 100); };
+  cmp.addEventListener("pointerdown", e => { if(!hasB()) return; on = true; cmp.setPointerCapture(e.pointerId); move(e); });
+  cmp.addEventListener("pointermove", e => on && move(e));
+  cmp.addEventListener("pointerup", () => on = false);
+  cmp.addEventListener("pointercancel", () => on = false);
+  // BEFORE 사진 넣기 (파일 선택 또는 끌어다 놓기) — 이 화면에서만 쓰이고 저장되지 않음
+  if(state.space.noCompare) return;
+  const load = file => {
+    if(!file || !file.type.startsWith("image/")) return;
+    const fr = new FileReader();
+    fr.onload = () => {
+      const id = "u" + k; BEFORE[id] = fr.result;
+      const raw = state.space.alternatives[state.alt].pages, j = +slide.dataset.i;
+      raw[j] = Object.assign(typeof raw[j] === "object" ? raw[j] : {a:raw[j]}, {b:id});
+      renderSlides();
+    };
+    fr.readAsDataURL(file);
+  };
+  const input = slide.querySelector("input[type=file]");
+  if(input) input.onchange = () => load(input.files[0]);
+  slide.addEventListener("dragover", e => { e.preventDefault(); slide.classList.add("drop"); });
+  slide.addEventListener("dragleave", () => slide.classList.remove("drop"));
+  slide.addEventListener("drop", e => { e.preventDefault(); slide.classList.remove("drop"); load(e.dataTransfer.files[0]); });
+}
+
+function go(i){
+  const p = pages();
+  state.idx = Math.max(0, Math.min(p.length-1, i));
+  $("track").style.transform = `translateX(${-state.idx*100}%)`;
+  $("prev").disabled = state.idx === 0;
+  $("next").disabled = state.idx === p.length-1;
+  $("counter").textContent = `${state.idx+1} / ${p.length}`;
+  $("thumbs").querySelectorAll("button").forEach((b,k) => {
+    b.setAttribute("aria-current", k === state.idx);
+    if(k === state.idx) b.scrollIntoView({block:"nearest",inline:"nearest"});
+  });
+}
+$("prev").onclick = () => go(state.idx-1);
+$("next").onclick = () => go(state.idx+1);
+
+/* BEFORE가 없는 이미지는 옆으로 끌어서 넘기기 (BEFORE가 있으면 끌기는 비교 바 이동) */
+(() => {
+  const v = $("viewer"), t = $("track");
+  let x0 = null, dx = 0;
+  v.addEventListener("pointerdown", e => {
+    if(e.target.closest(".nav, .empty-before")) return;
+    const it = pages()[state.idx];
+    if(it.b && BEFORE[it.b]) return;
+    x0 = e.clientX; dx = 0; t.classList.add("dragging"); v.setPointerCapture(e.pointerId);
+  });
+  v.addEventListener("pointermove", e => {
+    if(x0 === null) return;
+    dx = e.clientX - x0;
+    const edge = (state.idx === 0 && dx > 0) || (state.idx === pages().length-1 && dx < 0);
+    t.style.transform = `translateX(calc(${-state.idx*100}% + ${edge ? dx/3 : dx}px))`;
+  });
+  const end = () => {
+    if(x0 === null) return;
+    t.classList.remove("dragging");
+    const th = v.clientWidth * 0.12;
+    go(dx < -th ? state.idx+1 : dx > th ? state.idx-1 : state.idx);
+    x0 = null;
+  };
+  v.addEventListener("pointerup", end); v.addEventListener("pointercancel", end);
+})();
+
+/* 키보드: ←/→ 이미지 넘기기, Shift+←/→ 비교 바 이동, ↑/↓ 공간 */
+document.addEventListener("keydown", e => {
+  if(e.shiftKey && (e.key === "ArrowRight" || e.key === "ArrowLeft")){
+    const it = pages()[state.idx], k = keyOf(state.idx), cmp = document.querySelector(`.slide[data-k="${k}"] .cmp`);
+    if(it.b && BEFORE[it.b]) setBar(cmp, k, (barPos[k] ?? 50) + (e.key === "ArrowRight" ? 5 : -5));
+    e.preventDefault(); return;
+  }
+  if(e.key === "ArrowRight"){ go(state.idx+1); e.preventDefault(); }
+  if(e.key === "ArrowLeft"){ go(state.idx-1); e.preventDefault(); }
+  if(e.key === "ArrowDown" || e.key === "ArrowUp"){
+    const btns = [...document.querySelectorAll("#spaceList button")];
+    const cur = btns.findIndex(b => b.getAttribute("aria-current") === "true");
+    const nxt = btns[cur + (e.key === "ArrowDown" ? 1 : -1)];
+    if(nxt){ nxt.click(); document.querySelector('#spaceList button[aria-current="true"]').focus(); e.preventDefault(); }
+  }
+});
+
+renderList(); renderSpace();
+</script>
+</body>
+</html>
