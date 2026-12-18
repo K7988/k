@@ -11,9 +11,24 @@
   /* unpkg가 막힌 네트워크용 예비 CDN */
   if(!window.maplibregl) document.write('<script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"><\/script>');
   /* 네이버 지도 (NAVER Maps JS v3 + geocoder) — 인증 실패 시 기존 지도로 자동 전환 */
-  window.navermap_authFailure=function(){ window.__nvAuthFail=true; if(window.onNaverAuthFail) window.onNaverAuthFail(); };
-  (function(){ var k='__NAVER_KEY_ID__'; if(k && !/^__.*__$/.test(k))
-    document.write('<script src="https://oapi.map.naver.com/openapi/v3/maps.js?ncpKeyId='+encodeURIComponent(k)+'&submodules=geocoder"><\/script>'); })();
+  /* 네이버 SDK가 콘솔에 남기는 오류 문구(Error Code 등)를 잡아 화면에 표시 */
+  ['log','info','warn','error'].forEach(function(m){ var o=console[m]; console[m]=function(){
+    try{ var t=Array.prototype.join.call(arguments,' '); if(/NAVER Maps/.test(t) && /Error|오류|인증/.test(t)) window.__nvErr=t.replace(/%c/g,'').replace(/(background|color|display|font-family|padding|border)[^;]*;?/g,'').replace(/\s+/g,' ').trim().slice(0,300); }catch(e){}
+    return o.apply(console,arguments); }; });
+  /* 인증 실패 시: 키 파라미터 이름을 바꿔(ncpKeyId ↔ ncpClientId, 콘솔 버전에 따라 다름) 한 번 다시 시도 */
+  window.navermap_authFailure=function(){
+    window.__nvAuthFail=true;
+    try{ var st=sessionStorage.getItem('nvAlt');
+      if(!st){ sessionStorage.setItem('nvAlt','1'); location.reload(); return; }
+      if(st==='1' && window.__nvParam==='ncpClientId') sessionStorage.removeItem('nvAlt');
+    }catch(e){}
+    if(window.onNaverAuthFail) window.onNaverAuthFail();
+  };
+  (function(){ var k='__NAVER_KEY_ID__'; if(!k || /^__.*__$/.test(k)) return;
+    if(location.protocol==='file:'){ window.__nvFile=true; return; }   // 파일로 열면 네이버 인증이 항상 실패 → 불러오지 않음
+    var alt=false; try{ alt=sessionStorage.getItem('nvAlt')==='1'; }catch(e){}
+    window.__nvParam = alt?'ncpClientId':'ncpKeyId';
+    document.write('<script src="https://oapi.map.naver.com/openapi/v3/maps.js?'+window.__nvParam+'='+encodeURIComponent(k)+'&submodules=geocoder"><\/script>'); })();
 </script>
 <style>
   :root{
@@ -554,15 +569,29 @@ $('#viewSeg').addEventListener('click',e=>{
   map.resize();
   map.easeTo(v==='bird'?{pitch:62,bearing:-25,duration:900}:{pitch:0,bearing:0,duration:900});
 });
-let baseMode='sat';
+let baseMode='sat', openMode=false;   // openMode: 브이월드 타일 대신 오픈 지도(OSM·Esri)만 사용
 function applyBase(){
-  const b=baseMode;
-  map.setLayoutProperty('sat','visibility',b!=='map'?'visible':'none');
+  const b=baseMode, vw=!(T0.vw && openMode);   // 브이월드 키가 없으면 sat/osm 자체가 오픈 지도
+  map.setLayoutProperty('sat','visibility',vw&&b!=='map'?'visible':'none');
   map.setLayoutProperty('hyb','visibility',b==='hyb'?'visible':'none');
-  map.setLayoutProperty('osm','visibility',b==='map'?'visible':'none');
+  map.setLayoutProperty('osm','visibility',vw&&b==='map'?'visible':'none');
   if(T0.vw){ map.setLayoutProperty('sat_fb','visibility',b!=='map'?'visible':'none'); map.setLayoutProperty('osm_fb','visibility',b==='map'?'visible':'none'); }
   map.setPaintProperty('bldg3d','fill-extrusion-opacity',b==='map'?0.85:0.5);
 }
+/* 지도를 못 불러오면 오픈 지도(OpenStreetMap)로 전환 */
+function useOpenMap(reason){
+  if(!openMode){ openMode=true; }
+  baseMode='map';
+  [...$('#baseSeg').children].forEach(x=>x.classList.toggle('on',x.dataset.b==='map'));
+  if(overlaysReady) applyBase();
+  if(reason) setStatus(reason);
+}
+let vwTileErr=0;
+map.on('error',e=>{
+  if(!T0.vw || openMode) return;
+  if(['sat','hyb','osm'].includes(e.sourceId) && ++vwTileErr>=4) useOpenMap('브이월드 지도를 불러오지 못해 오픈 지도(OpenStreetMap)로 표시합니다.');
+});
+map.once('style.load',()=>applyBase());
 $('#baseSeg').addEventListener('click',e=>{
   const b=e.target.dataset.b; if(!b) return;
   [...e.currentTarget.children].forEach(x=>x.classList.toggle('on',x===e.target));
@@ -642,7 +671,14 @@ $('#nvSeg').addEventListener('click',e=>{
 window.onNaverAuthFail=()=>{
   NV.failed=true; $('#viewSeg [data-v=naver]').style.display='none';
   if(viewMode==='naver') $('#viewSeg [data-v=bird]').click();
-  notice('네이버 지도 인증에 실패해 기본 지도로 전환했습니다. 네이버 클라우드 콘솔에서 <b>Client ID</b>와 Web 서비스 URL(<b>http://localhost:8000</b>) 등록을 확인하고, 파일은 <b>http://localhost:8000</b> 으로 여세요.');
+  useOpenMap();
+  const k=CONFIG.NAVER_KEY_ID;
+  notice(`<b>네이버 지도 인증 실패</b> → 오픈 지도(OpenStreetMap)로 전환했습니다. (분석은 그대로 사용 가능)<br>`+
+    `· 현재 주소: <b>${esc(location.origin)}</b> — 네이버 콘솔 Application의 <b>Web 서비스 URL</b>에 이 주소가 정확히 등록되어 있어야 합니다<br>`+
+    `· 사용한 키: ${esc(k.slice(0,6))}…${esc(k.slice(-4))} (ncpKeyId·ncpClientId 두 방식 모두 거부됨)<br>`+
+    `· 콘솔 → Services → Application Services → <b>Maps</b> → Application에서 <b>Dynamic Map</b> 체크 여부와 <b>Client ID</b> 값을 확인하세요<br>`+
+    (window.__nvErr?`· 네이버 응답: <b>${esc(window.__nvErr)}</b><br>`:'')+
+    `· 브라우저 F12 → Console의 빨간 "NAVER Maps JavaScript API" 오류 문구(Error Code)를 알려주시면 정확한 원인을 찾을 수 있습니다`);
 };
 /* 네이버 지오코딩 (주소 → 좌표, 좌표 → 지번) */
 function nvService(fn,opts,timeout=10000){
@@ -1571,6 +1607,9 @@ $('#runBtn').addEventListener('click',async()=>{
 $('#demoBtn').addEventListener('click',()=>runDemo().catch(e=>setStatus('오류: '+e.message)));
 $('#addr').addEventListener('keydown',e=>{ if(e.key==='Enter') $('#runBtn').click(); });
 
+if(CONFIG.NAVER_KEY_ID && window.__nvFile) useOpenMap();
+if(CONFIG.NAVER_KEY_ID && window.__nvFile)
+  notice('네이버 지도는 파일을 더블클릭해서 열면 표시되지 않습니다(네이버 인증은 등록한 주소에서만 통과). 파일이 있는 폴더에서 <b>python -m http.server 8000</b> 실행 후 <b>http://localhost:8000/market-analysis.html</b> 로 여세요. 지금은 오픈 지도(OpenStreetMap)로 표시합니다.');
 /* 네이버 지도 키가 있으면 네이버 지도를 기본 화면으로 */
 if(nvAvail()){ $('#viewSeg [data-v=naver]').style.display=''; $('#viewSeg [data-v=naver]').click(); }
 </script>
