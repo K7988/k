@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>가야금 튜닝기</title>
-<meta name="claude:search" content="가야금 모양으로 그린 12현 가야금 조율기입니다. 마이크나 녹음 파일의 소리를 듣고 음높이를 찾아 어느 줄이 몇 센트 높거나 낮은지 바늘과 안족 위치로 보여 줍니다. 줄을 누르면 기준음이 뜯는 소리로 나서 귀로도 맞출 수 있습니다. Gayageum tuner, Korean zither pitch tuner.">
+<meta name="claude:search" content="가야금 모양으로 그린 12현 가야금 조율기입니다. 마이크나 녹음 파일의 소리를 듣고 음높이를 찾아 어느 줄이 몇 센트 높거나 낮은지 바늘과 안족 위치로 보여 줍니다. 줄을 누르면 기준음이 뜯는 소리로 나서 귀로도 맞출 수 있습니다. 아래 작곡판에서는 줄과 박으로 된 칸에 가락을 적어 재생하고 악보 글로 복사할 수 있습니다. Gayageum tuner, Korean zither pitch tuner.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Song+Myung&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
@@ -64,19 +64,43 @@ h2{font:400 32px/1.1 "Song Myung",serif;margin:0 0 6px}
 .cell button{padding:0;width:44px;justify-content:center;font-size:20px}
 .cell b{white-space:nowrap}
 footer{color:var(--mute);font-size:14px}
+nav.row{margin-top:14px}nav a{color:#f6efe0;font-weight:500;padding:8px 14px;border:1px solid #6b4a3c;border-radius:999px;text-decoration:none}nav a:hover{background:#3a1a12}
+.comp{background:var(--panel)}
+.comp .sub{color:var(--mute);margin:0;max-width:70ch}
+.comp .set{margin:16px 0 12px}
+.comp .row>button:not(.main):not([aria-pressed=true]){background:var(--bg)}
+#gridwrap{overflow-x:auto;background:var(--bg);border-radius:12px;padding:8px 8px 8px 0;margin-top:8px}
+#grid{display:grid;grid-template-columns:76px repeat(var(--n),38px);width:max-content}
+#grid .rl{position:sticky;left:0;z-index:1;background:var(--bg);font-size:13px;font-weight:700;display:flex;align-items:center;gap:4px;padding:0 8px;height:38px;white-space:nowrap}
+#grid .rl small{color:var(--mute);font-weight:400}
+#grid button.h,#grid button.c{min-height:0;padding:0;border-radius:0;border:0;background:transparent;justify-content:center}
+#grid .h{height:28px;font-size:13px;color:var(--mute);font-weight:400}
+#grid .h.g{color:var(--ink);font-weight:700}
+#grid button.c{height:38px;border-left:1px solid var(--line);border-bottom:1px solid var(--line);position:relative}
+#grid button.g{box-shadow:inset 2px 0 var(--mute)}
+#grid button.cur{background:color-mix(in srgb,var(--blue) 16%,transparent)}
+#grid button.ph{background:color-mix(in srgb,var(--gold) 40%,transparent)}
+#grid .c[aria-pressed=true]::after{content:'';position:absolute;inset:8px;border-radius:50%;background:var(--red)}
+#grid .c.ph[aria-pressed=true]::after{background:var(--lac);box-shadow:0 0 0 3px var(--gold)}
+.comp details{flex:1 1 260px}.comp summary{cursor:pointer;min-height:44px;display:flex;align-items:center}
+#paste{width:100%;min-height:90px;font:14px/1.4 ui-monospace,monospace;padding:8px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+#cmsg{color:var(--mute);margin:10px 0 0;font-size:15px}
+#bpmv{color:var(--ink);font-weight:700}
+input[type=range]{padding:0;accent-color:var(--red)}
 </style>
 </head>
 <body>
 <header class="band"><div class="wrap">
 <h1>가야금 튜닝기</h1>
-<p>줄을 뜯으면 소리를 듣고 몇 센트 어긋났는지 알려 줍니다. 줄을 누르면 그 줄의 기준음이 납니다.</p>
+<p>줄을 뜯으면 소리를 듣고 몇 센트 어긋났는지 알려 줍니다. 줄을 누르면 그 줄의 기준음이 나고, 아래 작곡판에 가락을 적어 들어 볼 수 있습니다.</p>
+<nav class="row"><a href="#tune">조율</a><a href="#compose">작곡</a><a href="#setup">조율 설정</a></nav>
 </div></header>
 
 <section class="stage band" style="padding-top:8px"><div class="wrap">
 <svg id="gy" viewBox="0 0 1200 580" role="group" aria-label="가야금 12줄. 줄을 누르면 기준음이 납니다"></svg>
 </div></section>
 
-<section class="band"><div class="wrap read">
+<section class="band" id="tune"><div class="wrap read">
 <div>
 <svg id="meter" viewBox="0 0 400 220" aria-hidden="true"></svg>
 </div>
@@ -98,7 +122,32 @@ footer{color:var(--mute);font-size:14px}
 </div>
 </div></section>
 
-<section class="band" style="padding-top:0"><div class="wrap">
+<section class="band comp" id="compose"><div class="wrap">
+<h2>작곡</h2>
+<p class="sub">칸을 누르면 음이 들어가고 다시 누르면 지워집니다. 맨 위 박 번호를 누르면 그 자리부터 입력·재생합니다. 「줄로 입력」을 켜면 위 가야금 줄을 누르는 대로 파란 칸에 적힙니다.</p>
+<div class="row">
+<button id="play" class="main">재생</button>
+<button id="loop" aria-pressed="false">반복 재생</button>
+<button id="ink" aria-pressed="false">줄로 입력</button>
+<button id="rest">쉼표 넣기</button>
+<button id="undo">되돌리기</button>
+<button id="clear">모두 지우기</button>
+<button id="demo">예시 가락</button>
+</div>
+<div class="set">
+<label>빠르기 <span id="bpmv"></span><input id="bpm" type="range" min="40" max="200" step="1"></label>
+<label>길이 (박)<select id="steps"><option>16</option><option>24</option><option>32</option><option>48</option><option>64</option></select></label>
+<label>한 장단 박 수<select id="grp"><option>3</option><option>4</option><option>6</option><option>8</option><option>12</option></select></label>
+</div>
+<div class="scroll" id="gridwrap"><div id="grid" role="grid" aria-label="작곡판: 가로는 박, 세로는 줄"></div></div>
+<div class="row">
+<button id="copy">악보 복사</button>
+<details><summary>복사해 둔 악보 붙여넣기</summary><textarea id="paste" aria-label="악보 글"></textarea><div class="row" style="margin-top:8px"><button id="load">불러오기</button></div></details>
+</div>
+<p id="cmsg"></p>
+</div></section>
+
+<section class="band" id="setup"><div class="wrap">
 <h2>조율 설정</h2>
 <div class="set">
 <label>조율<select id="preset"></select></label>
@@ -204,7 +253,7 @@ function renderAll(){
   $('auto').setAttribute('aria-pressed',st.auto);
   strEls.forEach((g,i)=>{g.querySelector('.nn').textContent=nm(midiOf(i));g.setAttribute('aria-label',`${i+1}현 ${nm(midiOf(i))}`);g.classList.toggle('on',i===st.sel)});
   $('tbl').innerHTML=st.notes.map((_,i)=>{const m=midiOf(i);return `<div class="cell${i===st.sel?' on':''}"><div><b>${i+1}현 · ${nm(m)}</b><small>${hzOf(m).toFixed(2)} Hz</small></div><button data-d="-1" data-i="${i}" aria-label="${i+1}현 반음 내리기">−</button><button data-d="1" data-i="${i}" aria-label="${i+1}현 반음 올리기">+</button></div>`}).join('');
-  save();
+  save();labelRows();
 }
 $('preset').onchange=e=>{const k=e.target.value;st.preset=k;if(PRESETS[k])st.notes=PRESETS[k].notes.slice();renderAll()};
 $('tr').onchange=e=>{st.tr=+e.target.value;renderAll()};
@@ -216,15 +265,21 @@ $('auto').onclick=()=>{st.auto=!st.auto;renderAll()};
 /* ---------- audio ---------- */
 let ctx=null;
 const ac=()=>{if(!ctx)ctx=new (window.AudioContext||window.webkitAudioContext)();if(ctx.state==='suspended')ctx.resume();return ctx};
-function pluck(f){ // Karplus-Strong: a plucked silk string
-  const c=ac(),sr=c.sampleRate,len=Math.floor(sr*2.6),buf=c.createBuffer(1,len,sr),d=buf.getChannelData(0);
+const ksCache=new Map();
+function pluck(f,when){ // Karplus-Strong: a plucked silk string
+  const c=ac(),key=Math.round(f*10);let buf=ksCache.get(key);
+  if(!buf){buf=ksBuf(c,f);ksCache.set(key,buf)}
+  const s=c.createBufferSource(),g=c.createGain(),lp=c.createBiquadFilter();
+  lp.type='lowpass';lp.frequency.value=Math.min(6000,f*12);
+  s.buffer=buf;g.gain.value=.6;s.connect(lp).connect(g).connect(c.destination);s.start(when||0);
+}
+function ksBuf(c,f){
+  const sr=c.sampleRate,len=Math.floor(sr*2.6),buf=c.createBuffer(1,len,sr),d=buf.getChannelData(0);
   const P=sr/f,n=Math.round(P),ring=new Float32Array(n);
   for(let i=0;i<n;i++)ring[i]=Math.random()*2-1;
   let idx=0,prev=0;const damp=.996-.000004*f;
   for(let i=0;i<len;i++){const cur=ring[idx];const nx=ring[(idx+1)%n];const v=damp*.5*(cur+nx);ring[idx]=v;d[i]=cur*.5+prev*.2;prev=cur;idx=(idx+1)%n}
-  const s=c.createBufferSource(),g=c.createGain(),lp=c.createBiquadFilter();
-  lp.type='lowpass';lp.frequency.value=Math.min(6000,f*12);
-  s.buffer=buf;g.gain.value=.7;s.connect(lp).connect(g).connect(c.destination);s.start();
+  return buf;
 }
 let ringT=null;
 function ringStr(i){strEls.forEach(g=>g.classList.remove('ring'));strEls[i].classList.add('ring');clearTimeout(ringT);ringT=setTimeout(()=>strEls[i].classList.remove('ring'),900)}
@@ -299,7 +354,61 @@ $('file').onchange=async e=>{
   e.target.value='';
 };
 
-const start=d=>{if(d&&Array.isArray(d.notes)&&d.notes.length===12)st={...st,...d};renderAll()};
+/* ---------- composer ---------- */
+const DEF_SONG={bpm:90,steps:32,grp:4,n:[]};
+const okSong=x=>x&&typeof x==='object'&&Array.isArray(x.n)&&[16,24,32,48,64].includes(+x.steps);
+if(!okSong(st.song))st.song={...DEF_SONG};
+let cursor=0,playing=false,loopOn=false,ink=false,undoStack=[],timer=null,nextT=0,pos=0,endT=null;
+const G=$('grid'),S=()=>st.song;
+const has=(s,r)=>S().n.some(([a,b])=>a===s&&b===r);
+const at=s=>S().n.filter(([a])=>a===s).map(([,b])=>b);
+const cmsg=t=>$('cmsg').textContent=t;
+function push(){undoStack.push(JSON.stringify(S()));if(undoStack.length>100)undoStack.shift()}
+function labelRows(){G.querySelectorAll('.rl[data-r]').forEach(el=>{const r=+el.dataset.r;el.innerHTML=`${r+1}현 <small>${nm(midiOf(r))}</small>`})}
+function drawGrid(){
+  const {steps,grp}=S();G.style.setProperty('--n',steps);
+  let h='<div class="rl" aria-hidden="true"></div>';
+  for(let k=0;k<steps;k++)h+=`<button class="h${k%grp?'':' g'}" data-h="${k}" aria-label="${k+1}박부터">${k+1}</button>`;
+  for(let r=0;r<12;r++){
+    h+=`<div class="rl" data-r="${r}"></div>`;
+    for(let k=0;k<steps;k++)h+=`<button class="c${k%grp?'':' g'}" data-s="${k}" data-r="${r}" aria-pressed="${has(k,r)}" aria-label="${r+1}현 ${k+1}박"></button>`;
+  }
+  G.innerHTML=h;labelRows();markCur();
+}
+const colEls=k=>G.querySelectorAll(`[data-s="${k}"],[data-h="${k}"]`);
+function markCur(){G.querySelectorAll('.cur').forEach(e=>e.classList.remove('cur'));colEls(cursor).forEach(e=>e.classList.add('cur'))}
+function markPlay(k){G.querySelectorAll('.ph').forEach(e=>e.classList.remove('ph'));if(k==null)return;colEls(k).forEach(e=>e.classList.add('ph'));const h=G.querySelector(`[data-h="${k}"]`),w=$('gridwrap');if(h){const x=h.offsetLeft;if(x<w.scrollLeft+80||x>w.scrollLeft+w.clientWidth-60)w.scrollLeft=x-120}}
+function toggle(k,r,quiet){push();const n=S().n,i=n.findIndex(([a,b])=>a===k&&b===r);if(i>=0)n.splice(i,1);else{n.push([k,r]);if(!quiet){pluck(hzOf(midiOf(r)));ringSet([r])}}const el=G.querySelector(`.c[data-s="${k}"][data-r="${r}"]`);if(el)el.setAttribute('aria-pressed',i<0);save()}
+function ringSet(list){strEls.forEach((g,k)=>g.classList.toggle('ring',list.includes(k)));clearTimeout(ringT);ringT=setTimeout(()=>strEls.forEach(g=>g.classList.remove('ring')),650)}
+G.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.h!=null){cursor=+b.dataset.h;markCur();return}toggle(+b.dataset.s,+b.dataset.r);cursor=+b.dataset.s;markCur()};
+function tick(){
+  const c=ac(),spb=60/S().bpm;
+  while(nextT<c.currentTime+.15){
+    if(pos>=S().steps){if(loopOn)pos=0;else{clearInterval(timer);timer=null;endT=setTimeout(stopPlay,Math.max(0,(nextT-c.currentTime)*1000));return}}
+    const k=pos,notes=at(k);notes.forEach(r=>pluck(hzOf(midiOf(r)),nextT));
+    setTimeout(()=>{if(playing){markPlay(k);if(notes.length)ringSet(notes)}},Math.max(0,(nextT-c.currentTime)*1000));
+    nextT+=spb;pos++;
+  }
+}
+function stopPlay(){playing=false;clearInterval(timer);clearTimeout(endT);timer=null;markPlay(null);$('play').textContent='재생'}
+$('play').onclick=()=>{if(playing){stopPlay();return}const c=ac();playing=true;pos=cursor;nextT=c.currentTime+.08;$('play').textContent='정지';tick();timer=setInterval(tick,25)};
+$('loop').onclick=e=>{loopOn=!loopOn;e.currentTarget.setAttribute('aria-pressed',loopOn)};
+$('ink').onclick=e=>{ink=!ink;e.currentTarget.setAttribute('aria-pressed',ink);cmsg(ink?'위 가야금 줄을 누르면 파란 칸에 적히고 다음 박으로 넘어갑니다.':'')};
+$('rest').onclick=()=>{cursor=Math.min(S().steps-1,cursor+1);markCur()};
+$('undo').onclick=()=>{const x=undoStack.pop();if(!x){cmsg('되돌릴 것이 없어요.');return}st.song=JSON.parse(x);syncCtl();drawGrid();save()};
+$('clear').onclick=()=>{if(!S().n.length)return;push();S().n=[];drawGrid();save();cmsg('모두 지웠어요. 「되돌리기」로 살릴 수 있어요.')};
+const DEMO=(()=>{const mel=[8,null,9,8,7,null,6,null,5,6,7,null,6,null,null,null,8,null,9,10,11,null,10,9,8,7,6,null,5,null,null,null],bass=[3,1,2,0,3,1,2,0],n=[];mel.forEach((r,k)=>r!=null&&n.push([k,r]));bass.forEach((r,j)=>n.push([j*4,r]));return {bpm:96,steps:32,grp:4,n}})();
+$('demo').onclick=()=>{push();st.song=JSON.parse(JSON.stringify(DEMO));cursor=0;syncCtl();drawGrid();save();cmsg('예시 가락을 넣었어요. 「재생」을 눌러 보세요.')};
+$('bpm').oninput=e=>{S().bpm=+e.target.value;$('bpmv').textContent=S().bpm+' BPM';save()};
+$('steps').onchange=e=>{push();const v=+e.target.value;S().steps=v;S().n=S().n.filter(([a])=>a<v);cursor=Math.min(cursor,v-1);drawGrid();save()};
+$('grp').onchange=e=>{S().grp=+e.target.value;drawGrid();save()};
+function syncCtl(){$('bpm').value=S().bpm;$('bpmv').textContent=S().bpm+' BPM';$('steps').value=S().steps;$('grp').value=S().grp}
+$('copy').onclick=async()=>{const t=JSON.stringify({bpm:S().bpm,steps:S().steps,grp:S().grp,tuning:st.notes.map(m=>m+st.tr),n:S().n});try{await navigator.clipboard.writeText(t);cmsg('악보를 복사했어요. 메모장 등에 붙여 두었다가 다시 불러올 수 있어요.')}catch(e){$('paste').value=t;$('paste').closest('details').open=true;cmsg('복사가 막혀 있어 아래 칸에 악보 글을 넣었어요. 직접 골라 복사하세요.')}};
+$('load').onclick=()=>{try{const x=JSON.parse($('paste').value);if(!okSong(x))throw 0;const n=x.n.filter(v=>Array.isArray(v)&&Number.isInteger(v[0])&&Number.isInteger(v[1])&&v[0]>=0&&v[0]<x.steps&&v[1]>=0&&v[1]<12).map(v=>[v[0],v[1]]);push();st.song={bpm:Math.min(200,Math.max(40,+x.bpm||90)),steps:+x.steps,grp:[3,4,6,8,12].includes(+x.grp)?+x.grp:4,n};cursor=0;syncCtl();drawGrid();save();cmsg('악보를 불러왔어요.')}catch(e){cmsg('악보 글을 읽을 수 없어요. 「악보 복사」로 만든 글을 그대로 붙여 넣어 주세요.')}};
+strEls.forEach((g,i)=>{const o=g.onclick;g.onclick=()=>{o();if(ink){if(!has(cursor,i))toggle(cursor,i,true);cursor=Math.min(S().steps-1,cursor+1);markCur()}}});
+syncCtl();drawGrid();
+
+const start=d=>{if(d&&Array.isArray(d.notes)&&d.notes.length===12)st={...st,...d};if(!okSong(st.song))st.song={...DEF_SONG};syncCtl();drawGrid();renderAll()};
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
 </script>
