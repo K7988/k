@@ -434,7 +434,8 @@ function mapUnavailable(why){
 }
 if(!MAP_OK){
   window.maplibregl = NOOP;
-  mapUnavailable('지도 라이브러리(MapLibre)를 불러오지 못했습니다.<br>인터넷 연결 또는 회사 네트워크의 unpkg.com / cdn.jsdelivr.net 차단 여부를 확인하세요.');
+  mapUnavailable('지도 라이브러리(MapLibre)를 불러오지 못했습니다. 오픈 지도(2D)를 시도합니다…');
+  setTimeout(()=>startLeaflet(),0);
 }
 function baseTiles(){
   const k=encodeURIComponent(vwKey());
@@ -501,7 +502,8 @@ try{ map = new maplibregl.Map({
 }); }catch(e){
   // WebGL 미지원·미리보기 창(샌드박스) 등으로 지도를 만들 수 없을 때 → 지도 없이 계속 동작
   console.warn('지도 생성 실패:',e); map=NOOP; window.maplibregl=NOOP;
-  mapUnavailable('이 화면에서는 지도를 표시할 수 없습니다 ('+String(e&&e.message||'WebGL/보안 제한').replace(/[<>&]/g,'')+').<br>파일을 내려받아 Chrome·Edge에서 직접 여세요.');
+  mapUnavailable('이 화면에서는 3D 지도를 표시할 수 없어 오픈 지도(2D)를 불러오는 중입니다… ('+String(e&&e.message||'WebGL/보안 제한').replace(/[<>&]/g,'').slice(0,90)+')');
+  startLeaflet();
 }
 map.addControl(new maplibregl.NavigationControl({visualizePitch:true}),'top-right');
 map.addControl(new maplibregl.ScaleControl({unit:'metric'}),'bottom-right');
@@ -558,7 +560,55 @@ function popupHtml(r){ return (
      ${r.use?'용도 '+esc(r.use)+'<br>':''}
      거래금액 <b>${fmtEok(r.price)}</b><br>${r.cat==='land'?'토지 평단가':COMMERCIAL.has(r.cat)?(r.bt==='일반'?'연면적 평단가':r.bt==='집합'?'전유 평단가':'평단가'):'전용평단가'} <b>${fmtPy(r.py)}원/평</b>${r.landPy?` · 대지 평단가 <b>${fmtPy(r.landPy)}원/평</b>`:''}<br>
      대상지로부터 ${r.dongDist!=null?'약 '+fmtDist(r.dist)+' (법정동 중심 기준, 표시 위치는 근사)':fmtDist(r.dist)}<br><span style="color:#888">출처: ${SRC[r.srcKey]?.label||''}${r.kind?' ('+esc(r.kind)+')':''}</span>`); }
+/* =========================================================
+   대체 지도: Leaflet + OpenStreetMap (WebGL·Web Worker 없이 동작 → 미리보기 창 등 제한 환경용)
+   ========================================================= */
+const LF={map:null,layer:null};
+function startLeaflet(){
+  if(window.L && window.L.map) return initLeaflet();
+  const css=document.createElement('link'); css.rel='stylesheet'; css.href='https://unpkg.com/leaflet@1.9.4/dist/leaflet.css'; document.head.appendChild(css);
+  const tryLoad=(src,next)=>{ const sc=document.createElement('script'); sc.src=src;
+    sc.onload=()=>{ try{ initLeaflet(); }catch(e){ console.warn('Leaflet 초기화 실패',e); } };
+    sc.onerror=()=>{ if(next) tryLoad(next,null); else $('#map').innerHTML='<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;color:#555;font-size:14px;padding:40px;background:#eef1f4">지도를 불러오지 못했습니다. 파일을 내려받아 Chrome·Edge에서 직접 여세요.<br>좌측 가격 분석은 지도 없이도 사용할 수 있습니다.</div>'; };
+    document.head.appendChild(sc); };
+  tryLoad('https://unpkg.com/leaflet@1.9.4/dist/leaflet.js','https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js');
+}
+function initLeaflet(){
+  if(LF.map) return;
+  const el=$('#map'); el.innerHTML='';
+  const c=state.center||{lat:37.52575,lng:127.05232};
+  LF.map=L.map(el,{zoomControl:true}).setView([c.lat,c.lng],16);
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap contributors'}).addTo(LF.map);
+  LF.layer=L.layerGroup().addTo(LF.map);
+  LF.map.on('click',e=>{ const p={lat:e.latlng.lat,lng:e.latlng.lng};
+    const pin=L.circleMarker([p.lat,p.lng],{radius:9,color:'#333',weight:2,fillColor:'#f5c518',fillOpacity:1}).addTo(LF.map);
+    handleMapClick(p,()=>pin.remove()); });
+  ['#viewSeg','#baseSeg','#orbitBtn','#wmsSeg','#nvSeg'].forEach(q=>{ const x=$(q); if(x) x.style.display='none'; });
+  setTimeout(()=>LF.map.invalidateSize(),150);
+  lfRender(); lfFly();
+}
+function lfFly(){ if(LF.map && state.center) LF.map.setView([state.center.lat,state.center.lng],state.radius<=500?16:state.radius<=1000?15:14); }
+function lfRender(){
+  if(!LF.map) return;
+  LF.layer.clearLayers();
+  const c=state.center; if(!c) return;
+  L.circle([c.lat,c.lng],{radius:state.radius,color:'#2f6fde',weight:2,dashArray:'6 5',fillColor:'#2f6fde',fillOpacity:.08,interactive:false}).addTo(LF.layer);
+  state.records.forEach(r=>{
+    if(!state.enabled.has(r.cat) || r.lat==null) return;
+    L.circleMarker([r.lat,r.lng],{radius:6,color:'#fff',weight:1.5,fillColor:CATS[r.cat].color,fillOpacity:r.approx?.6:.95})
+      .bindPopup(()=>popupHtml(r),{maxWidth:280}).addTo(LF.layer);
+  });
+  L.circleMarker([c.lat,c.lng],{radius:9,color:'#333',weight:2,fillColor:'#f5c518',fillOpacity:1,interactive:false}).addTo(LF.layer);
+  if(flagsOn) for(const k of Object.keys(CATS)){
+    if(!state.enabled.has(k)) continue;
+    const r=topRecord(priorityRecords(k)); if(!r) continue;
+    const html=`<div class="flag"><span class="pole"></span><span class="base"></span><span class="cloth" style="background:${CATS[k].color}">최고 ${fmtEok(r.price)}<small>${CATS[k].label}${r.kind&&!/실거래|샘플|토지/.test(r.kind)?' · '+esc(r.kind):''}${r.approx?' · 근사위치':''}</small></span></div>`;
+    L.marker([r.lat,r.lng],{icon:L.divIcon({className:'',html,iconSize:[2,46],iconAnchor:[1,46]}),zIndexOffset:1000})
+      .bindPopup(()=>popupHtml(r),{maxWidth:280}).addTo(LF.layer);
+  }
+}
 function popup(r){
+  if(LF.map){ L.popup({maxWidth:280}).setLatLng([r.lat,r.lng]).setContent(popupHtml(r)).openOn(LF.map); return; }
   if(viewMode==='naver' && NV.map && nvAvail()){ nvInfo(r); return; }
   new maplibregl.Popup({offset:10,maxWidth:'280px'}).setLngLat([r.lng,r.lat]).setHTML(popupHtml(r)).addTo(map);
 }
@@ -620,7 +670,7 @@ $('#wmsSeg').addEventListener('click',e=>{
   if(on && w==='cadastral' && map.getZoom()<14) map.easeTo({zoom:15.5});
 });
 $('#flagBtn').addEventListener('click',()=>{
-  flagsOn=!flagsOn; $('#flagBtn').style.background=flagsOn?'var(--accent-weak)':'#fff'; renderFlags();
+  flagsOn=!flagsOn; $('#flagBtn').style.background=flagsOn?'var(--accent-weak)':'#fff'; renderFlags(); lfRender(); nvRender();
 });
 let orbiting=false, orbitRaf=null;
 $('#orbitBtn').addEventListener('click',()=>{
@@ -716,7 +766,7 @@ async function nvReverse(p){
 }
 
 function updateMap(){
-  nvRender();
+  nvRender(); lfRender();
   if(!overlaysReady){ sendVw3d(false); return; } // style.load 시 다시 호출됨
   const c=state.center; if(!c) return;
   map.getSource('radius').setData({type:'FeatureCollection',features:[circlePoly(c,state.radius)]});
@@ -753,6 +803,7 @@ function renderFlags(){
 }
 function focusRecord(r){
   if(!r) return;
+  if(LF.map){ LF.map.setView([r.lat,r.lng],Math.max(LF.map.getZoom(),17)); popup(r); return; }
   if(viewMode==='naver' && NV.map && nvAvail()){ NV.map.morph(new naver.maps.LatLng(r.lat,r.lng),Math.max(NV.map.getZoom(),17)); nvInfo(r); return; }
   if(viewMode==='vw3d') $('#viewSeg [data-v=bird]').click();
   map.flyTo({center:[r.lng,r.lat],zoom:Math.max(map.getZoom(),16.3),duration:1200}); popup(r);
@@ -858,7 +909,7 @@ function sendVw3d(fly){
 window.addEventListener('message',e=>{ if(e.data?.type==='vw3d-ready'){ vw3dReady=true; sendVw3d(true); } });
 
 function flyToCenter(){
-  sendVw3d(true); nvFly();
+  sendVw3d(true); nvFly(); lfFly();
   const z = state.radius<=500?15.6:state.radius<=1000?14.7:state.radius<=1500?14.2:13.8;
   map.flyTo({center:[state.center.lng,state.center.lat],zoom:z,pitch:map.getPitch()<10?0:62,bearing:map.getPitch()<10?0:-25,duration:1800});
 }
@@ -877,7 +928,7 @@ let geoCache={}; try{ geoCache=JSON.parse(localStorage.getItem('mea_geo_v3')||'{
 function saveGeoCache(){ try{localStorage.setItem('mea_geo_v3',JSON.stringify(geoCache));}catch(e){} }
 /* 브이월드 API는 JSONP(callback)로 호출 → 브라우저 CORS 제약 없음 */
 let jsonpSeq=0;
-function jsonp(url, timeout=12000){
+function jsonp(url, timeout=7000){
   return new Promise((resolve,reject)=>{
     const cb='__vwcb'+(++jsonpSeq)+'_'+Date.now();
     const sc=document.createElement('script');
