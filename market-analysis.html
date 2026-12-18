@@ -501,7 +501,7 @@ try{ map = new maplibregl.Map({
   }
 }); }catch(e){
   // WebGL 미지원·미리보기 창(샌드박스) 등으로 지도를 만들 수 없을 때 → 지도 없이 계속 동작
-  console.warn('지도 생성 실패:',e); map=NOOP; window.maplibregl=NOOP;
+  console.info('[안내] 이 화면은 3D 지도(MapLibre)를 허용하지 않아 2D 오픈 지도로 전환합니다. 오류가 아닙니다. ('+(e&&e.name||'')+')'); map=NOOP; window.maplibregl=NOOP;
   mapUnavailable('이 화면에서는 3D 지도를 표시할 수 없어 오픈 지도(2D)를 불러오는 중입니다… ('+String(e&&e.message||'WebGL/보안 제한').replace(/[<>&]/g,'').slice(0,90)+')');
   startLeaflet();
 }
