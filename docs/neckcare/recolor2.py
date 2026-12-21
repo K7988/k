@@ -4,6 +4,8 @@ P={
           th='#8246AF',r1='#f7f2fb',r2='#ebdff4',k='#592F88',bg='#F8F8EF',bg2='#fbfbf4',acc='#C7EA46'),
 '02':dict(m='#7d5e8e',m2='#e8dcef',m3='#f3ecf7',n='#4a4458',g='#86a35f',gt='#eef5e2',gt2='#f3f8ea',l='#D5EF9A',l2='#e6f3c6',
           th='#9475A5',r1='#fdfaf2',r2='#f1e8f6',k='#6a4c7a',bg='#FFF9ED',bg2='#fffcf4',acc='#C7A9DD'),
+'03':dict(m='#4E0F96',m2='#dcc8f0',m3='#efe4fa',n='#2e2a36',g='#5E9E12',gt='#e9fbc4',gt2='#f1fdd6',l='#ADFF2F',l2='#d2f78f',
+          th='#ADFF2F',r1='#f8ffe9',r2='#e9fcc4',k='#3c6b06',bg='#f6fce6',bg2='#fafdf0',acc='#ADFF2F'),
 }[sys.argv[3]]
 M={'#d6246e':P['m'],'#f9d4e3':P['m2'],'#fbe9f1':P['m3'],'#2b3448':P['n'],'#b8952f':P['g'],
    '#f1e7cc':P['gt'],'#f6efdc':P['gt2'],'#9aa6b8':P['l'],'#c9ced8':P['l2'],
@@ -14,4 +16,12 @@ s=re.sub(r'#[0-9a-fA-F]{6}\b',lambda m:M.get(m.group(0).lower(),m.group(0)),s)
 a=P['acc']
 s=s.replace('</style>',f'''.ct:before{{background:{a}!important}}.bar{{border-top:2pt solid {a}!important}}
 .tile{{border-top:1.6pt solid {a}!important}}.box{{border-left:1.6pt solid {a}!important}}.mean{{border-top:1.6pt solid {a}!important}}</style>''',1)
+if sys.argv[3]=='03':
+    s=s.replace('</style>','''th{color:#1e2330!important;font-weight:700!important;border-right-color:#f8ffe9!important}
+.hi{color:#4E0F96!important;font-weight:800!important;background:linear-gradient(transparent 58%,#d9ff8f 58%)}
+.dc{color:#4E0F96!important}.tile .v{color:#4E0F96!important}.num{color:#4E0F96!important}
+.bar{border-top:3pt solid #ADFF2F!important}.tile{border-top:3pt solid #ADFF2F!important}
+.box{border-left:3pt solid #ADFF2F!important}.mean{border-top:3pt solid #ADFF2F!important;background:#f6fce6!important}
+.mean h4,.kick,.tgh em,.tr b{color:#4E0F96!important}.ct:before{background:#7fd11b!important}
+.rule{border-top-color:#7fd11b!important}</style>''',1)
 open(sys.argv[2],'w').write(s)
