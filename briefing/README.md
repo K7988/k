@@ -33,6 +33,8 @@
 cd briefing/build && python3 gen_MMDD.py && node render.js briefing_YYYY-MM-DD.html ../YYYY-MM-DD_데이터기사_브리핑.pdf /tmp/png
 ```
 
+이미지판: `node export_images.js briefing_YYYY-MM-DD.html ../images/YYYY-MM-DD YYYY-MM-DD_데이터기사_브리핑` → 페이지별 컬러 PNG(2244×1586, 2배 해상도, PDF와 같은 레이아웃). `cd ../images/YYYY-MM-DD && zip -q -0 ../../YYYY-MM-DD_데이터기사_브리핑_이미지.zip *.png`로 묶어 PNG와 함께 보낸다. 이미지는 HTML에서 다시 만들 수 있어 git에 넣지 않는다.
+
 웹(HTML)판: `python3 make_web.py briefing_YYYY-MM-DD.html ../YYYY-MM-DD_데이터기사_브리핑.html` — 글꼴은 Google Fonts, 상단 장 바로가기·키워드 패널·도표 모션. 폭 1000px 미만(휴대폰·태블릿 세로)은 한 단 읽기 모드로 다시 흘리고, 그 이상은 A4 페이지를 화면 폭에 맞춰 축소. 기기용 CSS는 `build/web_device.css`. JS가 꺼진 미리보기에서도 내용이 모두 보인다.
 
 `render.js`가 `overflow: []`를 출력해야 한다. 글꼴은 `build/fonts/`(Noto Sans KR · Noto Serif KR · Inter, git 제외)에 둔다.
