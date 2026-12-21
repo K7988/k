@@ -6,6 +6,8 @@ P={
           th='#9475A5',r1='#fdfaf2',r2='#f1e8f6',k='#6a4c7a',bg='#FFF9ED',bg2='#fffcf4',acc='#C7A9DD'),
 '03':dict(m='#4E0F96',m2='#dcc8f0',m3='#efe4fa',n='#2e2a36',g='#5E9E12',gt='#e9fbc4',gt2='#f1fdd6',l='#ADFF2F',l2='#d2f78f',
           th='#ADFF2F',r1='#f8ffe9',r2='#e9fcc4',k='#3c6b06',bg='#f6fce6',bg2='#fafdf0',acc='#ADFF2F'),
+'04':dict(m='#8B3A12',m2='#ecd2bf',m3='#f6e9dd',n='#3B2A20',g='#B07D4F',gt='#f3e6d3',gt2='#f8efe2',l='#D9BF9A',l2='#e8d8bf',
+          th='#6B4226',r1='#fbf7f1',r2='#f1e6d6',k='#5a3418',bg='#F7F1E8',bg2='#fbf8f3',acc='#C09060'),
 }[sys.argv[3]]
 M={'#d6246e':P['m'],'#f9d4e3':P['m2'],'#fbe9f1':P['m3'],'#2b3448':P['n'],'#b8952f':P['g'],
    '#f1e7cc':P['gt'],'#f6efdc':P['gt2'],'#9aa6b8':P['l'],'#c9ced8':P['l2'],
@@ -24,4 +26,9 @@ if sys.argv[3]=='03':
 .box{border-left:3pt solid #ADFF2F!important}.mean{border-top:3pt solid #ADFF2F!important;background:#f6fce6!important}
 .mean h4,.kick,.tgh em,.tr b{color:#4E0F96!important}.ct:before{background:#7fd11b!important}
 .rule{border-top-color:#7fd11b!important}</style>''',1)
+if sys.argv[3]=='04':
+    s=s.replace('</style>','''.hi{color:#8B3A12!important;font-weight:800!important;background:linear-gradient(transparent 58%,#f1dcc0 58%)}
+.dc,.tile .v,.num,.mean h4,.kick,.tgh em,.tr b{color:#8B3A12!important}
+.bar,.tile{border-top:3pt solid #C09060!important}.box{border-left:3pt solid #C09060!important}
+.mean{border-top:3pt solid #C09060!important}.ct:before{background:#B07D4F!important}.rule{border-top-color:#B07D4F!important}</style>''',1)
 open(sys.argv[2],'w').write(s)
