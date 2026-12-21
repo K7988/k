@@ -274,13 +274,13 @@ def claims():
     rows=[('근육통 완화','인증 자석패치에 한해 허용',0),('뭉친 근육 · 결림에','인증 문구 범위 해석 필요',1),('혈행 개선 · 혈액순환','국내 인증 범위 밖 (일본 문구)',2),
           ('1,500G로 더 강력한 효과','자력 · 효과 연결 근거 없음',2),('통증 부위 그림 + 사용 전후','암시 · 전후 비교 금지 유형',2),
           ('공산품에 \'목 결림 완화\'','미허가 의료기기 오인',3),('편안한 착용감 · 디자인','효능 아님 · 공산품도 가능',0)]
-    st={0:('허용','#eaf2fb',NAVY),1:('확인 필요','#f1e7cc',GOLD),2:('위반 소지','#fbe9f1',MAG),3:('위반','#d6246e','#fff')}
+    st={0:('허용','#eaf2fb',NAVY),1:('확인 필요','#f1e7cc',GOLD),2:('위반 소지','#fbe9f2','#a11d2f'),3:('위반','#a11d2f','#fff')}
     W,H=520,262; b=''
     for i,(a,d,s) in enumerate(rows):
         y=4+i*35; bg,fg=st[s][1],st[s][2]
         b+=f'<rect x="0" y="{y}" width="520" height="31" fill="{"#f6f7fa" if i%2==0 else "#fff"}"/>'
         b+=t(8,y+14,a,10.5,'#1e2330','start',700,'font-family="Noto Sans KR"')+t(8,y+27,d,8.8,SUB)
-        b+=f'<rect x="420" y="{y+6}" width="92" height="19" rx="9.5" fill="{bg}" stroke="{MAG if s>=2 else fg}"/>'+t(466,y+20,st[s][0],10,fg,'middle',700)
+        b+=f'<rect x="420" y="{y+6}" width="92" height="19" rx="9.5" fill="{bg}" stroke="{'#a11d2f' if s>=2 else fg}"/>'+t(466,y+20,st[s][0],10,fg,'middle',700)
     b+=t(0,256,'식약처 의료기기 표시 · 광고 가이드라인 유형과 보도된 단속 사례를 바탕으로 한 검토 의견입니다.',8.3,SUB)
     return svg(W,H,b)
 page2(8,'Claims · Ads',
@@ -365,7 +365,7 @@ cover=f'''<section class="page cv"><div class="cvr" style="top:58mm">
 <div class="ttl">자석패치,<br>어디까지 말할 수 있나</div>
 <div class="sub">식약처 해석 · 제품 종류 · 유사 및 대응 상품 비교와 넥케어 연동 방안</div>
 <div class="bar"></div>
-<div class="sub" style="font-size:7.6pt;color:#8a93a3">2026. 12. · 검토 자료 v0.4</div></div></section>
+<div class="sub" style="font-size:7.6pt;color:#8a93a3">2026. 12. · 검토 자료 v0.5</div></div></section>
 <section class="page"><div class="tocl"><div class="ttl" style="font-size:26pt;letter-spacing:0.5pt">CONTENTS</div><div class="bar"></div>
 <div class="sub">규제 해석(01~02) → 제품과 시장(03~06)<br>→ 표시 · 광고(07~08) → 넥케어 연동(09~10)의<br>순서로 10개 장을 구성했습니다.</div></div>
 <div class="tocr">{grp('Ⅰ','식약처 해석',range(0,2))}{grp('Ⅱ','종류와 경쟁 제품',range(2,6))}{grp('Ⅲ','규제와 표시',range(6,8))}{grp('Ⅳ','넥케어 연동',range(8,10))}</div>
