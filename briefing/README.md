@@ -36,3 +36,11 @@ cd briefing/build && python3 gen_MMDD.py && node render.js briefing_YYYY-MM-DD.h
 웹(HTML)판: `python3 make_web.py briefing_YYYY-MM-DD.html ../YYYY-MM-DD_데이터기사_브리핑.html` — 글꼴은 Google Fonts, 상단 장 바로가기·키워드 패널·도표 모션. 폭 1000px 미만(휴대폰·태블릿 세로)은 한 단 읽기 모드로 다시 흘리고, 그 이상은 A4 페이지를 화면 폭에 맞춰 축소. 기기용 CSS는 `build/web_device.css`. JS가 꺼진 미리보기에서도 내용이 모두 보인다.
 
 `render.js`가 `overflow: []`를 출력해야 한다. 글꼴은 `build/fonts/`(Noto Sans KR · Noto Serif KR · Inter, git 제외)에 둔다.
+
+## 자료 범위와 원문 확인
+
+- 월요일 판은 **주말 포함**: 토요일 09:00 이후 ~ 월요일 09:00에 공표·보도된 자료를 묶고, 표지 머리말에 "주말 포함"을 적는다.
+- 공표 원문은 정책브리핑(korea.kr 브리핑룸 → 보도자료)에서 부처 구분 없이 찾아 첨부 PDF를 직접 읽고 A등급으로 쓴다. 국가데이터처 원문은 mods.go.kr.
+- 관세청·한국은행·KOSIS 누리집은 이 작업 환경에서 직접 열리지 않는다. 관세청은 정책브리핑 전재본으로 확인하고, 한국은행 통계는 보도 대조(B)로 쓴다.
+- 엠바고가 다음 날 조간인 자료는 그날 판에 넣지 않는다.
+- 이전 판의 근거 수치가 최신 집계와 다르면 Keyword Map에 "수치 갱신"으로 표시하고 Sources & Checks에 사유를 적는다.
