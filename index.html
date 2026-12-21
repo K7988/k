@@ -161,6 +161,7 @@ svg.dn{width:120px;height:120px;color:var(--ink)}svg.dn .dv{font-size:15px;font-
 .kpis b{display:block;font-size:30px;font-weight:800;letter-spacing:-.03em;line-height:1.1}
 .kpis span{font-size:13px;color:var(--mut)}
 .kpis .l b{color:var(--L)}.kpis .c b{color:var(--C)}.kpis em{display:block;font-style:normal;font-size:12px;color:var(--mut);margin-top:2px}.kpis .h b{color:var(--H)}
+#useRec figure{max-width:720px}#useRec{margin-bottom:36px}.uses{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px;margin:6px 0 10px}.use{border:1px solid var(--line);border-radius:14px;padding:16px 18px}.use.top{border-color:var(--ink);border-width:2px}.use h4{display:flex;justify-content:space-between;align-items:baseline;margin:0 0 4px;font-size:17px;color:var(--ink)}.use h4 b{font-size:26px;font-weight:800;letter-spacing:-.03em}.use .form{font-size:13px;color:var(--mut);margin:0 0 10px}.use ul{margin:0;padding-left:18px;font-size:14px;line-height:1.55}.use li.neg{color:var(--mut)}.mix{background:var(--soft);border-radius:12px;padding:14px 16px;margin:12px 0 4px;font-size:15px}.mix b{font-weight:700}
 .synth{background:var(--soft);border-radius:14px;padding:18px 20px;margin:0 0 26px}
 .synth p{margin:4px 0}.synth p:first-child{font-weight:700}
 .swot{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
@@ -193,7 +194,6 @@ details.ap summary{cursor:pointer;font-weight:600;min-height:48px;display:flex;a
   <input id="addr" class="fld" placeholder="지번 주소 또는 좌표 (예: 서울특별시 종로구 관철동 1-1)" aria-label="지번 주소 또는 좌표" autocomplete="off">
   <button id="btnGeo" class="btn" type="button">위치 찾기</button>
   <select id="radius" class="fld" aria-label="분석 반경"><option value="300">반경 300m</option><option value="500">반경 500m</option><option value="1000" selected>반경 1km</option><option value="2000">반경 2km</option></select>
-  <select id="purpose" class="fld" aria-label="계획 용도"><option>주거</option><option>상업·업무</option><option>공공·문화시설</option><option>복지·의료시설</option><option>교육시설</option><option selected>복합개발</option><option>기타</option></select>
   <button id="btnRun" class="btn pri" type="button">분석 실행</button>
   <button id="btnPrint" class="btn" type="button">인쇄·PDF</button>
  </div>
@@ -267,22 +267,24 @@ details.ap summary{cursor:pointer;font-weight:600;min-height:48px;display:flex;a
  <p class="st2 noprint" id="vwStatus" role="status" aria-live="polite"></p>
  </div></div>
 
- <h2 id="ch2" class="L"><span class="no">Ⅱ</span>입지환경 분석</h2>
+ <h2 id="ch3" class="H"><span class="no">Ⅱ</span>인문사회환경 분석</h2>
+ <p class="lead">인구 구조, 교육과 문화, 복지와 의료, 역사와 장소성, 공공과 공동체를 봅니다.</p>
+ <div class="H"><div class="card sum" id="sum_H"><p class="ph">분석 실행 후 종합 점수가 표시됩니다.</p></div><div id="secs_H"></div></div>
+
+ <h2 id="ch2" class="L"><span class="no">Ⅲ</span>입지환경 분석</h2>
  <p class="lead">교통, 생활편의와 상권, 토지와 법규, 녹지와 환경을 봅니다.</p>
  <div class="L"><div class="card sum" id="sum_L"><p class="ph">분석 실행 후 종합 점수가 표시됩니다.</p></div><div id="secs_L"></div></div>
 
- <h2 id="chC" class="C"><span class="no">Ⅲ</span>상권 분석</h2>
+ <h2 id="chC" class="C"><span class="no">Ⅳ</span>상권 분석</h2>
  <p class="lead">거주·직장 인구, 점포와 업종 구성, 유동인구, 카드매출을 봅니다. 점포는 소상공인시장진흥공단 상가(상권)정보, 인구와 사업체는 SGIS 자료입니다.</p>
  <div class="C"><div class="card" id="sum_C"><p class="ph">분석 실행 후 상권 핵심 지표가 표시됩니다.</p></div><div id="secs_C"></div></div>
  <input id="csvIn" type="file" accept=".csv,text/csv" multiple hidden>
 
- <h2 id="ch3" class="H"><span class="no">Ⅳ</span>인문사회환경 분석</h2>
- <p class="lead">인구 구조, 교육과 문화, 복지와 의료, 역사와 장소성, 공공과 공동체를 봅니다.</p>
- <div class="H"><div class="card sum" id="sum_H"><p class="ph">분석 실행 후 종합 점수가 표시됩니다.</p></div><div id="secs_H"></div></div>
-
  <h2 id="ch4"><span class="no">Ⅴ</span>종합 분석</h2>
  <div id="kpis"></div>
  <div class="synth" id="synth"><p class="ph">분석 실행 후 종합 진단이 표시됩니다.</p></div>
+ <h3 id="ch4u">개발 용도 제안</h3>
+ <div id="useRec"><p class="ph">분석 실행 후 대상지에 맞는 개발 용도를 제안합니다.</p></div>
  <h3>SWOT <button id="btnSwot" type="button" class="btn noprint" style="font-size:13px;min-height:36px;padding:4px 12px">시사점으로 다시 채우기</button></h3>
  <div class="swot">
   <div><label for="sw_S"><span class="q S">S</span>강점</label><textarea id="sw_S"></textarea></div>
@@ -361,7 +363,7 @@ const secHTML=(s,i)=>`<section class="sub" id="sec_${s.k}"><h3><span><span class
 $('secs_L').innerHTML=SEC.filter(s=>s.k[0]==='L').map((s,i)=>secHTML(s,i+1)).join('');
 $('secs_H').innerHTML=SEC.filter(s=>s.k[0]==='H').map((s,i)=>secHTML(s,i+1)).join('');
 $('secs_C').innerHTML=SEC.filter(s=>s.k[0]==='C').map((s,i)=>secHTML(s,i+1)).join('');
-$('toc').innerHTML=[['ch1','Ⅰ 대상지 개요'],['ch2','Ⅱ 입지환경 분석'],...SEC.filter(s=>s.k[0]==='L').map(s=>['sec_'+s.k,s.t,1]),['chC','Ⅲ 상권 분석'],...SEC.filter(s=>s.k[0]==='C').map(s=>['sec_'+s.k,s.t,1]),['ch3','Ⅳ 인문사회환경 분석'],...SEC.filter(s=>s.k[0]==='H').map(s=>['sec_'+s.k,s.t,1]),['ch4','Ⅴ 종합 분석'],['ap','부록']].map(([h,t,l])=>`<a href="#${h}" class="${l?'lv2':''}">${t}</a>`).join('');
+$('toc').innerHTML=[['ch1','Ⅰ 대상지 개요'],['ch3','Ⅱ 인문사회환경 분석'],...SEC.filter(s=>s.k[0]==='H').map(s=>['sec_'+s.k,s.t,1]),['ch2','Ⅲ 입지환경 분석'],...SEC.filter(s=>s.k[0]==='L').map(s=>['sec_'+s.k,s.t,1]),['chC','Ⅳ 상권 분석'],...SEC.filter(s=>s.k[0]==='C').map(s=>['sec_'+s.k,s.t,1]),['ch4','Ⅴ 종합 분석'],['ch4u','· 개발 용도 제안',1],['ap','부록']].map(([h,t,l])=>`<a href="#${h}" class="${l?'lv2':''}">${t}</a>`).join('');
 {const links=[...document.querySelectorAll('#toc a')],io=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){links.forEach(a=>a.classList.toggle('c',a.getAttribute('href')==='#'+e.target.id))}},{rootMargin:'-100px 0px -70% 0px'});
  links.forEach(a=>{const t=document.querySelector(a.getAttribute('href'));if(t)io.observe(t)})}
 
@@ -589,7 +591,7 @@ const fmtIn=id=>{const e=$(id);if(!e)return;const v=nz(e.value);if(v!=null&&e.va
 const fmtAll=()=>Object.keys(NUMF).forEach(fmtIn);
 const fmt=(x,dp=0)=>x==null?'—':(Math.round(x*10**dp)/10**dp).toLocaleString('ko-KR',{minimumFractionDigits:dp,maximumFractionDigits:dp});
 function showAddr(){$('ov_addr').textContent=S.addrText||'—';if(S.addrText)$('addr').value=S.addrText;$('cv_addr').textContent=S.addrText||'미지정';
- $('cv_scope').textContent=`반경 ${mt(+$('radius').value)} · ${$('purpose').value}`;
+ $('cv_scope').textContent=`반경 ${mt(+$('radius').value)}`;
  if(S.pt)$('coord').textContent=`${S.pt.lat.toFixed(6)}, ${S.pt.lng.toFixed(6)}`}
 
 let landSeq=0;
@@ -860,9 +862,8 @@ function process(data,lat,lng,R,reg){
 const num=id=>nz($(id).value);
 const nm=(it,id)=>it.name||CAT[id].n;
 function insights(r){
- const o=[],A=(q,k,t)=>o.push({q,k,t}),c=r.cat,P=$('purpose').value,R=r.R,zone=$('f_zone').value;
+ const o=[],A=(q,k,t)=>o.push({q,k,t}),c=r.cat,R=r.R,zone=$('f_zone').value;
  try{comInsights(A)}catch(e){console.warn(e)}
- const res=/주거/.test(P),com=/상업/.test(P),sens=/주거|교육|복지/.test(P);
  const rail=c.rail.near,rg=r.reg||{};
  if(rg.railN){const t=rg.railN,km=fmt(t.d/1000,1);if(t.d<=3000)A('S','L0',`광역 철도역(${t.name})이 직선 ${km}km로 가까워 도시 간 이동이 편리하다.`);else if(t.d>15000)A('W','L0',`가장 가까운 광역 철도역(${t.name})이 ${km}km 떨어져 도시 간 철도 접근성이 약하다.`);else A('N','L0',`광역 철도역(${t.name})까지 직선 ${km}km, 차량 약 ${drive(t.d)}분(추정)이다.`)}
  if(rg.ic?.[0]){const t=rg.ic[0];if(t.d<=3000)A('S','L0',`고속도로 IC(${t.name||'이름 없음'})가 ${fmt(t.d/1000,1)}km 안에 있어 광역 도로 진출입이 좋다.`);else if(t.d>10000)A('W','L0',`고속도로 IC까지 ${fmt(t.d/1000,1)}km로 광역 도로망 접근이 불리하다.`)}else if(rg.ok)A('W','L0','반경 15km 안에서 고속도로 IC를 찾지 못했다.');
@@ -875,25 +876,25 @@ function insights(r){
  const bus300=c.bus.items.filter(i=>i.d<=300).length;
  if(bus300>=4)A('S','L1',`300m 안 버스정류장 ${bus300}곳으로 버스 접근성이 좋다.`);else if(bus300===0)A('W','L1','300m 안에 버스정류장이 없다. 보행 연계 동선이나 셔틀이 필요할 수 있다.');
  const rd=r.roads[0];
- if(rd&&rd.d<=100){A('S','L1',`간선도로(${rd.name})와 ${mt(rd.d)} 거리로 차량 진출입과 가시성이 유리하다.`);if(sens)A('T','L4','간선도로 인접으로 소음·대기질 영향이 있다. 완충녹지·차음 계획이 필요하다.')}
+ if(rd&&rd.d<=100){A('S','L1',`간선도로(${rd.name})와 ${mt(rd.d)} 거리로 차량 진출입과 가시성이 유리하다.`);A('N','L4','간선도로 인접으로 소음·대기질 영향이 있다. 주거·교육·복지 용도를 넣는다면 완충녹지·차음 계획이 필요하다.')}
  else if(!rd||rd.d>500)A('W','L1',`간선도로까지 ${rd?mt(rd.d):'반경 밖'}로 차량 접근성이 약하다.`);
  const dl=c.daily.near;
  if(dl&&dl.d<=300)A('S','L2',`생활편의시설(${nm(dl,'daily')})이 ${mt(dl.d)} 안에 있어 일상 수요를 걸어서 해결할 수 있다.`);else A('W','L2',`가까운 생활편의시설이 ${dl?mt(dl.d):'반경 안에 없음'}으로 일상 편의가 부족하다.`);
  const comm=r.sL[3];
- if(comm>=70){A('S','L2',`음식·판매 시설 ${c.food.count+c.retail.count}곳이 밀집한 활성 상권이다.`);if(com)A('T','L2','동종 업종 경쟁이 치열하다. 업종 구성과 콘셉트 차별화가 필요하다.')}
- else if(comm<25){A('W','L2','상업 시설 밀도가 낮아 상권이 성숙하지 않았다.');if(com)A('O','L2','상권 선점 기회가 있으나 배후 수요(인구·유동)를 먼저 검증해야 한다.')}
- if(c.parking.count<2&&/상업|공공|복지|복합/.test(P))A('W','L2','주변 주차장이 거의 없어 방문 수요를 받으려면 자체 주차 확보가 필요하다.');
+ if(comm>=70){A('S','L2',`음식·판매 시설 ${c.food.count+c.retail.count}곳이 밀집한 활성 상권이다.`);A('N','L2','상업 시설을 넣는다면 동종 업종 경쟁이 치열하므로 업종 구성과 콘셉트 차별화가 필요하다.')}
+ else if(comm<25){A('W','L2','상업 시설 밀도가 낮아 상권이 성숙하지 않았다.');A('O','L2','상권 선점 기회가 있으나 배후 수요(인구·유동)를 먼저 검증해야 한다.')}
+ if(c.parking.count<2)A('W','L2','주변 주차장이 거의 없어 방문 수요를 받으려면 자체 주차 확보가 필요하다.');
  const gr=c.green.near;
  if(gr&&gr.d<=300)A('S','L4',`공원·여가시설(${nm(gr,'green')})이 ${mt(gr.d)} 거리로 쾌적성이 좋다.`);
  else{A('W','L4',`가까운 공원·여가시설이 ${gr?mt(gr.d):'반경 안에 없음'}으로 녹지가 부족하다.`);A('O','L4','녹지가 부족한 만큼 공개공지·옥상정원·포켓공원을 넣으면 지역 기여와 차별화가 함께 된다.')}
  if(c.nuis.count){const names=[...new Set(c.nuis.items.slice(0,4).map(i=>i.name||(i.t.landuse?LU[i.t.landuse]||i.t.landuse:CAT.nuis.n)))].join(', ');A('T','L4',`기피·위험 시설 ${c.nuis.count}곳(${names}, 최근접 ${mt(c.nuis.near.d)})이 있어 경관·민원·심리적 영향을 검토해야 한다.`)}
  if(r.mix>=0.7)A('S','L4',`기능 혼합도 ${Math.round(r.mix*100)}점으로 여러 기능이 섞인 복합 생활권이다.`);else if(r.mix<=0.4)A('W','L4',`기능 혼합도 ${Math.round(r.mix*100)}점으로 단일 기능에 치우쳐 있다.`);
- if(r.lu.industrial&&res)A('T','L4','반경 안에 공업 용지가 있어 주거 쾌적성 저하와 민원 가능성이 있다.');
+ if(r.lu.industrial)A('T','L4','반경 안에 공업 용지가 있어 주거 쾌적성 저하와 민원 가능성이 있다.');
  if(zone){
-  if(/전용주거|일반주거/.test(zone)&&com)A('T','L3',`용도지역(${zone})에서는 상업·업무 용도와 규모가 제한될 수 있다. 허용 용도를 확인해야 한다.`);
+  if(/전용주거|일반주거/.test(zone))A('N','L3',`용도지역(${zone})에서는 상업·업무 용도와 규모가 제한될 수 있다. 허용 용도를 확인해야 한다.`);
   if(/녹지|관리|농림|보전/.test(zone))A('T','L3',`용도지역(${zone})상 건폐율·용적률이 낮아 개발 밀도 제약이 크다.`);
-  if(/상업/.test(zone)&&res)A('T','L3',`용도지역(${zone})에서 주거 계획 시 일조·소음·사생활 분쟁에 대비해야 한다.`);
-  if(/준주거|상업/.test(zone)&&com)A('S','L3',`용도지역(${zone})상 상업·업무 용도 허용 폭이 넓다.`);
+  if(/상업/.test(zone))A('N','L3',`용도지역(${zone})에서 주거를 넣는다면 일조·소음·사생활 분쟁에 대비해야 한다.`);
+  if(/준주거|상업/.test(zone))A('S','L3',`용도지역(${zone})상 상업·업무 용도 허용 폭이 넓다.`);
  }
  const road=$('f_road').value,ter=$('f_terrain').value;
  if(/맹지/.test(road))A('W','L3','도로에 접하지 않은 맹지다. 진입도로 확보 없이는 건축 허가가 어렵다.');
@@ -926,11 +927,11 @@ function insights(r){
  if(single!=null&&single>=35)A('O','H1',`1인가구 ${single}%로 소형 주거, 공유 공간, 생활 SOC 수요가 크다.`+(sg?.single!=null&&single-sg.single>=5?` ${gn} 평균보다 ${r1(single-sg.single)}%p 높다.`:''));
  if(chg!=null){if(chg<=-5)A('T','H1',`5년 인구증감률 ${chg}%로 인구가 줄고 있다. 수요 축소와 공동화가 우려된다.`);else if(chg>=5)A('O','H1',`5년 인구증감률 +${chg}%로 인구가 늘고 있다.`)}
  if(age!=null&&age<=40)A('O','H1',`평균연령 ${age}세의 젊은 인구층이다. 문화·여가·창업 공간 수요가 있다.`);
- if(worker!=null&&pop){const k=worker/pop;if(k>=1)A('S','L2',`종사자 ${fmt(worker)}명이 거주 인구(${fmt(pop)}명)보다 많은 업무·상업 중심지다. 주간 인구 수요가 두텁다.`);else if(k<0.2&&/상업|복합/.test(P))A('W','L2',`종사자가 거주 인구의 ${Math.round(k*100)}% 수준이라 주간 인구가 적다.`)}
+ if(worker!=null&&pop){const k=worker/pop;if(k>=1)A('S','L2',`종사자 ${fmt(worker)}명이 거주 인구(${fmt(pop)}명)보다 많은 업무·상업 중심지다. 주간 인구 수요가 두텁다.`);else if(k<0.2)A('N','L2',`종사자가 거주 인구의 ${Math.round(k*100)}% 수준이라 주간 인구가 적다.`)}
  if(dens!=null){if(dens>=20000)A('S','L2',`인구밀도 ${fmt(dens)}명/㎢로 배후 수요가 두텁다.`);else if(dens<2000)A('W','L2',`인구밀도 ${fmt(dens)}명/㎢로 배후 수요가 얇다.`)}
  if(old==null&&young==null&&single==null&&chg==null)A('N','H1','인구 지표가 비어 있다. SGIS 불러오기를 누르거나 직접 입력하면 인구 구조 시사점이 추가된다.');
  const sch=c.edu.items.find(i=>/^(school|kindergarten)$/.test(i.t.amenity));
- if(sch&&sch.d<=200){if(com)A('T','H2',`학교(${nm(sch,'edu')})가 ${mt(sch.d)} 거리로 교육환경보호구역(학교 경계 200m)에 들 수 있다.`);else A('S','H2',`학교(${nm(sch,'edu')})가 ${mt(sch.d)} 거리로 통학 여건이 좋다.`)}
+ if(sch&&sch.d<=200){A('S','H2',`학교(${nm(sch,'edu')})가 ${mt(sch.d)} 거리로 통학 여건이 좋다.`);A('T','H2',`교육환경보호구역(학교 경계 200m)에 들 수 있어 유흥·숙박 등 일부 용도가 제한된다.`)}
  if(r.sH[0]>=60)A('S','H2',`교육시설 ${c.edu.count}곳으로 교육 기반이 좋아 학령기 가구를 끌어들이기 쉽다.`);else if(r.sH[0]<=20)A('W','H2','교육시설이 부족해 자녀가 있는 가구의 정주 매력이 약하다.');
  if(c.culture.count===0)A('O','H2','문화·예술 시설이 비어 있다. 문화 프로그램이나 커뮤니티 공간을 넣으면 지역 수요를 흡수할 수 있다.');else if(c.culture.count>=3)A('S','H2',`문화·예술 시설 ${c.culture.count}곳으로 문화 향유 기반이 갖춰져 있다.`);
  if(!c.health.count)A('W','H3','반경 안에 의료시설이 없다.');else if(c.health.near.d>800)A('W','H3',`가까운 의료시설이 ${mt(c.health.near.d)} 거리로 의료 접근성이 떨어진다.`);else if(c.health.count>=10)A('S','H3',`의료시설 ${c.health.count}곳으로 의료 접근성이 좋다.`);
@@ -944,8 +945,43 @@ function insights(r){
  if(c.culture.items.some(i=>/community_centre|social_centre/.test(i.t.amenity)))A('S','H5','주민센터·커뮤니티 시설이 있어 주민 참여 기반이 있다.');
  return o;
 }
+/* ---------- 개발 용도 제안 (규칙 기반) ----------
+ 각 용도마다 관련 지표(0~100)를 가중 평균하고 용도지역·입지 조건으로 가감한다. 계획 용도 선택과 무관하게 같은 점수를 쓴다. */
+function useRec(r){if(!r)return[];const sL=r.sL,sH=r.sH,zone=$('f_zone').value||'',a=comAgg(),st=S.stats;
+ const old=num('f_old'),young=num('f_young'),single=num('f_single'),chg=num('f_chg'),pop=st?.dong?.pop??num('f_pop'),worker=st?.biz?.dong?.w??num('f_worker');
+ const isRes=/주거/.test(zone)&&!/준주거/.test(zone),isQ=/준주거/.test(zone),isCom=/상업/.test(zone),isInd=/공업/.test(zone),isGr=/녹지|관리|농림|자연환경/.test(zone),excl=/전용주거/.test(zone);
+ const cl=v=>v==null||isNaN(v)?null:Math.max(0,Math.min(100,v));
+ const stN=(S.sx?.stations||[]).filter(x=>!x.none&&x.d<=700).sort((x,y)=>x.d-y.d)[0],stV=stN?cl((stN.dayOn+stN.dayOff)/600):cl(sL[0]);
+ const flR=S.flow?.site&&S.flow.roads?.[0]?cl(S.flow.site.slice(6,24).reduce((x,y)=>x+y,0)/18/S.flow.roads[0].avg*100):null;
+ const dens=a?cl(a.dens*2):cl(sL[3]),jh=worker!=null&&pop?cl(worker/pop*25):null,sales=S.seoul?.sales?.yoy,rd=r.roads[0],sch=r.cat.edu.items.find(i=>/^(school|kindergarten)$/.test(i.t.amenity)),eve=(S.sx?.stations||[]).some(x=>!x.none&&x.d<=900&&/저녁/.test(stType(x)));
+ const U=[
+  {name:'주거',form:'공동주택·오피스텔, 저층부 근린생활',f:[['녹지·쾌적',sL[4],.25],['교육 여건',sH[0],.2],['생활편의',sL[2],.2],['대중교통(협역)',sL[0],.15],['공동체·여가',sH[5],.1],['인구 증가',chg!=null?cl(50+chg*5):null,.1]],
+   adj:[['주거지역',isRes?12:0],['준주거지역',isQ?6:0],['상업지역(주상복합 전제)',isCom?-4:0],['공업지역',isInd?-25:0],['반경 안 공업 용지',r.lu.industrial?-8:0],['간선도로 100m 안(소음)',rd&&rd.d<=100?-5:0],['상가 과밀(㏊당 60곳 이상)',a&&a.dens>=60?-6:0]]},
+  {name:'상업·판매',form:'근린상업·리테일·F&B',f:[['상업 활력',sL[3],.25],['점포 밀도',dens,.2],['대중교통(협역)',sL[0],.15],['역 승하차 규모',stV,.15],['대상지 앞 생활인구',flR,.15],['기능 혼합',sL[5],.1]],
+   adj:[['상업지역',isCom?12:0],['준주거지역',isQ?5:0],['전용주거지역',excl?-25:0],['녹지·관리지역',isGr?-15:0],['매출 전년 대비 증가',sales!=null&&sales>=5?5:0],['매출 전년 대비 감소',sales!=null&&sales<=-10?-5:0],['학교 200m 안(교육환경보호구역)',sch&&sch.d<=200?-4:0]]},
+  {name:'업무',form:'오피스·지식산업·공유오피스',f:[['광역 접근',sL[1],.3],['대중교통(협역)',sL[0],.25],['직주 비율(종사자/거주)',jh,.25],['역 승하차 규모',stV,.2]],
+   adj:[['상업지역',isCom?12:0],['준주거지역',isQ?5:0],['주거지역',isRes?-15:0],['녹지·관리지역',isGr?-15:0]]},
+  {name:'공공·문화',form:'문화센터·도서관·전시·커뮤니티 시설',f:[['문화 시설 부족(공급 여지)',cl(100-sH[1]),.3],['역사·장소성',sH[3],.2],['대중교통(협역)',sL[0],.2],['배후 인구',pop!=null?cl(pop/300):null,.15],['공동체 시설 부족',cl(100-sH[5]),.15]],
+   adj:[['역사 유산 인접(장소성 활용)',r.cat.heritage.near&&r.cat.heritage.near.d<=300?5:0]]},
+  {name:'복지·의료',form:'노인·돌봄·생활의료 시설',f:[['고령인구 비율',old!=null?cl(old*3.2):null,.3],['복지·의료 시설 부족',cl(100-sH[2]),.3],['1인가구 비율',single!=null?cl(single*1.4):null,.15],['대중교통(협역)',sL[0],.15],['생활편의',sL[2],.1]],
+   adj:[['주거지역',isRes?5:0],['간선도로 100m 안(소음)',rd&&rd.d<=100?-3:0]]},
+  {name:'교육',form:'학원·교육·연구 시설',f:[['유소년 비율',young!=null?cl(young*6):null,.3],['교육 시설 집적',sH[0],.25],['대중교통(협역)',sL[0],.2],['생활편의',sL[2],.1],['녹지·쾌적',sL[4],.15]],
+   adj:[['저녁 하차형 역 인접(학원가 패턴)',eve?8:0],['공업지역',isInd?-15:0]]}];
+ return U.map(u=>{const f=u.f.filter(x=>x[1]!=null),w=f.reduce((t,x)=>t+x[2],0)||1,base=f.reduce((t,x)=>t+x[1]*x[2],0)/w,adj=u.adj.filter(x=>x[1]);
+  const score=Math.round(Math.max(0,Math.min(100,base+adj.reduce((t,x)=>t+x[1],0))));
+  const pos=f.slice().sort((x,y)=>y[2]*(y[1]-50)-x[2]*(x[1]-50)).filter(x=>x[1]>=55).slice(0,3).map(x=>`${x[0]} ${Math.round(x[1])}점`);
+  const neg=f.filter(x=>x[1]<35).sort((x,y)=>x[1]-y[1]).slice(0,1).map(x=>`${x[0]} ${Math.round(x[1])}점(약함)`);
+  return{name:u.name,form:u.form,score,why:[...pos,...adj.map(x=>`${x[0]} ${x[1]>0?'+':''}${x[1]}`),...neg].slice(0,5),neg}}).sort((x,y)=>y.score-x.score)}
+function useMix(u){if(!u.length)return '';const t=u[0],n=u[1],com=u.find(x=>x.name==='상업·판매');
+ if(n&&t.score-n.score<=12){const pod=[t,n].find(x=>x.name==='상업·판매')||(com&&com.score>=55?com:null),up=[t,n].filter(x=>x!==pod);
+  return pod?`저층부 ${pod.name} + 상부 ${up.map(x=>x.name).join('·')}의 수직 복합`:`${t.name} 중심에 ${n.name} 기능을 더한 복합 개발`}
+ return `${t.name} 단일 용도 중심`+(com&&com!==t&&com.score>=55?`, 가로에 면한 저층부는 상업·판매로 활성화`:'')}
+function useHTML(r){const u=useRec(r);if(!u.length)return '';
+ return fig('용도별 적합도 (0~100점)',hbar1(u.map(x=>[x.name,x.score]),v=>v+'점',CH))+
+  `<div class="uses">${u.slice(0,3).map((x,i)=>`<div class="use${i?'':' top'}"><h4><span>${i+1}. ${esc(x.name)}</span><b>${x.score}</b></h4><p class="form">${esc(x.form)}</p><ul>${x.why.map(w=>`<li class="${/약함|-\d/.test(w)?'neg':''}">${esc(w)}</li>`).join('')}</ul></div>`).join('')}</div>`+
+  `<p class="mix"><b>권장 구성</b> · ${esc(useMix(u))}</p><p class="src">관련 지표의 가중 평균에 용도지역·입지 조건을 더하고 뺀 규칙 기반 점수입니다. 허용 용도·건축 규모(용도지역·지구단위계획)와 시장성·사업성은 별도로 검토해야 합니다.</p>`}
 function synth(r){
- const h=r.avgH,l=r.avgL,out=[`입지환경 ${l}점, 인문사회환경 ${h}점 — 반경 ${mt(r.R)}, 계획 용도 ${$('purpose').value}`];
+ const h=r.avgH,l=r.avgL,out=[`인문사회환경 ${h}점, 입지환경 ${l}점 — 반경 ${mt(r.R)}`],ur=useRec(r);if(ur.length)out.push(`가장 적합한 개발 용도는 ${ur[0].name}(${ur[0].score}점)로 나왔다.`+(ur[1]&&ur[0].score-ur[1].score<=12?` 2순위 ${ur[1].name}(${ur[1].score}점)도 점수 차가 작아 복합 구성을 검토할 만하다. 권장 구성: ${useMix(ur)}.`:''));
  if(l>=55&&h>=55)out.push('성숙한 생활권이다. 기반은 충분하므로 경쟁 시설과 다르게 만드는 것이 관건이다.');
  else if(l>=55)out.push('접근성과 상업 기반은 좋지만 사회·문화 기반이 약하다. 공공기여를 문화·복지·커뮤니티 시설로 돌리면 지역 수용성과 사업성을 함께 높일 수 있다.');
  else if(h>=55)out.push('지역 정체성과 공동체 자산은 풍부하지만 물리적 접근성이 약하다. 보행·대중교통 연계를 개선하고 장소성을 살린 기획이 맞다.');
@@ -1246,9 +1282,9 @@ function comSec(k){const a=comAgg(),c=S.com,st=S.stats,b=st?.biz;
   return kv([['사업체 · 종사자',`${fmt(b.dong.c)}곳 · ${fmt(b.dong.w)}명 (사업체당 ${fmt(b.dong.w/b.dong.c,1)}명)`],[`${nB} 전체`,b.sgg?`${fmt(b.sgg.c)}곳 · ${fmt(b.sgg.w)}명`:'—'],['직주비 (종사자 ÷ 거주인구)',res?`${fmt(b.dong.w/res,2)} ${b.dong.w/res>=1?'· 낮 인구가 더 많은 업무·상업 중심지':'· 거주 중심'}`:'—']])+
    `<div class="charts">${rows.length?fig('산업별 사업체 비중 · %',chartKey(nA,b.sgg?nB:null)+hbarPairs(rows,'%',1,nA,nB)):''}${rw.length?fig('산업별 종사자 비중 · %',chartKey(nA,b.sgg?nB:null)+hbarPairs(rw,'%',1,nA,nB)):''}</div><p class="src">국가데이터처 SGIS 전국사업체조사 ${b.year}년 · 산업 대분류(KSIC) 기준</p>`}
  return ''}
-function comInsights(A){const a=comAgg(),c=S.com,P=$('purpose').value,com=/상업/.test(P),st=S.stats,b=st?.biz;
- if(a){if(a.dens>=40)A(com?'S':'O','C1',`반경 안 점포가 ㏊당 ${fmt(a.dens,1)}곳으로 상권이 활발하다. 집객력은 높지만 임대료와 경쟁 수준도 높다.`);
-  else if(a.dens<5)A(com?'W':'N','C1',`반경 안 점포가 ㏊당 ${fmt(a.dens,1)}곳으로 상권 기반이 약하다. 상업 기능은 자체 집객 계획이 필요하다.`);
+function comInsights(A){const a=comAgg(),c=S.com,st=S.stats,b=st?.biz;
+ if(a){if(a.dens>=40)A('S','C1',`반경 안 점포가 ㏊당 ${fmt(a.dens,1)}곳으로 상권이 활발하다. 집객력은 높지만 임대료와 경쟁 수준도 높다.`);
+  else if(a.dens<5)A('W','C1',`반경 안 점포가 ㏊당 ${fmt(a.dens,1)}곳으로 상권 기반이 약하다. 상업 기능은 자체 집객 계획이 필요하다.`);
   if(c.zones?.length){const z=c.zones[0];A('S','C1',`지정 주요 상권 '${z.name}'의 중심이 ${mt(z.d)} 거리에 있다.`)}else if(c&&!c.zErr)A('N','C1','반경 안에 소상공인시장진흥공단 지정 주요 상권이 없다.');
   if(a.foodShare>=40)A('T','C2',`음식 업종이 점포의 ${fmt(a.foodShare,1)}%로 과밀하다. 신규 음식점은 경쟁이 심하므로 차별화나 비음식 업종을 검토한다.`);
   else if(a.foodShare<15&&a.n>50)A('O','C2',`음식 업종 비중이 ${fmt(a.foodShare,1)}%로 낮아 식음 수요를 흡수할 여지가 있다.`);
@@ -1348,9 +1384,10 @@ function renderAll(){
   $('d_'+s.k).innerHTML=secData(s.k,r);
   const li=S.ins.filter(i=>i.k===s.k);$('i_'+s.k).innerHTML=li.length?li.map(i=>`<li><span class="q ${i.q}" title="${Q[i.q]}">${i.q}</span><span>${esc(i.t)}</span></li>`).join(''):'<li class="ph">특이 사항 없음</li>'}
  const rail=r.cat.rail.near;
- $('kpis').innerHTML=`<div class="kpis"><div class="l"><b>${r.avgL}</b><span>입지환경 종합</span></div><div class="h"><b>${r.avgH}</b><span>인문사회환경 종합</span></div><div><b>${rail?mt(rail.d):'—'}</b><span>최근접 철도역</span></div><div><b>${$('f_old').value?$('f_old').value+'%':'—'}</b><span>고령인구 비율</span></div><div class="c"><b>${S.com?.tot!=null?fmt(S.com.tot):'—'}</b><span>반경 안 점포</span></div><div><b>${r.items.length}</b><span>반경 안 분석 시설</span></div></div>`;
+ $('kpis').innerHTML=`<div class="kpis"><div class="h"><b>${r.avgH}</b><span>인문사회환경 종합</span></div><div class="l"><b>${r.avgL}</b><span>입지환경 종합</span></div><div><b>${rail?mt(rail.d):'—'}</b><span>최근접 철도역</span></div><div><b>${$('f_old').value?$('f_old').value+'%':'—'}</b><span>고령인구 비율</span></div><div class="c"><b>${S.com?.tot!=null?fmt(S.com.tot):'—'}</b><span>반경 안 점포</span></div><div><b>${r.items.length}</b><span>반경 안 분석 시설</span></div></div>`;
  renderStoreKey();
  try{regMapInit()}catch(e){console.warn(e);if($('regMap')){$('regMap').hidden=true;$('regFb').hidden=false}}
+ $('useRec').innerHTML=useHTML(r);
  $('synth').innerHTML=synth(r).map(s=>`<p>${esc(s)}</p>`).join('');
  fillSwot(false);renderMap();renderFacil();
 }
@@ -1390,11 +1427,11 @@ async function run(){
 const v=id=>$(id).value.trim();
 function report(){const r=S.res,o=[],P=s=>o.push(s);
  P('# Site & Socio-Cultural Environment Analysis');P('');P(`- 대상지: ${S.addrText||'-'}`);if(S.pt)P(`- 좌표: ${S.pt.lat.toFixed(6)}, ${S.pt.lng.toFixed(6)}`);
- P(`- 분석 범위: 반경 ${mt(+$('radius').value)} / 계획 용도 ${$('purpose').value}`);P('');
+ P(`- 분석 범위: 반경 ${mt(+$('radius').value)}`);P('');
  P('## Ⅰ. 대상지 개요');P('| 항목 | 내용 |');P('|---|---|');
  [['PNU',$('ov_pnu').textContent],['지목',v('f_jimok')],['면적(㎡)',v('f_area')],['용도지역',v('f_zone')],['개별공시지가(원/㎡)',v('f_price')],['이용 상황',v('f_use')],['도로 접면',v('f_road')],['지형',v('f_terrain')]].forEach(([a,b])=>P(`| ${a} | ${b||'-'} |`));P('');
  const T=document.createElement('div');
- for(const[g,title,ax,lab]of[['L','Ⅱ. 입지환경 분석',r?.sL,AX_L],['C','Ⅲ. 상권 분석',null,null],['H','Ⅳ. 인문사회환경 분석',r?.sH,AX_H]]){
+ for(const[g,title,ax,lab]of[['H','Ⅱ. 인문사회환경 분석',r?.sH,AX_H],['L','Ⅲ. 입지환경 분석',r?.sL,AX_L],['C','Ⅳ. 상권 분석',null,null]]){
   P('## '+title);if(r&&g==='C'){const a=comAgg();T.innerHTML=comKpis();T.querySelectorAll('.kpis>div').forEach(d=>P(`- ${d.querySelector('span').textContent}: ${d.querySelector('b').textContent}${d.querySelector('em')?' ('+d.querySelector('em').textContent+')':''}`));if(a){P(`- 대분류 구성: ${a.byL.slice(0,6).map(([n,v])=>`${n} ${pc(v,a.n)}`).join(', ')}`);if(S.com.zones?.length)P(`- 주요 상권: ${S.com.zones.slice(0,8).map(z=>`${z.name}(${z.d!=null?mt(z.d):'—'})`).join(', ')}`);P(`- 중분류 상위: ${a.byM.slice(0,8).map(([n,v])=>`${n} ${v}`).join(', ')}`)}
    if(S.flow?.roads?.length)P(`- 도로별 생활인구 상위(6~23시 평균): ${S.flow.roads.slice(0,5).map(o=>`${o.nm} ${fmt(o.avg)}명`).join(', ')} (${ymdTxt(S.sx.grid.ymd)} 격자 자료)`);
    (S.sx?.stations||[]).filter(x=>!x.none).forEach(x=>P(`- ${x.name}역(${x.lines.join('·')}, ${mt(x.d)}): 일평균 승차 ${fmt(x.dayOn)}명 · 하차 ${fmt(x.dayOff)}명, ${stType(x)}`));
@@ -1406,7 +1443,7 @@ function report(){const r=S.res,o=[],P=s=>o.push(s);
    if(r){T.innerHTML=secData(s.k,r);T.querySelectorAll('tbody tr').forEach(tr=>{const c=tr.children;if(c.length===2)P(`- ${c[0].textContent}: ${c[1].textContent}`)});
     (S.ins||[]).filter(x=>x.k===s.k).forEach(x=>P(`- (${x.q}) ${x.t}`))}
    if(v('op_'+s.k))P(`- 분석자 의견: ${v('op_'+s.k)}`);P('')})}
- P('## Ⅴ. 종합 분석');if(r){synth(r).forEach(s=>P('- '+s));P('')}
+ P('## Ⅴ. 종합 분석');if(r){synth(r).forEach(s=>P('- '+s));P('');P('### 개발 용도 제안 (규칙 기반 참고)');useRec(r).forEach((u,i)=>P(`${i+1}. ${u.name} ${u.score}점 — ${u.form}. 근거: ${u.why.join('; ')}`));const mx=useMix(useRec(r));if(mx)P(`- 권장 구성: ${mx}`);P('')}
  for(const[q,t]of[['S','강점'],['W','약점'],['O','기회'],['T','위협']]){P(`### ${q} ${t}`);P(v('sw_'+q)||'-');P('')}
  P('### 계획 방향 및 제언');P(v('strat')||'-');P('');P('---');P('자료: OpenStreetMap(Overpass API), VWorld, 국가데이터처 SGIS, 소상공인시장진흥공단 상가(상권)정보, 서울시 상권분석서비스(불러온 경우). 점수는 상대 비교 지표이며 법적 판단이나 감정평가를 대신하지 않는다.');return o.join('\n')}
 function dl(name,text,type){const b=new Blob([text],{type}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
@@ -1422,11 +1459,11 @@ function markKey(k,ok){KS[k]=ok;renderKeys()}
 function renderKeys(){const it=(lab,has,ok,src)=>`<i class="${!has?'':ok===false?'bad':'on'}">${lab} · ${!has?'키 없음':ok===false?'연결 실패':ok?'연결됨':'준비됨'}${has?` (${src})`:''}</i>`;
  $('keyState').innerHTML=it('VWorld',!!vwKey(),KS.vw,$('vwkey').value.trim()?'브라우저':CFG.__embedded?'내장':'config.js')+(nvKey()?it('네이버',true,KS.nv,$('nvkey').value.trim()?'브라우저':CFG.__embedded?'내장':'config.js'):'')+(!sgSec()?'<i>SGIS · 미사용 (인구 통계 직접 입력)</i>':it('SGIS',!!(sgKey()&&sgSec()),KS.sg,$('sgkey').value.trim()?'브라우저':CFG.__embedded?'내장':'config.js'))+it('상가정보',!!dgKey(),KS.dg,CFG.__embedded?'내장':'config.js');
  $('cfgNote').textContent=window.APP_CONFIG?`config.js 읽음 — VWorld ${CFG.vworldKey?'있음':'없음'}, 네이버 ${CFG.naverKeyId?'있음':'없음'}, SGIS ${CFG.sgisKey&&CFG.sgisSecret?'있음':CFG.sgisKey?'서비스 ID만 있음':'없음'}.`:'config.js가 없습니다. index.html과 같은 폴더에 두면 매번 넣지 않아도 됩니다.'}
-const FIELDS=['addr','radius','purpose','f_jimok','f_area','f_zone','f_price','f_use','f_road','f_terrain',...POPF.map(x=>x[0]),'sw_S','sw_W','sw_O','sw_T','strat',...SEC.map(s=>'op_'+s.k)];
+const FIELDS=['addr','radius','f_jimok','f_area','f_zone','f_price','f_use','f_road','f_terrain',...POPF.map(x=>x[0]),'sw_S','sw_W','sw_O','sw_T','strat',...SEC.map(s=>'op_'+s.k)];
 const snap=()=>({v:2,fields:Object.fromEntries(FIELDS.map(f=>[f,$(f).value])),pt:S.pt,addrText:S.addrText,autoSwot:S.autoSwot,stats:S.stats,land:S.land,seoul:S.seoul});
 function save(){try{localStorage.setItem(KEY,JSON.stringify(snap()));localStorage.setItem(KEY+'-keys',JSON.stringify([$('vwkey').value,$('sgkey').value,$('sgsec').value,$('nvkey').value]))}catch(e){}}
 function apply(d,runIt){if(!d)return;
- for(const f of FIELDS)if(d.fields?.[f]!=null)$(f).value=d.fields[f];
+ for(const f of FIELDS)if(d.fields?.[f]!=null&&$(f))$(f).value=d.fields[f];
  S.autoSwot=d.autoSwot||{};S.addrText=d.addrText||'';
  if(d.pt){const land=d.land,stats=d.stats;setPoint(d.pt.lat,d.pt.lng,false);
   if(land){landSeq++;S.land=land;$('ov_pnu').textContent=land.pnu||'—';$('btnVw').disabled=false;st2('vwStatus',`저장된 VWorld 토지 정보 (${land.at})`)}
@@ -1434,7 +1471,7 @@ function apply(d,runIt){if(!d)return;
   if(d.seoul)S.seoul=d.seoul;
   showAddr();fmtAll();if(runIt)run()}}
 let t0;document.addEventListener('input',e=>{if(e.target.id==='fileLoad')return;clearTimeout(t0);t0=setTimeout(save,400)});
-document.addEventListener('change',e=>{if(e.target.id in NUMF)fmtIn(e.target.id);if(S.res&&(/^f_/.test(e.target.id)||e.target.id==='purpose'))renderAll();if(e.target.id==='purpose')showAddr()});
+document.addEventListener('change',e=>{if(e.target.id in NUMF)fmtIn(e.target.id);if(S.res&&/^f_/.test(e.target.id))renderAll()});
 $('btnKeyClose').addEventListener('click',()=>{const before=JSON.stringify([vwKey(),nvKey()]);$('dlgKeys').close();KS.vw=KS.sg=KS.nv=null;renderKeys();save();if(JSON.stringify([vwKey(),nvKey()])!==before)status('지도 인증키가 바뀌었습니다. 페이지를 새로 고치면 지도에 적용됩니다.');if(S.pt&&!S.land&&vwKey())loadLand(false)});
 $('btnSave').addEventListener('click',()=>dl(fname('json'),JSON.stringify(snap(),null,1),'application/json'));
 $('btnLoad').addEventListener('click',()=>$('fileLoad').click());
