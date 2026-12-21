@@ -603,6 +603,7 @@ async function pickPoint(lat,lng){const q=++pickSeq;$('addr').value=`${lat.toFix
  if(!S.addrText)$('addr').value=`${lat.toFixed(6)}, ${lng.toFixed(6)}`;
  run()}
 function setPoint(lat,lng,reverse){
+ flowStop();
  S.pt={lat,lng};S.res=null;S.stats=null;S.land=null;S.com=null;S.seoul=null;S.seoulErr=null;S.sx=null;S.flow=null;S.walk=null;landSeq++;
  updateMap(true);
  $('ov_pnu').textContent='—';renderPopCompare();
@@ -1123,7 +1124,12 @@ function renderFlowBar(){const f=S.flow,e=$('flowBar');e.hidden=!f;if(!f)return;
 function setFlowHr(h){flowHr=(h+24)%24;renderFlowBar();if(mapReady)map.getSource('flow').setData(flowData())}
 $('flowHr').addEventListener('input',e=>{setFlowHr(+e.target.value)});
 $('flowBtn').addEventListener('click',()=>{flowOn=!flowOn;renderFlowBar();if(mapReady)map.getSource('flow').setData(flowData())});
-$('flowPlay').addEventListener('click',()=>{if(flowTimer){clearInterval(flowTimer);flowTimer=0;$('flowPlay').textContent='하루 재생';return}$('flowPlay').textContent='정지';flowOn=true;setFlowHr(6);flowTimer=setInterval(()=>{if(flowHr>=23){clearInterval(flowTimer);flowTimer=0;$('flowPlay').textContent='하루 재생';return}setFlowHr(flowHr+1)},700)});
+/* 하루 재생: 0시→23시를 반복 재생, 정지를 누르거나 대상지를 바꾸면 멈춤 */
+function flowStop(){if(flowTimer){clearInterval(flowTimer);flowTimer=0}$('flowPlay').textContent='하루 재생'}
+function flowPlayStart(){flowStop();if(!S.flow)return;$('flowPlay').textContent='정지';flowOn=true;setFlowHr(0);let hold=0;
+ flowTimer=setInterval(()=>{if(flowHr>=23){if(++hold<3)return;hold=0;setFlowHr(0);return}setFlowHr(flowHr+1)},700)}
+$('flowPlay').addEventListener('click',()=>{flowTimer?flowStop():flowPlayStart()});
+$('flowHr').addEventListener('pointerdown',flowStop);
 function cols2(labels,a,b,ca,cb,fmtv){const W=560,H=210,T=14,B=26,n=labels.length,bw=(W-20)/n,mx=Math.max(...a,...b,1)*1.1;
  let g=`<line x1="0" x2="${W}" y1="${H-B}" y2="${H-B}" class="ax"/>`;labels.forEach((l,i)=>{const x=10+i*bw,w=bw*.36;[[a[i],ca,'승차',0],[b[i],cb,'하차',1]].forEach(([v,c,nm,j])=>{const h=(H-T-B)*v/mx;g+=`<g><title>${esc(l)}시 ${nm} ${fmtv(v)}</title><rect x="${x+bw*.12+j*w}" y="${H-B-h}" width="${w-1}" height="${Math.max(h,.5)}" rx="1.5" fill="${c}"/></g>`});
   if(i%3===0)g+=`<text x="${x+bw/2}" y="${H-8}" text-anchor="middle" class="tl">${esc(l)}</text>`});
@@ -1375,7 +1381,7 @@ async function run(){
   S.walk=(d.elements||[]).filter(e=>e.type==='way'&&e.geometry&&e.geometry.length>1&&e.tags?.highway);
   S.res=process(d,lat,lng,R,processReg(rd,lat,lng));PG.set('calc',.6);S.res.hot=hotspot(S.res);try{S.flow=flowBuild();if(S.flow){heatOn=false;$('heatBtn').classList.remove('on');$('heatBtn').setAttribute('aria-pressed',false);$('heatKey').style.opacity=.4;if(mapReady)map.setLayoutProperty('heat','visibility','none')}}catch(e){console.warn(e)}renderAll();renderFlowBar();PG.finish(true);
   status((osmErr?`주변 시설(OSM) 조회 실패(${osmErr}) — 시설 점수는 비어 있고 나머지 자료로 분석했습니다 · `:'')+`분석 완료 · 시설 ${S.res.items.length}곳, 간선도로 ${S.res.roads.length}개`+(S.land?' · 토지 정보 반영':'')+(S.stats?` · 인구 통계 ${S.stats.year}년 반영`:'')+(S.com?.items?.length?` · 점포 ${fmt(S.com.items.length)}곳`:S.com?.err?` · 점포 조회 실패(${S.com.err})`:'')+(S.seoul?.sales||S.seoul?.flpop?` · 서울시 ${[S.seoul.sales&&'매출',S.seoul.flpop&&'유동인구'].filter(Boolean).join('·')} 반영`:''));
-  $('ch2').scrollIntoView();save()}
+  $('map').closest('.mapbox').scrollIntoView({block:'start'});if(S.flow)flowPlayStart();save()}
  catch(e){PG.finish(false,'주변 시설 조회 실패: '+e.message+'. 잠시 후 다시 시도하거나 반경을 줄여 보세요.')}
  finally{$('btnRun').disabled=false}
 }
