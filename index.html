@@ -52,10 +52,10 @@ dialog input{width:100%}
 .wrap{padding:20px clamp(12px,2vw,28px) 80px;display:grid;grid-template-columns:220px minmax(0,1fr);gap:clamp(16px,2vw,28px)}
 @media(max-width:1060px){.wrap{grid-template-columns:minmax(0,1fr)}.side{display:none}}
 @media(max-width:700px){.bar{position:static}.brand{flex:1 1 100%}.wrap{padding:12px 10px 60px}.paper{border-radius:14px}}
-.side nav{position:sticky;top:96px;display:grid;gap:2px;font-size:14px}
+.side nav{position:sticky;top:118px;display:grid;gap:2px;font-size:14px}
 .side a{text-decoration:none;color:var(--mut);padding:6px 10px;border-radius:8px}.side a:hover{background:var(--paper);color:var(--ink)}
 .side a.c{color:var(--ink);font-weight:600}
-.side .lv2{padding-left:22px;font-size:13px}
+.side nav{gap:0!important}.side a{padding:3px 10px!important;line-height:1.35}.side a:not(.lv2){font-weight:700;color:var(--ink);margin-top:18px}.side a:not(.lv2):first-child{margin-top:0}.side a:not(.lv2)+.lv2{margin-top:4px}.side .lv2{padding-left:22px!important;font-size:13px}
 .paper{background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:clamp(20px,3vw,48px);min-width:0}
 /* cover */
 .cover{padding-bottom:28px;border-bottom:1px solid var(--line)}
@@ -233,7 +233,7 @@ details.ap summary{cursor:pointer;font-weight:600;min-height:48px;display:flex;a
   <iframe id="vw3d" title="브이월드 3D 지도" hidden></iframe>
   <div class="mapctl">
    <span class="seg" id="viewSeg"><button data-v="top" class="on">평면</button><button data-v="bird">버드아이뷰</button><button data-v="naver" hidden>네이버 지도</button><button data-v="vw3d" hidden>브이월드 3D</button></span>
-   <span class="seg" id="baseSeg"><button data-b="sat" class="on">항공사진</button><button data-b="hyb">항공+지명</button><button data-b="map">일반</button></span>
+   <span class="seg" id="baseSeg"><button data-b="map" class="on">일반</button><button data-b="sat">항공사진</button><button data-b="hyb">항공+지명</button></span>
    <span class="seg" id="nvSeg" hidden><button data-n="normal" class="on">일반</button><button data-n="hybrid">위성</button><button data-n="cad" class="on">지적편집도</button></span>
    <span class="seg" id="wmsSeg" hidden><button data-w="cadastral">지적도</button><button data-w="zoning">용도지역</button><button data-w="gb">개발제한</button></span>
    <span class="seg" id="heatSeg"><button id="heatBtn" class="on" aria-pressed="true">유동 추정</button><button id="storeBtn" aria-pressed="false">점포</button><button id="zoneBtn" class="on" aria-pressed="true">주요 상권</button></span>
@@ -377,7 +377,7 @@ function baseTiles(){const k=encodeURIComponent(vwKey());
  return{sat:['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'],hyb:['https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}'],base:['https://tile.openstreetmap.org/{z}/{x}/{y}.png'],vw:false}}
 const WMS={cadastral:['lp_pa_cbnd_bubun,lp_pa_cbnd_bonbun','lp_pa_cbnd_bubun_line,lp_pa_cbnd_bonbun_line',14],zoning:['lt_c_uq111','lt_c_uq111',10],gb:['lt_c_ud801','lt_c_ud801',8]};
 function wmsTiles(n){const[layers,styles]=WMS[n];const p=new URLSearchParams({SERVICE:'WMS',REQUEST:'GetMap',VERSION:'1.3.0',LAYERS:layers,STYLES:styles,CRS:'EPSG:900913',WIDTH:'256',HEIGHT:'256',FORMAT:'image/png',TRANSPARENT:'true',BGCOLOR:'0xFFFFFF',EXCEPTIONS:'text/xml',KEY:vwKey(),DOMAIN:vwDomain()});return['https://api.vworld.kr/req/wms?'+p+'&BBOX={bbox-epsg-3857}']}
-let map=null,mapReady=false,viewMode='top',baseMode='sat';
+let map=null,mapReady=false,viewMode='top',baseMode='map';
 if(MAP_OK){const T=baseTiles();
  map=new maplibregl.Map({container:'map',center:[126.978,37.5665],zoom:14.4,pitch:0,bearing:0,maxPitch:80,preserveDrawingBuffer:true,attributionControl:{compact:true},
   style:{version:8,sources:{
@@ -388,8 +388,8 @@ if(MAP_OK){const T=baseTiles();
    ...(vwKey()?{wms_cadastral:{type:'raster',tileSize:256,minzoom:WMS.cadastral[2],tiles:wmsTiles('cadastral')},wms_zoning:{type:'raster',tileSize:256,minzoom:WMS.zoning[2],tiles:wmsTiles('zoning')},wms_gb:{type:'raster',tileSize:256,minzoom:WMS.gb[2],tiles:wmsTiles('gb')}}:{}),
    omt:{type:'vector',url:'https://tiles.openfreemap.org/planet'}},
   layers:[{id:'bg',type:'background',paint:{'background-color':'#dfe3e8'}},
-   ...(T.vw?[{id:'osm_fb',type:'raster',source:'osm_fb',layout:{visibility:'none'}},{id:'sat_fb',type:'raster',source:'sat_fb'}]:[]),
-   {id:'osm',type:'raster',source:'osm',layout:{visibility:'none'}},{id:'sat',type:'raster',source:'sat'},{id:'hyb',type:'raster',source:'hyb',layout:{visibility:'none'}},
+   ...(T.vw?[{id:'osm_fb',type:'raster',source:'osm_fb'},{id:'sat_fb',type:'raster',source:'sat_fb',layout:{visibility:'none'}}]:[]),
+   {id:'osm',type:'raster',source:'osm'},{id:'sat',type:'raster',source:'sat',layout:{visibility:'none'}},{id:'hyb',type:'raster',source:'hyb',layout:{visibility:'none'}},
    ...(vwKey()?[{id:'wms_zoning',type:'raster',source:'wms_zoning',layout:{visibility:'none'},paint:{'raster-opacity':.55}},{id:'wms_gb',type:'raster',source:'wms_gb',layout:{visibility:'none'},paint:{'raster-opacity':.5}},{id:'wms_cadastral',type:'raster',source:'wms_cadastral',layout:{visibility:'none'},paint:{'raster-opacity':.9}}]:[]),
    {id:'bldg3d',type:'fill-extrusion',source:'omt','source-layer':'building',minzoom:13,paint:{'fill-extrusion-color':['interpolate',['linear'],['coalesce',['get','render_height'],10],0,'#e9edf2',60,'#c9d3df',200,'#9fb0c6'],'fill-extrusion-height':['coalesce',['get','render_height'],10],'fill-extrusion-base':['coalesce',['get','render_min_height'],0],'fill-extrusion-opacity':.55}}]}});
  map.addControl(new maplibregl.NavigationControl({visualizePitch:true}),'top-right');
