@@ -252,7 +252,7 @@
     <iframe id="vw3d" title="브이월드 3D 지도" style="position:absolute;inset:0;width:100%;height:100%;border:0;display:none;background:#0b1320"></iframe>
     <div class="mapctl">
       <span class="seg" id="viewSeg"><button data-v="naver" style="display:none">네이버 지도</button><button data-v="bird" class="on">버드아이뷰</button><button data-v="top">평면</button><button data-v="vw3d">브이월드 3D</button></span>
-      <span class="seg" id="baseSeg"><button data-b="sat" class="on">항공사진</button><button data-b="hyb">항공+지명</button><button data-b="map">일반</button></span>
+      <span class="seg" id="baseSeg"><button data-b="sat">항공사진</button><button data-b="hyb">항공+지명</button><button data-b="map" class="on">일반</button></span>
       <span class="seg" id="nvSeg" style="display:none"><button data-n="normal" class="on">일반</button><button data-n="hybrid">위성</button><button data-n="cad" class="on" title="지적편집도 (필지 경계·지번)">지적편집도</button></span>
       <button class="btn-ghost" id="orbitBtn">회전 ⟳</button>
       <button class="btn-ghost" id="flagBtn" title="유형별 최고가 거래 위치에 깃발 표시" style="background:var(--accent-weak)">최고가 깃발 ⚑</button>
@@ -473,7 +473,7 @@ try{ map = new maplibregl.Map({
     version:8,
     glyphs:'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf',
     sources:{
-      sat_fb:{type:'raster',tileSize:256,maxzoom:19,tiles:['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}']},
+      sat_fb:{type:'raster',tileSize:256,maxzoom:18,tiles:['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'],attribution:'Imagery © Esri'},
       osm_fb:{type:'raster',tileSize:256,maxzoom:19,tiles:['https://tile.openstreetmap.org/{z}/{x}/{y}.png']},
       sat:{type:'raster',tileSize:256,maxzoom:19,tiles:T0.sat,attribution:'© 브이월드(국토교통부) · 인증키 미입력 시 Imagery © Esri, © OpenStreetMap contributors'},
       hyb:{type:'raster',tileSize:256,maxzoom:19,tiles:T0.hyb},
@@ -634,33 +634,81 @@ $('#viewSeg').addEventListener('click',e=>{
   map.resize();
   map.easeTo(v==='bird'?{pitch:62,bearing:-25,duration:900}:{pitch:0,bearing:0,duration:900});
 });
-let baseMode='sat', openMode=false;   // openMode: 브이월드 타일 대신 오픈 지도(OSM·Esri)만 사용
+/* 바탕 지도: 기본은 벡터 지도(OpenFreeMap) — 기울인 버드아이뷰에서도 글자·도로가 깨지지 않음.
+   항공사진은 브이월드 타일이 실제로 내려오는지 먼저 확인한 뒤 사용하고, 아니면 Esri 항공사진 사용 */
+let baseMode='map', openMode=false, vwSatOK=false, VEC=[], VEC_LBL=[];
+function setVis(id,on){ if(map.getLayer&&map.getLayer(id)) map.setLayoutProperty(id,'visibility',on?'visible':'none'); }
 function applyBase(){
-  const b=baseMode, vw=!(T0.vw && openMode);   // 브이월드 키가 없으면 sat/osm 자체가 오픈 지도
-  map.setLayoutProperty('sat','visibility',vw&&b!=='map'?'visible':'none');
-  map.setLayoutProperty('hyb','visibility',b==='hyb'?'visible':'none');
-  map.setLayoutProperty('osm','visibility',vw&&b==='map'?'visible':'none');
-  if(T0.vw){ map.setLayoutProperty('sat_fb','visibility',b!=='map'?'visible':'none'); map.setLayoutProperty('osm_fb','visibility',b==='map'?'visible':'none'); }
+  const b=baseMode, vec=VEC.length>0, vw=T0.vw && !openMode && vwSatOK;
+  const sat=b!=='map';
+  // 항공사진: 브이월드(확인됨) 또는 Esri
+  if(T0.vw){ setVis('sat',sat&&vw); setVis('sat_fb',sat&&!vw); setVis('osm_fb',!sat&&!vec); setVis('osm',false); }
+  else { setVis('sat',sat); setVis('osm',!sat&&!vec); }
+  // 지명: 브이월드 하이브리드(확인됨) 또는 벡터 지명
+  setVis('hyb',b==='hyb'&&(vw||(!T0.vw&&!vec)));
+  VEC.forEach(id=>setVis(id,b==='map'||(b==='hyb'&&!vw&&VEC_LBL.includes(id))));
   map.setPaintProperty('bldg3d','fill-extrusion-opacity',b==='map'?0.85:0.5);
 }
+/* OpenFreeMap 'liberty' 벡터 스타일을 불러와 래스터 층 위, 주제도·3D 건물 아래에 끼워 넣음 */
+async function addVectorBase(){
+  try{
+    const st=await (await fetch('https://tiles.openfreemap.org/styles/liberty')).json();
+    const ko=['coalesce',['get','name:ko'],['get','name:nonlatin'],['get','name']];
+    // 글자 층은 3D 건물 위에 (건물에 가려 글자가 잘려 보이지 않도록), 분석 표시 층보다는 아래에
+    const ids=map.getStyle().layers.map(x=>x.id), after=ids[ids.indexOf('bldg3d')+1];
+    for(const L of st.layers){
+      if(L.type==='raster'||L.type==='fill-extrusion'||L.source!=='openmaptiles') continue;
+      if(/^(building|poi|airport|aerialway)/.test(L.id)) continue;   // 건물·상점 아이콘은 생략(화면 혼잡 방지)
+      const l=JSON.parse(JSON.stringify(L)); l.id='v_'+L.id; l.source='omt';
+      l.layout=l.layout||{}; l.layout.visibility='none';
+      if(l.layout['text-field']) l.layout['text-field']=ko;
+      if(l.type==='symbol'){ l.layout['text-pitch-alignment']=l.layout['symbol-placement']==='line'?'map':'viewport'; map.addLayer(l,after); }
+      else map.addLayer(l,'wms_zoning');
+      VEC.push(l.id);
+      if(l.type==='symbol'||/^(road|bridge|tunnel|highway)/.test(L.id)) VEC_LBL.push(l.id);
+    }
+    // 배경색을 벡터 지도와 맞춤
+    const bg=st.layers.find(x=>x.type==='background'); if(bg&&bg.paint) map.setPaintProperty('bg','background-color',bg.paint['background-color']);
+  }catch(e){ VEC=[]; VEC_LBL=[]; console.info('[안내] 벡터 지도를 불러오지 못해 래스터 지도로 표시합니다.',e&&e.message); }
+  applyBase();
+}
+/* 브이월드 항공사진 타일이 실제 이미지로 오는지 확인 (등록 도메인 외에서는 오류 이미지/응답이 옴) */
+function probeVworld(){
+  if(!T0.vw||openMode) return;
+  const z=16, lat=37.5257, lng=127.0523, n=2**z;
+  const x=Math.floor((lng+180)/360*n), y=Math.floor((1-Math.log(Math.tan(lat*Math.PI/180)+1/Math.cos(lat*Math.PI/180))/Math.PI)/2*n);
+  const img=new Image(); img.crossOrigin='anonymous';
+  const done=ok=>{ vwSatOK=ok; if(ok&&baseMode==='map'&&!userPickedBase){ baseMode='sat'; markBase(); } applyBase(); };
+  const t=setTimeout(()=>done(false),6000);
+  img.onload=()=>{ clearTimeout(t);
+    try{ const c=document.createElement('canvas'); c.width=c.height=32; const g=c.getContext('2d'); g.drawImage(img,0,0,32,32);
+      const d=g.getImageData(0,0,32,32).data; let mn=255,mx=0; for(let i=0;i<d.length;i+=4){ const v=(d[i]+d[i+1]+d[i+2])/3; mn=Math.min(mn,v); mx=Math.max(mx,v); }
+      done(img.naturalWidth===256 && mx-mn>40);   // 단색·문구 이미지면 실패로 봄
+    }catch(e){ done(false); } };
+  img.onerror=()=>{ clearTimeout(t); done(false); };
+  img.src=T0.sat[0].replace('{z}',z).replace('{y}',y).replace('{x}',x);
+}
+let userPickedBase=false;
+function markBase(){ [...$('#baseSeg').children].forEach(x=>x.classList.toggle('on',x.dataset.b===baseMode)); }
 /* 지도를 못 불러오면 오픈 지도(OpenStreetMap)로 전환 */
 function useOpenMap(reason){
   if(!openMode){ openMode=true; }
-  baseMode='map';
-  [...$('#baseSeg').children].forEach(x=>x.classList.toggle('on',x.dataset.b==='map'));
+  vwSatOK=false;
+  if(baseMode==='hyb') baseMode='map';
+  markBase();
   if(overlaysReady) applyBase();
   if(reason) setStatus(reason);
 }
 let vwTileErr=0;
 map.on('error',e=>{
   if(!T0.vw || openMode) return;
-  if(['sat','hyb','osm'].includes(e.sourceId) && ++vwTileErr>=4) useOpenMap('브이월드 지도를 불러오지 못해 오픈 지도(OpenStreetMap)로 표시합니다.');
+  if(['sat','hyb','osm'].includes(e.sourceId) && vwSatOK && ++vwTileErr>=4) useOpenMap('브이월드 지도를 불러오지 못해 오픈 지도(OpenStreetMap)로 표시합니다.');
 });
-map.once('style.load',()=>applyBase());
+map.once('style.load',()=>{ applyBase(); addVectorBase(); probeVworld(); });
 $('#baseSeg').addEventListener('click',e=>{
   const b=e.target.dataset.b; if(!b) return;
   [...e.currentTarget.children].forEach(x=>x.classList.toggle('on',x===e.target));
-  baseMode=b; applyBase();
+  baseMode=b; userPickedBase=true; applyBase();
 });
 $('#wmsSeg').addEventListener('click',e=>{
   const w=e.target.dataset.w; if(!w) return;
