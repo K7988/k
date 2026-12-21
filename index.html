@@ -133,6 +133,17 @@ svg.radar{width:100%;height:auto;display:block;max-width:380px;margin:0 auto}
 .L .bars s{background:var(--L)}.H .bars s{background:var(--H)}
 .l0{display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:24px;align-items:start}@media(max-width:900px){.l0{grid-template-columns:minmax(0,1fr)}}
 svg.hub{max-width:420px;margin:0 auto}
+@media(min-width:901px){.l0:has(.regmap){grid-template-columns:minmax(0,3fr) minmax(0,2fr)}}.rm.hide b{visibility:hidden}
+.regmap{height:clamp(380px,56vh,620px);border-radius:14px;overflow:hidden;border:1px solid var(--line);background:#eef0f2}
+.regkey{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--mut);margin:8px 0 0}.regkey span{display:inline-flex;align-items:center;gap:6px}
+.rm{display:flex;align-items:center;gap:5px;transform:translateY(-1px);pointer-events:auto;cursor:default}
+.rm i{flex:none;display:grid;place-items:center;font:700 10px/1 Pretendard,sans-serif;color:#fff;border:2px solid #fff;box-shadow:0 1px 4px #0005}
+.rm b{font:600 12px/1.25 "Pretendard Variable",Pretendard,sans-serif;color:#17181c;background:#fffffff0;padding:3px 7px;border-radius:6px;box-shadow:0 1px 4px #0003;white-space:nowrap}
+.rm b small{display:block;font-weight:500;color:#5b5c63;font-size:11px}
+.rm.hub i{width:12px;height:12px;border-radius:50%;background:#1d4fa8}
+.rm.fac i{width:20px;height:20px;border-radius:5px}
+.rm.site i{width:18px;height:18px;border-radius:50%;background:#ffd400;border:3px solid #111}
+@media print{.regmap{height:420px}}
 .charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,540px),1fr));gap:22px 32px;margin:6px 0 10px}
 .charts figure{margin:0;border:1px solid var(--line);border-radius:14px;padding:16px 18px}
 .charts figcaption{font-weight:700;font-size:15px;margin-bottom:4px}
@@ -406,7 +417,7 @@ if(MAP_OK){const T=baseTiles();
   map.addLayer({id:'subject',type:'circle',source:'subject',paint:{'circle-radius':10,'circle-color':'#ffd400','circle-stroke-color':'#111','circle-stroke-width':2.5}});
   map.on('click','pts',e=>{const f=e.features[0].properties;new maplibregl.Popup({offset:10,maxWidth:'260px'}).setLngLat(e.lngLat).setHTML(`<b>${esc(f.name||'(이름 없음)')}</b><br>${esc(f.label)} · ${esc(f.dist)}`).addTo(map)});
   map.on('mouseenter','pts',()=>map.getCanvas().style.cursor='pointer');map.on('mouseleave','pts',()=>map.getCanvas().style.cursor='');
-  map.on('click',e=>{if(map.queryRenderedFeatures(e.point,{layers:['pts','stations','trdar','flow',...(storeOn?['stores']:[])]}).length)return;setPoint(e.lngLat.lat,e.lngLat.lng,true)});
+  map.on('click',e=>{if(map.queryRenderedFeatures(e.point,{layers:['pts','stations','trdar','flow',...(storeOn?['stores']:[])]}).length)return;pickPoint(e.lngLat.lat,e.lngLat.lng)});
   mapReady=true;syncBld();updateMap(false)});
 }else $('map').innerHTML='<div class="mapmsg">지도 라이브러리(MapLibre)를 불러오지 못했습니다.<br>인터넷 연결 또는 unpkg.com · cdn.jsdelivr.net 차단 여부를 확인하세요.<br>분석 기능은 지도 없이도 동작합니다.</div>';
 function geoCircle(c,r){const o=[],R=6371008.8,la=c.lat*Math.PI/180,lo=c.lng*Math.PI/180,d=r/R;
@@ -500,7 +511,7 @@ function nvEnsure(){if(NV.map||!nvAvail())return;const c=S.pt||{lat:37.5665,lng:
  NV.map=new naver.maps.Map('nmap',{center:new naver.maps.LatLng(c.lat,c.lng),zoom:16,scaleControl:true,mapDataControl:false,zoomControl:true,zoomControlOptions:{position:naver.maps.Position.TOP_RIGHT}});
  NV.cad=new naver.maps.CadastralLayer();NV.cad.setMap(NV.map);
  NV.info=new naver.maps.InfoWindow({content:'',maxWidth:260,borderColor:'#ccc'});
- naver.maps.Event.addListener(NV.map,'click',e=>setPoint(e.coord.lat(),e.coord.lng(),true))}
+ naver.maps.Event.addListener(NV.map,'click',e=>pickPoint(e.coord.lat(),e.coord.lng()))}
 function nvRender(fly){if(!NV.map||!nvAvail())return;NV.ov.forEach(o=>o.setMap(null));NV.ov=[];const c=S.pt;if(!c)return;const LL=(a,b)=>new naver.maps.LatLng(a,b);
  NV.ov.push(new naver.maps.Circle({map:NV.map,center:LL(c.lat,c.lng),radius:+$('radius').value,fillColor:'#1d4fa8',fillOpacity:.07,strokeColor:'#1d4fa8',strokeWeight:2,strokeStyle:'shortdash'}));
  const gm=S.land?.geom;if(gm){const polys=gm.type==='MultiPolygon'?gm.coordinates:[gm.coordinates];polys.forEach(pl=>NV.ov.push(new naver.maps.Polygon({map:NV.map,paths:pl.map(ring=>ring.map(([x,y])=>LL(y,x))),fillColor:CL,fillOpacity:.3,strokeColor:CL,strokeWeight:2})))}
@@ -577,16 +588,25 @@ const NUMF={f_area:2,f_price:0,f_pop:0,f_dens:0,f_hh:0,f_worker:0};
 const fmtIn=id=>{const e=$(id);if(!e)return;const v=nz(e.value);if(v!=null&&e.value.trim()!=='')e.value=v.toLocaleString('ko-KR',{maximumFractionDigits:NUMF[id]})};
 const fmtAll=()=>Object.keys(NUMF).forEach(fmtIn);
 const fmt=(x,dp=0)=>x==null?'—':(Math.round(x*10**dp)/10**dp).toLocaleString('ko-KR',{minimumFractionDigits:dp,maximumFractionDigits:dp});
-function showAddr(){$('ov_addr').textContent=S.addrText||'—';$('cv_addr').textContent=S.addrText||'미지정';
+function showAddr(){$('ov_addr').textContent=S.addrText||'—';if(S.addrText)$('addr').value=S.addrText;$('cv_addr').textContent=S.addrText||'미지정';
  $('cv_scope').textContent=`반경 ${mt(+$('radius').value)} · ${$('purpose').value}`;
  if(S.pt)$('coord').textContent=`${S.pt.lat.toFixed(6)}, ${S.pt.lng.toFixed(6)}`}
 
 let landSeq=0;
+/* 지도에서 직접 고르면: 주소를 찾아 상단 주소 칸에 넣고, 토지 정보를 받은 뒤 분석을 바로 실행 */
+let pickSeq=0;const wait=ms=>new Promise(f=>setTimeout(f,ms));
+async function pickPoint(lat,lng){const q=++pickSeq;$('addr').value=`${lat.toFixed(6)}, ${lng.toFixed(6)} (주소 찾는 중…)`;
+ const lp=setPoint(lat,lng,true);status('지도에서 고른 지점으로 분석을 준비합니다…');
+ await Promise.race([Promise.all([lp?.catch?.(()=>{}),S.revP?.catch(()=>{})]),wait(8000)]);
+ while($('btnRun').disabled){await wait(300);if(q!==pickSeq)return}
+ if(q!==pickSeq||!S.pt||S.pt.lat!==lat||S.pt.lng!==lng)return;
+ if(!S.addrText)$('addr').value=`${lat.toFixed(6)}, ${lng.toFixed(6)}`;
+ run()}
 function setPoint(lat,lng,reverse){
  S.pt={lat,lng};S.res=null;S.stats=null;S.land=null;S.com=null;S.seoul=null;S.seoulErr=null;S.sx=null;S.flow=null;S.walk=null;landSeq++;
  updateMap(true);
  $('ov_pnu').textContent='—';renderPopCompare();
- if(reverse){S.addrText='';reverseGeo(lat,lng)}
+ if(reverse){S.addrText='';S.revP=reverseGeo(lat,lng)}else S.revP=null;
  showAddr();
  const own=!PG.on&&vwKey();if(own)PG.start('대상지 정보',[['land',1,'필지·토지 정보']]);
  status('대상지가 지정되었습니다. 분석 실행을 누르세요.');
@@ -750,6 +770,41 @@ function processReg(d,lat,lng){const o={train:[],term:[],ic:[],air:[],hall:[]};
  o.railN=o.train[0]&&(!nearHub('철도')||o.train[0].d<nearHub('철도').d)?o.train[0]:nearHub('철도');
  o.airN=o.air[0]&&(!nearHub('공항')||o.air[0].d<nearHub('공항').d)?o.air[0]:nearHub('공항');
  o.cbd=hs.find(x=>x.type==='도심'||x.type==='행정');o.ok=!!d;return o}
+let regMap=null,regB=null,regRO=null;
+const regPad=el=>el.clientWidth<600?{top:40,bottom:40,left:24,right:70}:{top:50,bottom:60,left:40,right:180};
+const REGF=[['railN','철','광역 철도역','#e0a800'],['ic','IC','고속도로 IC','#c4122f'],['term','T','시외·고속버스터미널','#ef7d22'],['airN','✈','공항','#6a4ce2'],['hall','청','관할 시청·구청','#4b5866']];
+function ringPoly(lat,lng,m){const c=[];for(let i=0;i<=72;i++){const a=i/72*2*Math.PI,dy=m*Math.cos(a)/111320,dx=m*Math.sin(a)/(111320*Math.cos(lat*Math.PI/180));c.push([lng+dx,lat+dy])}return c}
+function regMapInit(){if(regMap){regMap.remove();regMap=null}const el=$('regMap');const rg=S.res?.reg;if(!el||!rg?.hubs||!S.pt)return;
+ if(typeof maplibregl==='undefined'){el.hidden=true;$('regFb').hidden=false;return}
+ const T=baseTiles(),c=S.pt,pts=[[c.lng,c.lat]],fac=[];
+ for(const[k,ab,nm,col]of REGF){const v=Array.isArray(rg[k])?rg[k][0]:rg[k];if(v&&v.lat!=null&&v.d<=150000)fac.push({...v,ab,nm,col})}
+ const hubs=rg.hubs.filter(h=>!fac.some(f=>hav(f.lat,f.lng,h.lat,h.lng)<300));
+ hubs.forEach(h=>pts.push([h.lng,h.lat]));fac.forEach(f=>pts.push([f.lng,f.lat]));
+ const far=Math.max(...hubs.map(h=>h.d),...fac.map(f=>f.d),2000);const rings=[2000,5000,10000,20000,40000,80000].filter(m=>m<=far*1.05);
+ regMap=new maplibregl.Map({container:el,pitch:0,bearing:0,maxPitch:0,dragRotate:false,pitchWithRotate:false,touchPitch:false,preserveDrawingBuffer:true,attributionControl:{compact:true},
+  style:{version:8,sources:{
+   ...(T.vw?{osm_fb:{type:'raster',tileSize:256,maxzoom:19,tiles:['https://tile.openstreetmap.org/{z}/{x}/{y}.png'],attribution:'© OpenStreetMap'}}:{}),
+   base:{type:'raster',tileSize:256,maxzoom:19,tiles:T.base,attribution:T.vw?'© 브이월드(국토교통부)':'© OpenStreetMap'}},
+   layers:[{id:'bg',type:'background',paint:{'background-color':'#eef0f2'}},...(T.vw?[{id:'osm_fb',type:'raster',source:'osm_fb'}]:[]),{id:'base',type:'raster',source:'base',paint:{'raster-saturation':-.35}}]},
+  bounds:regB=pts.reduce((b,p)=>[[Math.min(b[0][0],p[0]),Math.min(b[0][1],p[1])],[Math.max(b[1][0],p[0]),Math.max(b[1][1],p[1])]],[[c.lng,c.lat],[c.lng,c.lat]]),fitBoundsOptions:{padding:regPad(el),maxZoom:13}});
+ regRO?.disconnect();let rw=el.clientWidth;regRO=new ResizeObserver(()=>{if(!regMap||Math.abs(el.clientWidth-rw)<40)return;rw=el.clientWidth;regMap.resize();regMap.fitBounds(regB,{padding:regPad(el),maxZoom:13,animate:false})});regRO.observe(el);
+ regMap.touchZoomRotate.disableRotation();regMap.addControl(new maplibregl.NavigationControl({showCompass:false}),'top-right');regMap.addControl(new maplibregl.ScaleControl({maxWidth:110,unit:'metric'}),'bottom-left');
+ if(T.vw)regMap.on('error',e=>{if(/vworld/.test(e?.source?.tiles?.[0]||e?.error?.url||'')&&regMap.getLayer('base'))regMap.setLayoutProperty('base','visibility','none')});
+ regMap.on('load',()=>{const F=f=>({type:'FeatureCollection',features:f});
+  regMap.addSource('rings',{type:'geojson',data:F(rings.map(m=>({type:'Feature',geometry:{type:'LineString',coordinates:ringPoly(c.lat,c.lng,m)},properties:{m}})))});
+  regMap.addLayer({id:'rings',type:'line',source:'rings',paint:{'line-color':'#17181c','line-opacity':.35,'line-width':1,'line-dasharray':[3,3]}});
+  regMap.addSource('links',{type:'geojson',data:F([...hubs.map(h=>({type:'Feature',geometry:{type:'LineString',coordinates:[[c.lng,c.lat],[h.lng,h.lat]]},properties:{col:'#1d4fa8',w:1.4,o:.55}})),...fac.map(f=>({type:'Feature',geometry:{type:'LineString',coordinates:[[c.lng,c.lat],[f.lng,f.lat]]},properties:{col:f.col,w:2.6,o:.9}}))])});
+  regMap.addLayer({id:'links',type:'line',source:'links',layout:{'line-cap':'round'},paint:{'line-color':['get','col'],'line-width':['get','w'],'line-opacity':['get','o']}});
+  const mk=(html,ll,cls,anchor='left')=>{const e=document.createElement('div');e.className='rm '+cls;e.innerHTML=html;new maplibregl.Marker({element:e,anchor,offset:anchor==='left'?[-8,0]:[0,0]}).setLngLat(ll).addTo(regMap)};
+  for(const m of rings){const p=ringPoly(c.lat,c.lng,m)[0];const e=document.createElement('div');e.style.cssText='font:600 11px Pretendard,sans-serif;color:#17181c;background:#ffffffd0;padding:1px 5px;border-radius:4px';e.textContent=m/1000+'km';new maplibregl.Marker({element:e,anchor:'bottom'}).setLngLat(p).addTo(regMap)}
+  hubs.forEach(h=>mk(`<i></i><b>${esc(h.name)}<small>${fmt(h.d/1000,1)}km · 차량 약 ${drive(h.d)}분</small></b>`,[h.lng,h.lat],'hub'));
+  fac.forEach(f=>mk(`<i style="background:${f.col}">${f.ab}</i><b>${esc(f.name||f.nm)}<small>${f.nm} · ${fmt(f.d/1000,1)}km · ${drive(f.d)}분</small></b>`,[f.lng,f.lat],'fac'));
+  mk('<i></i><b>대상지</b>',[c.lng,c.lat],'site');regDeclutter();regMap.on('moveend',regDeclutter)});
+ $('regKey').innerHTML=`<span><i style="width:16px;height:16px;border-radius:50%;background:#ffd400;border:3px solid #111;display:inline-block"></i>대상지</span><span><i style="width:10px;height:10px;border-radius:50%;background:#1d4fa8;display:inline-block"></i>주요 거점</span>`+fac.map(f=>`<span><i style="width:14px;height:14px;border-radius:4px;background:${f.col};display:inline-block"></i>${f.nm}</span>`).join('')+`<span>점선 원: 대상지 기준 거리 (${rings.map(m=>m/1000+'km').join(' · ')})</span>`}
+function regDeclutter(){const el=$('regMap');if(!el)return;const box=el.getBoundingClientRect(),order=[...el.querySelectorAll('.rm.site'),...el.querySelectorAll('.rm.fac'),...el.querySelectorAll('.rm.hub')],taken=[];
+ for(const m of order){m.classList.remove('hide');const b=m.querySelector('b'),i=m.querySelector('i');if(!b)continue;const r=b.getBoundingClientRect(),d=i.getBoundingClientRect();
+  const out=r.right>box.right-4||r.bottom>box.bottom-4||r.top<box.top+2||r.left<box.left+2,hit=taken.some(t=>!(r.right<t.left||r.left>t.right||r.bottom<t.top||r.top>t.bottom));
+  if(out||hit)m.classList.add('hide');else taken.push(r);taken.push(d)}}
 function hubDiagram(o){/* 대상지를 중심에 두고 거점을 실제 방위와 거리(제곱근 축척)에 배치 */
  const W=420,H=420,cx=W/2,cy=H/2,Rm=170,mx=Math.max(...o.hubs.map(h=>h.d),10000),rs=d=>Rm*Math.sqrt(d/mx);
  const rings=[5,10,20,50,100,200,400].map(k=>k*1000).filter(d=>d<=mx*1.02);let g='';
@@ -1261,7 +1316,7 @@ function popCharts(){const s=S.stats,nA=s?.names.dong||$('f_dong').value||'대�
  return h}
 function secData(k,r){if(k[0]==='C')return comSec(k);const c=r.cat,R=mt(r.R),l=S.land;
 if(k==='L0'){const rg=r.reg||{};if(!rg.hubs)return '<p class="ph">광역 자료가 없습니다.</p>';const nx=(a,lb)=>a?`${a.name||lb} · ${fmt(a.d/1000,1)}km · 차량 약 ${drive(a.d)}분`:(rg.ok?'반경 안 없음':'—');
-  return `<div class="l0">${hubDiagram(rg)}<div>`+kv([['광역 철도역',nx(rg.railN,'철도역')],['고속도로 IC',nx(rg.ic?.[0],'IC')],['시외·고속버스터미널',nx(rg.term?.[0],'터미널')],['공항',nx(rg.airN,'공항')],['관할 시청·구청',nx(rg.hall?.[0],'청사')]])+
+  return `<div class="l0"><div><div class="regmap" id="regMap" role="img" aria-label="대상지와 광역 거점 위치 지도"></div><div class="regkey" id="regKey"></div><div id="regFb" hidden>${hubDiagram(rg)}</div></div><div>`+kv([['광역 철도역',nx(rg.railN,'철도역')],['고속도로 IC',nx(rg.ic?.[0],'IC')],['시외·고속버스터미널',nx(rg.term?.[0],'터미널')],['공항',nx(rg.airN,'공항')],['관할 시청·구청',nx(rg.hall?.[0],'청사')]])+
   `<h4>주요 거점과의 거리</h4><table class="stack hubs"><thead><tr><th>거점</th><th>유형</th><th class="n">방위</th><th class="n">직선거리</th><th class="n">차량(추정)</th></tr></thead><tbody>${rg.hubs.map(h=>`<tr><td>${esc(h.name)}</td><td>${h.type}</td><td class="n">${dir8(h.b)}</td><td class="n">${fmt(h.d/1000,1)}km</td><td class="n">${drive(h.d)}분</td></tr>`).join('')}</tbody></table></div></div><p class="src">차량 소요는 직선거리×1.3을 도로 거리로 보고 구간별 평균 속도로 나눈 추정치입니다. 철도역·IC·터미널·공항은 OpenStreetMap 기준입니다.</p>`}
  if(k==='L1')return kv([['최근접 철도역',nearTxt('rail',r)],[`철도역·출입구 (반경 ${R})`,c.rail.count+'곳'],['버스정류장 (300m 안)',c.bus.items.filter(i=>i.d<=300).length+'곳'],[`버스정류장 (반경 ${R})`,c.bus.count+'곳'],['최근접 간선도로',r.roads[0]?`${r.roads[0].name} · ${mt(r.roads[0].d)}`:'반경 안 없음'],['간선도로 노선 수',r.roads.length+'개']]);
  if(k==='L2')return kv([['최근접 생활편의',nearTxt('daily',r)],['생활편의시설',c.daily.count+'곳'],['음식·카페',c.food.count+'곳'],['판매·상업',c.retail.count+'곳'],['주차장',c.parking.count+'곳'],['활동 밀집 지점',r.hot?`${r.hot.dir}쪽 ${mt(r.hot.d)} (대상지 강도 ${Math.round(r.hot.ratio*100)}%)`:'—'],['행정동 종사자수',$('f_worker').value?fmt(num('f_worker'))+'명':'—'],['행정동 인구밀도',$('f_dens').value?fmt(num('f_dens'))+'명/㎢':'—']]);
@@ -1289,6 +1344,7 @@ function renderAll(){
  const rail=r.cat.rail.near;
  $('kpis').innerHTML=`<div class="kpis"><div class="l"><b>${r.avgL}</b><span>입지환경 종합</span></div><div class="h"><b>${r.avgH}</b><span>인문사회환경 종합</span></div><div><b>${rail?mt(rail.d):'—'}</b><span>최근접 철도역</span></div><div><b>${$('f_old').value?$('f_old').value+'%':'—'}</b><span>고령인구 비율</span></div><div class="c"><b>${S.com?.tot!=null?fmt(S.com.tot):'—'}</b><span>반경 안 점포</span></div><div><b>${r.items.length}</b><span>반경 안 분석 시설</span></div></div>`;
  renderStoreKey();
+ try{regMapInit()}catch(e){console.warn(e);if($('regMap')){$('regMap').hidden=true;$('regFb').hidden=false}}
  $('synth').innerHTML=synth(r).map(s=>`<p>${esc(s)}</p>`).join('');
  fillSwot(false);renderMap();renderFacil();
 }
