@@ -1,4 +1,6 @@
 import sys,re
+K=sys.argv[3]; B=K=='05'
+if B: sys.argv[3]='03'
 P={
 '01':dict(m='#592F88',m2='#e3d6ef',m3='#f0e8f7',n='#2e2a36',g='#8fb31a',gt='#f1f9d6',gt2='#f4fadf',l='#ADFF2F',l2='#d6f59a',
           th='#8246AF',r1='#f7f2fb',r2='#ebdff4',k='#592F88',bg='#F8F8EF',bg2='#fbfbf4',acc='#C7EA46'),
@@ -26,6 +28,13 @@ if sys.argv[3]=='03':
 .box{border-left:3pt solid #ADFF2F!important}.mean{border-top:3pt solid #ADFF2F!important;background:#f6fce6!important}
 .mean h4,.kick,.tgh em,.tr b{color:#4E0F96!important}.ct:before{background:#7fd11b!important}
 .rule{border-top-color:#7fd11b!important}</style>''',1)
+if B:
+    s=re.sub('#e3e6ec','#e6d6c2',s,flags=re.I)
+    s=s.replace('</style>','''.rule{border-top:1.4pt solid #8B5A2B!important}.bar,.tile{border-top:3pt solid #8B5A2B!important}
+.box{border-left:3pt solid #8B5A2B!important}.mean{border-top:3pt solid #8B5A2B!important}
+.msg{border-left:1.6pt solid #8B5A2B!important}.tgh{border-bottom:1.2pt solid #8B5A2B!important}.tr{border-bottom-color:#e6d6c2!important}
+td{border-bottom:0.5pt solid #d9bf9a}table{border-bottom:1.2pt solid #8B5A2B}.disc{border-top-color:#8B5A2B!important}</style>''',1)
+    open(sys.argv[2],'w').write(s)
 if sys.argv[3]=='04':
     s=s.replace('</style>','''.hi{color:#8B3A12!important;font-weight:800!important;background:linear-gradient(transparent 58%,#f1dcc0 58%)}
 .dc,.tile .v,.num,.mean h4,.kick,.tgh em,.tr b{color:#8B3A12!important}

@@ -365,7 +365,7 @@ cover=f'''<section class="page cv"><div class="cvr" style="top:58mm">
 <div class="ttl">자석패치,<br>어디까지 말할 수 있나</div>
 <div class="sub">식약처 해석 · 제품 종류 · 유사 및 대응 상품 비교와 넥케어 연동 방안</div>
 <div class="bar"></div>
-<div class="sub" style="font-size:7.6pt;color:#8a93a3">2026. 12. · 검토 자료 v0.3</div></div></section>
+<div class="sub" style="font-size:7.6pt;color:#8a93a3">2026. 12. · 검토 자료 v0.4</div></div></section>
 <section class="page"><div class="tocl"><div class="ttl" style="font-size:26pt;letter-spacing:0.5pt">CONTENTS</div><div class="bar"></div>
 <div class="sub">규제 해석(01~02) → 제품과 시장(03~06)<br>→ 표시 · 광고(07~08) → 넥케어 연동(09~10)의<br>순서로 10개 장을 구성했습니다.</div></div>
 <div class="tocr">{grp('Ⅰ','식약처 해석',range(0,2))}{grp('Ⅱ','종류와 경쟁 제품',range(2,6))}{grp('Ⅲ','규제와 표시',range(6,8))}{grp('Ⅳ','넥케어 연동',range(8,10))}</div>
