@@ -134,6 +134,13 @@ svg.radar{width:100%;height:auto;display:block;max-width:380px;margin:0 auto}
 .l0{display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:24px;align-items:start}@media(max-width:900px){.l0{grid-template-columns:minmax(0,1fr)}}
 svg.hub{max-width:420px;margin:0 auto}
 @media(min-width:901px){.l0:has(.regmap){grid-template-columns:minmax(0,3fr) minmax(0,2fr)}}.rm.hide b{visibility:hidden}
+.lmap{display:grid;gap:14px}
+.minimap{height:clamp(300px,42vh,460px);border-radius:12px;overflow:hidden;border:1px solid var(--line);background:#eef0f2}
+.ringlb{font:600 11px Pretendard,sans-serif;color:#17181c;background:#ffffffd0;padding:1px 5px;border-radius:4px}
+.rm.hot i{width:16px;height:16px;border-radius:50%;background:#e03131;box-shadow:0 0 0 6px #e0313140}
+.gd{display:inline-block;font:700 10.5px/1 Pretendard,sans-serif;color:#fff;padding:3px 6px;border-radius:9px;vertical-align:1px;font-style:normal}
+.gsum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:6px}.gsum div{border-left:4px solid var(--g);background:var(--bg2,#f6f7f8);padding:6px 10px;border-radius:6px}.gsum b{display:block;font-size:20px;color:var(--g)}.gsum span{font-size:12px;color:var(--mut)}
+@media print{.minimap{height:340px}}
 .regmap{height:clamp(380px,56vh,620px);border-radius:14px;overflow:hidden;border:1px solid var(--line);background:#eef0f2}
 .regkey{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--mut);margin:8px 0 0}.regkey span{display:inline-flex;align-items:center;gap:6px}
 .rm{display:flex;align-items:center;gap:5px;transform:translateY(-1px);pointer-events:auto;cursor:default}
@@ -147,6 +154,11 @@ svg.hub{max-width:420px;margin:0 auto}
 .charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,540px),1fr));gap:22px 32px;margin:6px 0 10px}
 .charts figure{margin:0;border:1px solid var(--line);border-radius:14px;padding:16px 18px}
 .charts figcaption{font-weight:700;font-size:15px;margin-bottom:4px}
+#secs_C .charts{grid-template-columns:repeat(auto-fill,minmax(min(100%,310px),1fr));gap:14px}#secs_C .charts figure{padding:12px 14px;border-radius:12px;display:flex;flex-direction:column;gap:4px}#secs_C .charts figcaption{font-size:13.5px}#secs_C .charts .src{font-size:11.5px;margin-top:auto}
+#secs_C svg.ch{max-height:240px}#secs_C svg.rose{max-width:230px;margin:0 auto}
+svg.ch .tm{font-size:12px;font-weight:700}svg.ch .tm2{font-size:10.5px;font-weight:600}
+.s100{display:flex;height:28px;border-radius:7px;overflow:hidden;margin:8px 0 2px;font-size:12px;color:#fff}.s100 span{display:flex;align-items:center;justify-content:center;white-space:nowrap;overflow:hidden;min-width:2px}.s100 span:last-child{color:#17181c}
+.minis{display:flex;justify-content:space-around;gap:6px;flex-wrap:wrap}.minis div{display:grid;justify-items:center;gap:2px;font-size:12px;color:var(--mut)}.minis svg.dn{width:84px;height:84px}
 svg.ch{width:100%;height:auto;display:block;color:var(--ink);overflow:visible}
 svg.ch .tl{font-size:12px;fill:currentColor;fill-opacity:.65}svg.ch .tv{font-size:12px;fill:currentColor;font-weight:600}
 svg.ch .ax{stroke:currentColor;stroke-opacity:.35}svg.ch .gr{stroke:currentColor;stroke-opacity:.1}
@@ -759,11 +771,13 @@ const drive=m=>{const k=m/1000*1.3;return Math.round(k<=8?k/22*60:k<=40?8/22*60+
 function regQuery(lat,lng){const a=(r)=>`(around:${r},${lat},${lng})`;return `[out:json][timeout:60];
 (node${a(25000)}[railway=station][train=yes];node${a(25000)}[railway=station][station=train];
 nwr${a(20000)}[amenity=bus_station];node${a(15000)}[highway=motorway_junction];
-nwr${a(80000)}[aeroway=aerodrome][iata];nwr${a(15000)}[amenity=townhall];);out center tags;`}
-function processReg(d,lat,lng){const o={train:[],term:[],ic:[],air:[],hall:[]};
- for(const e of d?.elements||[]){const t=e.tags||{},la=e.lat??e.center?.lat,lo=e.lon??e.center?.lon;if(la==null)continue;const it={name:t.name||t['name:ko']||t.ref||'',lat:la,lng:lo,d:hav(lat,lng,la,lo),t};
+nwr${a(80000)}[aeroway=aerodrome][iata];nwr${a(15000)}[amenity=townhall];);out center tags;
+way${a(7000)}[highway~"^(motorway|trunk)$"];out geom;`}
+function processReg(d,lat,lng){const o={train:[],term:[],ic:[],air:[],hall:[],net:[]};
+ for(const e of d?.elements||[]){if(e.type==='way'&&e.geometry?.length>1){const t=e.tags||{};o.net.push({name:t.name||t.ref||'',ref:t.ref||'',hw:t.highway,c:e.geometry.map(p=>[p.lon,p.lat])});continue}const t=e.tags||{},la=e.lat??e.center?.lat,lo=e.lon??e.center?.lon;if(la==null)continue;const it={name:t.name||t['name:ko']||t.ref||'',lat:la,lng:lo,d:hav(lat,lng,la,lo),t};
   if(t.railway==='station')o.train.push(it);else if(t.amenity==='bus_station')o.term.push(it);else if(t.highway==='motorway_junction')o.ic.push(it);else if(t.aeroway)o.air.push(it);else if(t.amenity==='townhall'&&/(시청|구청|군청|도청)$/.test(it.name))o.hall.push(it)}
- for(const k in o)o[k].sort((a,b)=>a.d-b.d);
+ for(const k of['train','term','ic','air','hall'])o[k].sort((a,b)=>a.d-b.d);
+ o.netPt=netNearest(o.net,lat,lng);
  /* 주요 거점: 가까운 순 8곳 + 가장 가까운 공항·철도 거점이 빠지면 추가 */
  const hs=HUBS.map(([n,ty,la,lo])=>({name:n,type:ty,lat:la,lng:lo,d:hav(lat,lng,la,lo),b:brg(lat,lng,la,lo)})).sort((a,b)=>a.d-b.d);
  const pick=hs.slice(0,8);for(const ty of['공항','철도']){const h=hs.find(x=>x.type===ty);if(h&&!pick.includes(h))pick.push(h)}
@@ -773,16 +787,81 @@ function processReg(d,lat,lng){const o={train:[],term:[],ic:[],air:[],hall:[]};
  o.railN=o.train[0]&&(!nearHub('철도')||o.train[0].d<nearHub('철도').d)?o.train[0]:nearHub('철도');
  o.airN=o.air[0]&&(!nearHub('공항')||o.air[0].d<nearHub('공항').d)?o.air[0]:nearHub('공항');
  o.cbd=hs.find(x=>x.type==='도심'||x.type==='행정');o.ok=!!d;return o}
+function netNearest(net,lat,lng){const kx=111320*Math.cos(lat*Math.PI/180),ky=110540;let best=null;
+ for(const w of net||[])for(let i=0;i<w.c.length-1;i++){const ax=(w.c[i][0]-lng)*kx,ay=(w.c[i][1]-lat)*ky,bx=(w.c[i+1][0]-lng)*kx,by=(w.c[i+1][1]-lat)*ky,dx=bx-ax,dy=by-ay,L2=dx*dx+dy*dy,u=L2?Math.max(0,Math.min(1,-(ax*dx+ay*dy)/L2)):0,px=ax+u*dx,py=ay+u*dy,d=Math.hypot(px,py);
+  if(!best||d<best.d)best={d,lng:lng+px/kx,lat:lat+py/ky,name:(w.hw==='motorway'?'고속도로 ':'간선도로 ')+(w.name||w.ref||''),hw:w.hw}}
+ return best}
+const OSRM=[p=>`https://router.project-osrm.org/route/v1/${p}`,p=>`https://routing.openstreetmap.de/routed-${/^foot/.test(p)?'foot':'car'}/route/v1/${p}`];
+async function osrm(mode,a,b){const p=`${mode}/${a.lng},${a.lat};${b.lng},${b.lat}?overview=full&geometries=geojson`;let last;
+ for(const f of OSRM){if(mode==='foot'&&f===OSRM[0])continue;try{const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),12000);const r=await fetch(f(p),{signal:ac.signal});clearTimeout(tm);if(!r.ok)throw new Error('HTTP '+r.status);const j=await r.json(),rt=j.routes?.[0];if(!rt)throw new Error(j.code||'경로 없음');return{dist:rt.distance,dur:rt.duration,geom:rt.geometry.coordinates}}catch(e){last=e}}throw last}
+/* 접근 등급(분): 우수 이하 / 보통 이하 / 그 이상 불리 */
+const GRADE={ic:[6,12],road:[5,10],rail:[15,30],term:[15,30],air:[40,70],hall:[15,30],hub:[20,40]},GCOL={우수:'#1f8a4c',보통:'#e0a800',불리:'#c4122f'};
+const grade=(k,m)=>{const g=GRADE[k]||[15,30],v=m<=g[0]?'우수':m<=g[1]?'보통':'불리';return{g:v,gc:GCOL[v]}};
+async function routeReg(rg,lat,lng){const T=[],add=(kind,label,v)=>{if(v&&v.lat!=null&&!T.some(t=>hav(t.lat,t.lng,v.lat,v.lng)<250))T.push({kind,label,name:v.name||label,lat:v.lat,lng:v.lng,d:v.d??hav(lat,lng,v.lat,v.lng),type:v.type})};
+ const ics=[];for(const x of rg.ic||[]){if(ics.length>=3)break;if(!ics.some(y=>(x.name&&y.name===x.name)||hav(x.lat,x.lng,y.lat,y.lng)<1000))ics.push(x)}
+ ics.forEach((x,i)=>add('ic',i?'고속도로 IC':'최근접 고속도로 IC',{...x,name:x.name||x.t?.ref||'IC'}));
+ if(rg.netPt&&rg.netPt.d>60)add('road','광역도로 진입',{...rg.netPt,name:rg.netPt.name.trim()});
+ add('rail','광역 철도역',rg.railN);add('term','시외·고속버스터미널',rg.term?.[0]);add('air','공항',rg.airN);add('hall','관할 시청·구청',rg.hall?.[0]);
+ (rg.hubs||[]).forEach(h=>add('hub','주요 거점 · '+h.type,h));
+ await pool(T.map(t=>async()=>{try{Object.assign(t,await osrm('driving',{lat,lng},t));t.ok=true}catch(e){t.ok=false;t.dist=t.d*1.3;t.dur=drive(t.d)*60;t.geom=[[lng,lat],[t.lng,t.lat]]}
+  t.min=Math.max(1,Math.round(t.dur/60));Object.assign(t,grade(t.kind,t.min))}),4);
+ rg.routes=T;return T}
+async function routeWalk(r,lat,lng){const t=r.cat.rail.near;if(!t||t.d>1500)return null;try{const w=await osrm('foot',{lat,lng},t);return{...w,to:t,ok:true,min:Math.max(1,Math.round(w.dist/75))}}catch(e){return{to:t,ok:false,dist:t.d*1.25,min:Math.max(1,Math.round(t.d*1.25/75)),geom:[[lng,lat],[t.lng,t.lat]]}}}
+/* ---------- 입지 절별 2D 지도 ---------- */
+const MINI={};
+function miniBase(el,opt){const T=baseTiles(),wms=(opt.wms||[]).filter(()=>vwKey());
+ return new maplibregl.Map({container:el,pitch:0,bearing:0,maxPitch:0,dragRotate:false,pitchWithRotate:false,touchPitch:false,preserveDrawingBuffer:true,attributionControl:{compact:true},cooperativeGestures:false,
+  style:{version:8,sources:{...(T.vw?{osm_fb:{type:'raster',tileSize:256,maxzoom:19,tiles:['https://tile.openstreetmap.org/{z}/{x}/{y}.png'],attribution:'© OpenStreetMap'}}:{}),
+   base:{type:'raster',tileSize:256,maxzoom:19,tiles:T.base,attribution:T.vw?'© 브이월드(국토교통부)':'© OpenStreetMap'},...Object.fromEntries(wms.map(n=>['w_'+n,{type:'raster',tileSize:256,tiles:wmsTiles(n)}]))},
+   layers:[{id:'bg',type:'background',paint:{'background-color':'#eef0f2'}},...(T.vw?[{id:'osm_fb',type:'raster',source:'osm_fb'}]:[]),{id:'base',type:'raster',source:'base',paint:{'raster-saturation':-.4,'raster-opacity':.9}},
+    ...wms.map(n=>({id:'w_'+n,type:'raster',source:'w_'+n,paint:{'raster-opacity':n==='zoning'?.55:.85}}))]},
+  ...(opt.bounds?{bounds:opt.bounds,fitBoundsOptions:{padding:opt.pad||30,maxZoom:opt.maxZoom||17}}:{center:opt.center,zoom:opt.zoom})})}
+function miniMap(id,opt,draw){const el=$(id);if(!el||typeof maplibregl==='undefined')return;if(MINI[id]){MINI[id].remove();delete MINI[id]}
+ const m=miniBase(el,opt);MINI[id]=m;m.touchZoomRotate.disableRotation();m.addControl(new maplibregl.NavigationControl({showCompass:false}),'top-right');m.addControl(new maplibregl.ScaleControl({maxWidth:100,unit:'metric'}),'bottom-left');
+ let done=false;const go=()=>{if(done||!m.style?._loaded)return;done=true;try{draw(m)}catch(e){console.warn(e)}declutter(el);m.on('moveend',()=>declutter(el))};m.once('style.load',go);m.once('load',go);m.on('styledata',go);m.on('idle',go);setTimeout(go,0);setTimeout(go,400)
+ let rw=el.clientWidth;new ResizeObserver(()=>{if(Math.abs(el.clientWidth-rw)<40||!MINI[id])return;rw=el.clientWidth;m.resize();if(opt.bounds)m.fitBounds(opt.bounds,{padding:opt.pad||30,maxZoom:opt.maxZoom||17,animate:false})}).observe(el)}
+const FC=f=>({type:'FeatureCollection',features:f});
+const ptF=(its,col,r=5,extra={})=>its.filter(i=>i.lat!=null).map(i=>({type:'Feature',geometry:{type:'Point',coordinates:[i.lng,i.lat]},properties:{c:col,r,n:i.name||'',...extra}}));
+function addPts(m,id,feats,stroke='#fff'){m.addSource(id,{type:'geojson',data:FC(feats)});m.addLayer({id,type:'circle',source:id,paint:{'circle-radius':['get','r'],'circle-color':['get','c'],'circle-stroke-color':stroke,'circle-stroke-width':1.4,'circle-opacity':.92}});
+ m.on('click',id,e=>{const f=e.features[0].properties;if(f.n)new maplibregl.Popup({offset:6}).setLngLat(e.lngLat).setHTML(esc(f.n)).addTo(m)})}
+function addLines(m,id,feats,casing){m.addSource(id,{type:'geojson',data:FC(feats)});if(casing)m.addLayer({id:id+'_c',type:'line',source:id,layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':'#fff','line-width':['+',['get','w'],3],'line-opacity':.9}});
+ m.addLayer({id,type:'line',source:id,layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':['get','c'],'line-width':['get','w'],'line-opacity':['coalesce',['get','o'],1],'line-dasharray':['literal',[1,0]]}})}
+function addRings(m,c,rings,fmtL){addLines(m,'rings',rings.map(x=>({type:'Feature',geometry:{type:'LineString',coordinates:ringPoly(c.lat,c.lng,x)},properties:{c:'#17181c',w:1,o:.4}})));
+ m.setPaintProperty('rings','line-dasharray',[3,3]);for(const x of rings){const e=document.createElement('div');e.className='ringlb';e.textContent=fmtL(x);new maplibregl.Marker({element:e,anchor:'bottom'}).setLngLat(ringPoly(c.lat,c.lng,x)[0]).addTo(m)}}
+function lbl(m,ll,html,cls='fac',icon=''){const e=document.createElement('div');e.className='rm '+cls;e.innerHTML=`<i${icon}></i><b>${html}</b>`;new maplibregl.Marker({element:e,anchor:'left',offset:[-8,0]}).setLngLat(ll).addTo(m)}
+const siteMk=(m,c)=>lbl(m,[c.lng,c.lat],'대상지','site');
+const keyHTML=a=>a.map(([c,t,sh])=>`<span><i style="display:inline-block;width:${sh==='l'?18:11}px;height:${sh==='l'?4:11}px;border-radius:${sh==='s'?3:sh==='l'?2:'50%'};background:${c}"></i>${t}</span>`).join('');
+const bnds=(c,R)=>{const dy=R/111320,dx=R/(111320*Math.cos(c.lat*Math.PI/180));return[[c.lng-dx,c.lat-dy],[c.lng+dx,c.lat+dy]]};
+function lMaps(r){const c=S.pt;if(!c||!r)return;const roadsF=w=>r.roads.flatMap(x=>x.geoms.map(g=>({type:'Feature',geometry:{type:'LineString',coordinates:g.map(p=>[p.lon,p.lat])},properties:{c:'#c4122f',w,n:x.name}})));
+ // 협역 접근성
+ const wk=r.walk;miniMap('mm_L1',{bounds:bnds(c,Math.max(560,Math.min(900,(wk?.to?.d||0)+250))),pad:24},m=>{addRings(m,c,[250,500],x=>`도보 ${Math.round(x/75)}분`);addLines(m,'roads',roadsF(4),true);
+  if(wk)addLines(m,'walk',[{type:'Feature',geometry:{type:'LineString',coordinates:wk.geom},properties:{c:'#1f8a4c',w:5}}],true),wk.ok||m.setPaintProperty('walk','line-dasharray',[2,1.5]);
+  addPts(m,'bus',ptF(r.cat.bus.items,'#1d4fa8',4));addPts(m,'rail',ptF(r.cat.rail.items,'#e0a800',7));
+  if(wk)lbl(m,[wk.to.lng,wk.to.lat],`${esc(wk.to.name||'철도역')}<small>도보 ${fmt(wk.dist)}m · 약 ${wk.min}분${wk.ok?'':' (추정)'}</small>`,'fac',' style="background:#e0a800"');
+  const bs=r.cat.bus.items.filter(i=>i.d<=300);if(bs[0])lbl(m,[bs[0].lng,bs[0].lat],`정류장 ${esc(bs[0].name||'')}<small>${mt(bs[0].d)} · 300m 안 ${bs.length}곳</small>`,'hub');
+  if(r.roads[0]){const g=r.roads[0].geoms[0],p=g[Math.floor(g.length/2)];lbl(m,[p.lon,p.lat],`${esc(r.roads[0].name)}<small>간선도로 ${mt(r.roads[0].d)}</small>`,'hub',' style="background:#c4122f"')}siteMk(m,c)});
+ $('mk_L1').innerHTML=keyHTML([['#ffd400','대상지'],['#e0a800','철도역·출입구'],['#1d4fa8','버스정류장'],['#c4122f','간선도로','l'],['#1f8a4c','역까지 도보 경로','l']])+'<span>점선 원: 도보 250m(약 3분) · 500m(약 7분)</span>';
+ // 생활편의·상권
+ miniMap('mm_L2',{bounds:bnds(c,Math.min(r.R,800)),pad:20},m=>{addRings(m,c,[300,500],x=>x+'m');
+  addPts(m,'food',ptF(r.cat.food.items,'#e2574c',3.5));addPts(m,'retail',ptF(r.cat.retail.items,'#9b4fb8',3.5));addPts(m,'daily',ptF(r.cat.daily.items,'#2aa39a',5));addPts(m,'park',ptF(r.cat.parking.items,'#5b5c63',5));
+  const dn=r.cat.daily.near;if(dn)lbl(m,[dn.lng,dn.lat],`${esc(dn.name||'생활편의')}<small>최근접 생활편의 ${mt(dn.d)}</small>`,'fac',' style="background:#2aa39a"');
+  if(r.hot)lbl(m,[r.hot.lng,r.hot.lat],`활동 밀집 지점<small>${r.hot.dir}쪽 ${mt(r.hot.d)}</small>`,'hot');siteMk(m,c)});
+ $('mk_L2').innerHTML=keyHTML([['#ffd400','대상지'],['#2aa39a',`생활편의 ${r.cat.daily.count}`],['#e2574c',`음식·카페 ${r.cat.food.count}`],['#9b4fb8',`판매·상업 ${r.cat.retail.count}`],['#5b5c63',`주차장 ${r.cat.parking.count}`]])+'<span>점선 원: 300m · 500m</span>';
+ // 녹지·환경
+ miniMap('mm_L4',{bounds:bnds(c,Math.min(r.R,1000)),pad:20},m=>{addRings(m,c,[500,1000].filter(x=>x<=r.R),x=>x+'m');addLines(m,'roads',roadsF(3),false);m.setPaintProperty('roads','line-color','#ef7d22');m.setPaintProperty('roads','line-opacity',.75);
+  addPts(m,'green',ptF(r.cat.green.items,'#2e9c5a',6));addPts(m,'nuis',ptF(r.cat.nuis.items,'#2b2b2b',6));
+  const g=r.cat.green.near;if(g)lbl(m,[g.lng,g.lat],`${esc(g.name||'공원·여가')}<small>최근접 공원·여가 ${mt(g.d)}</small>`,'fac',' style="background:#2e9c5a"');
+  const n=r.cat.nuis.near;if(n)lbl(m,[n.lng,n.lat],`${esc(n.name||'기피·위험시설')}<small>기피·위험 ${mt(n.d)}</small>`,'fac',' style="background:#2b2b2b"');siteMk(m,c)});
+ $('mk_L4').innerHTML=keyHTML([['#ffd400','대상지'],['#2e9c5a',`공원·여가 ${r.cat.green.count}`],['#2b2b2b',`기피·위험시설 ${r.cat.nuis.count}`],['#ef7d22','간선도로(소음·대기)','l']])}
 let regMap=null,regB=null,regRO=null;
 const regPad=el=>el.clientWidth<600?{top:40,bottom:40,left:24,right:70}:{top:50,bottom:60,left:40,right:180};
 const REGF=[['railN','철','광역 철도역','#e0a800'],['ic','IC','고속도로 IC','#c4122f'],['term','T','시외·고속버스터미널','#ef7d22'],['airN','✈','공항','#6a4ce2'],['hall','청','관할 시청·구청','#4b5866']];
 function ringPoly(lat,lng,m){const c=[];for(let i=0;i<=72;i++){const a=i/72*2*Math.PI,dy=m*Math.cos(a)/111320,dx=m*Math.sin(a)/(111320*Math.cos(lat*Math.PI/180));c.push([lng+dx,lat+dy])}return c}
 function regMapInit(){if(regMap){regMap.remove();regMap=null}const el=$('regMap');const rg=S.res?.reg;if(!el||!rg?.hubs||!S.pt)return;
  if(typeof maplibregl==='undefined'){el.hidden=true;$('regFb').hidden=false;return}
- const T=baseTiles(),c=S.pt,pts=[[c.lng,c.lat]],fac=[];
- for(const[k,ab,nm,col]of REGF){const v=Array.isArray(rg[k])?rg[k][0]:rg[k];if(v&&v.lat!=null&&v.d<=150000)fac.push({...v,ab,nm,col})}
- const hubs=rg.hubs.filter(h=>!fac.some(f=>hav(f.lat,f.lng,h.lat,h.lng)<300));
- hubs.forEach(h=>pts.push([h.lng,h.lat]));fac.forEach(f=>pts.push([f.lng,f.lat]));
+ const T=baseTiles(),c=S.pt,pts=[[c.lng,c.lat]],RT=rg.routes||[],AB={ic:'IC',road:'도',rail:'철',term:'T',air:'✈',hall:'청'};
+ const fac=RT.filter(t=>t.kind!=='hub'&&t.d<=150000),hubs=RT.filter(t=>t.kind==='hub');
+ RT.forEach(t=>{pts.push([t.lng,t.lat]);if(t.kind!=='hub'&&t.geom)t.geom.forEach((q,i)=>i%10||pts.push(q))});
  const far=Math.max(...hubs.map(h=>h.d),...fac.map(f=>f.d),2000);const rings=[2000,5000,10000,20000,40000,80000].filter(m=>m<=far*1.05);
  regMap=new maplibregl.Map({container:el,pitch:0,bearing:0,maxPitch:0,dragRotate:false,pitchWithRotate:false,touchPitch:false,preserveDrawingBuffer:true,attributionControl:{compact:true},
   style:{version:8,sources:{
@@ -793,18 +872,25 @@ function regMapInit(){if(regMap){regMap.remove();regMap=null}const el=$('regMap'
  regRO?.disconnect();let rw=el.clientWidth;regRO=new ResizeObserver(()=>{if(!regMap||Math.abs(el.clientWidth-rw)<40)return;rw=el.clientWidth;regMap.resize();regMap.fitBounds(regB,{padding:regPad(el),maxZoom:13,animate:false})});regRO.observe(el);
  regMap.touchZoomRotate.disableRotation();regMap.addControl(new maplibregl.NavigationControl({showCompass:false}),'top-right');regMap.addControl(new maplibregl.ScaleControl({maxWidth:110,unit:'metric'}),'bottom-left');
  if(T.vw)regMap.on('error',e=>{if(/vworld/.test(e?.source?.tiles?.[0]||e?.error?.url||'')&&regMap.getLayer('base'))regMap.setLayoutProperty('base','visibility','none')});
- regMap.on('load',()=>{const F=f=>({type:'FeatureCollection',features:f});
+const rmap=regMap;let rdone=false;const rgo=fn=>()=>{if(rdone||!rmap.style?._loaded)return;rdone=true;fn()};const rdraw=()=>{const F=f=>({type:'FeatureCollection',features:f});
   regMap.addSource('rings',{type:'geojson',data:F(rings.map(m=>({type:'Feature',geometry:{type:'LineString',coordinates:ringPoly(c.lat,c.lng,m)},properties:{m}})))});
   regMap.addLayer({id:'rings',type:'line',source:'rings',paint:{'line-color':'#17181c','line-opacity':.35,'line-width':1,'line-dasharray':[3,3]}});
-  regMap.addSource('links',{type:'geojson',data:F([...hubs.map(h=>({type:'Feature',geometry:{type:'LineString',coordinates:[[c.lng,c.lat],[h.lng,h.lat]]},properties:{col:'#1d4fa8',w:1.4,o:.55}})),...fac.map(f=>({type:'Feature',geometry:{type:'LineString',coordinates:[[c.lng,c.lat],[f.lng,f.lat]]},properties:{col:f.col,w:2.6,o:.9}}))])});
-  regMap.addLayer({id:'links',type:'line',source:'links',layout:{'line-cap':'round'},paint:{'line-color':['get','col'],'line-width':['get','w'],'line-opacity':['get','o']}});
+  regMap.addSource('net',{type:'geojson',data:F((rg.net||[]).map(w=>({type:'Feature',geometry:{type:'LineString',coordinates:w.c},properties:{m:w.hw==='motorway'?1:0}})))});
+  regMap.addLayer({id:'net',type:'line',source:'net',layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':['case',['==',['get','m'],1],'#1d4fa8','#5b7bd5'],'line-width':['case',['==',['get','m'],1],4,2.5],'line-opacity':.45}});
+  const lf=(t,w)=>({type:'Feature',geometry:{type:'LineString',coordinates:t.geom},properties:{col:t.gc,w,ok:t.ok?1:0}});
+  regMap.addSource('links',{type:'geojson',data:F([...hubs.map(h=>lf(h,2)),...fac.map(f=>lf(f,4.5))])});
+  regMap.addLayer({id:'links_c',type:'line',source:'links',filter:['==',['get','ok'],1],layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':'#fff','line-width':['+',['get','w'],3]}});
+  regMap.addLayer({id:'links',type:'line',source:'links',filter:['==',['get','ok'],1],layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':['get','col'],'line-width':['get','w']}});
+  regMap.addLayer({id:'links_s',type:'line',source:'links',filter:['==',['get','ok'],0],paint:{'line-color':['get','col'],'line-width':['get','w'],'line-dasharray':[2,2]}});
   const mk=(html,ll,cls,anchor='left')=>{const e=document.createElement('div');e.className='rm '+cls;e.innerHTML=html;new maplibregl.Marker({element:e,anchor,offset:anchor==='left'?[-8,0]:[0,0]}).setLngLat(ll).addTo(regMap)};
   for(const m of rings){const p=ringPoly(c.lat,c.lng,m)[0];const e=document.createElement('div');e.style.cssText='font:600 11px Pretendard,sans-serif;color:#17181c;background:#ffffffd0;padding:1px 5px;border-radius:4px';e.textContent=m/1000+'km';new maplibregl.Marker({element:e,anchor:'bottom'}).setLngLat(p).addTo(regMap)}
-  hubs.forEach(h=>mk(`<i></i><b>${esc(h.name)}<small>${fmt(h.d/1000,1)}km · 차량 약 ${drive(h.d)}분</small></b>`,[h.lng,h.lat],'hub'));
-  fac.forEach(f=>mk(`<i style="background:${f.col}">${f.ab}</i><b>${esc(f.name||f.nm)}<small>${f.nm} · ${fmt(f.d/1000,1)}km · ${drive(f.d)}분</small></b>`,[f.lng,f.lat],'fac'));
-  mk('<i></i><b>대상지</b>',[c.lng,c.lat],'site');regDeclutter();regMap.on('moveend',regDeclutter)});
- $('regKey').innerHTML=`<span><i style="width:16px;height:16px;border-radius:50%;background:#ffd400;border:3px solid #111;display:inline-block"></i>대상지</span><span><i style="width:10px;height:10px;border-radius:50%;background:#1d4fa8;display:inline-block"></i>주요 거점</span>`+fac.map(f=>`<span><i style="width:14px;height:14px;border-radius:4px;background:${f.col};display:inline-block"></i>${f.nm}</span>`).join('')+`<span>점선 원: 대상지 기준 거리 (${rings.map(m=>m/1000+'km').join(' · ')})</span>`}
-function regDeclutter(){const el=$('regMap');if(!el)return;const box=el.getBoundingClientRect(),order=[...el.querySelectorAll('.rm.site'),...el.querySelectorAll('.rm.fac'),...el.querySelectorAll('.rm.hub')],taken=[];
+  const gb=t=>`<em class="gd" style="background:${t.gc}">${t.g}</em>`,rd=t=>`도로 ${fmt(t.dist/1000,1)}km · ${t.min}분${t.ok?'':'(추정)'}`;
+  hubs.forEach(h=>mk(`<i style="background:${h.gc}"></i><b>${esc(h.name)} ${gb(h)}<small>${rd(h)}</small></b>`,[h.lng,h.lat],'hub'));
+  fac.forEach(f=>mk(`<i style="background:${f.gc}">${AB[f.kind]}</i><b>${esc(f.name||f.label)} ${gb(f)}<small>${f.label} · ${rd(f)}</small></b>`,[f.lng,f.lat],'fac'));
+  mk('<i></i><b>대상지</b>',[c.lng,c.lat],'site');regDeclutter();regMap.on('moveend',regDeclutter)};regMap.once('style.load',rgo(rdraw));regMap.once('load',rgo(rdraw));regMap.on('styledata',rgo(rdraw));regMap.on('idle',rgo(rdraw));setTimeout(rgo(rdraw),0);setTimeout(rgo(rdraw),400);
+ $('regKey').innerHTML=`<span><i style="width:16px;height:16px;border-radius:50%;background:#ffd400;border:3px solid #111;display:inline-block"></i>대상지</span><span><i style="width:10px;height:10px;border-radius:50%;background:#1d4fa8;display:inline-block"></i>주요 거점</span>`+Object.entries(GCOL).map(([g,col])=>`<span><i style="width:18px;height:5px;border-radius:2px;background:${col};display:inline-block"></i>접근 ${g}</span>`).join('')+`<span><i style="width:18px;height:4px;background:#1d4fa8;opacity:.5;display:inline-block"></i>고속도로·간선 광역도로</span><span>선: 실제 도로 경로 (굵은 선 광역 시설, 가는 선 주요 거점, 점선은 경로 조회 실패로 직선 추정) · 점선 원 ${rings.map(m=>m/1000+'km').join(' · ')}</span>`}
+function regDeclutter(){declutter($('regMap'))}
+function declutter(el){if(!el)return;const box=el.getBoundingClientRect(),order=[...el.querySelectorAll('.rm.site'),...el.querySelectorAll('.rm.hot'),...el.querySelectorAll('.rm.fac'),...el.querySelectorAll('.rm.hub')],taken=[];
  for(const m of order){m.classList.remove('hide');const b=m.querySelector('b'),i=m.querySelector('i');if(!b)continue;const r=b.getBoundingClientRect(),d=i.getBoundingClientRect();
   const out=r.right>box.right-4||r.bottom>box.bottom-4||r.top<box.top+2||r.left<box.left+2,hit=taken.some(t=>!(r.right<t.left||r.left>t.right||r.bottom<t.top||r.top>t.bottom));
   if(out||hit)m.classList.add('hide');else taken.push(r);taken.push(d)}}
@@ -865,10 +951,14 @@ function insights(r){
  const o=[],A=(q,k,t)=>o.push({q,k,t}),c=r.cat,R=r.R,zone=$('f_zone').value;
  try{comInsights(A)}catch(e){console.warn(e)}
  const rail=c.rail.near,rg=r.reg||{};
- if(rg.railN){const t=rg.railN,km=fmt(t.d/1000,1);if(t.d<=3000)A('S','L0',`광역 철도역(${t.name})이 직선 ${km}km로 가까워 도시 간 이동이 편리하다.`);else if(t.d>15000)A('W','L0',`가장 가까운 광역 철도역(${t.name})이 ${km}km 떨어져 도시 간 철도 접근성이 약하다.`);else A('N','L0',`광역 철도역(${t.name})까지 직선 ${km}km, 차량 약 ${drive(t.d)}분(추정)이다.`)}
- if(rg.ic?.[0]){const t=rg.ic[0];if(t.d<=3000)A('S','L0',`고속도로 IC(${t.name||'이름 없음'})가 ${fmt(t.d/1000,1)}km 안에 있어 광역 도로 진출입이 좋다.`);else if(t.d>10000)A('W','L0',`고속도로 IC까지 ${fmt(t.d/1000,1)}km로 광역 도로망 접근이 불리하다.`)}else if(rg.ok)A('W','L0','반경 15km 안에서 고속도로 IC를 찾지 못했다.');
- if(rg.airN)A(rg.airN.d<=30000?'O':'N','L0',`${rg.airN.name}까지 직선 ${fmt(rg.airN.d/1000,1)}km, 차량 약 ${drive(rg.airN.d)}분(추정)이다.`);
- if(rg.cbd)A(rg.cbd.d<=5000?'S':'N','L0',`가장 가까운 주요 거점은 ${rg.cbd.name}(${dir8(rg.cbd.b)}쪽 ${fmt(rg.cbd.d/1000,1)}km)이다.`);
+ const RTo=rg.routes||[],rk=k=>RTo.find(t=>t.kind===k);
+ if(RTo.length){for(const t of RTo.filter(t=>t.kind!=='hub')){const w=`${t.name||t.label}까지 도로 ${fmt(t.dist/1000,1)}km, 차량 약 ${t.min}분${t.ok?'':'(추정)'} 거리`;if(t.kind==='ic'&&t!==rk('ic'))continue;
+  A(t.g==='우수'?'S':t.g==='불리'?'W':'N','L0',`${t.label}: ${w}로 접근성이 ${{우수:'우수하다',보통:'보통 수준이다',불리:'불리하다'}[t.g]}`)}
+  const hb=RTo.filter(t=>t.kind==='hub');if(hb.length){const n=hb.filter(t=>t.g==='우수').length,f=hb.reduce((a,b)=>a.min<b.min?a:b);A(n>=2?'S':n?'N':'W','L0',`주요 거점 ${hb.length}곳 중 ${n}곳이 20분 안에 닿는다. 가장 가까운 거점은 ${f.name}(차량 ${f.min}분)이다.`)}}
+ else if(rg.railN){const t=rg.railN,km=fmt(t.d/1000,1);if(t.d<=3000)A('S','L0',`광역 철도역(${t.name})이 직선 ${km}km로 가까워 도시 간 이동이 편리하다.`);else if(t.d>15000)A('W','L0',`가장 가까운 광역 철도역(${t.name})이 ${km}km 떨어져 도시 간 철도 접근성이 약하다.`);else A('N','L0',`광역 철도역(${t.name})까지 직선 ${km}km, 차량 약 ${drive(t.d)}분(추정)이다.`)}
+ if(!RTo.length&&rg.ic?.[0]){const t=rg.ic[0];if(t.d<=3000)A('S','L0',`고속도로 IC(${t.name||'이름 없음'})가 ${fmt(t.d/1000,1)}km 안에 있어 광역 도로 진출입이 좋다.`);else if(t.d>10000)A('W','L0',`고속도로 IC까지 ${fmt(t.d/1000,1)}km로 광역 도로망 접근이 불리하다.`)}else if(rg.ok&&!RTo.some(t=>t.kind==='ic'))A('W','L0','반경 15km 안에서 고속도로 IC를 찾지 못했다.');
+ if(!RTo.length&&rg.airN)A(rg.airN.d<=30000?'O':'N','L0',`${rg.airN.name}까지 직선 ${fmt(rg.airN.d/1000,1)}km, 차량 약 ${drive(rg.airN.d)}분(추정)이다.`);
+ if(!RTo.length&&rg.cbd)A(rg.cbd.d<=5000?'S':'N','L0',`가장 가까운 주요 거점은 ${rg.cbd.name}(${dir8(rg.cbd.b)}쪽 ${fmt(rg.cbd.d/1000,1)}km)이다.`);
  if(r.hot){const h=r.hot;if(h.d<=150||h.ratio>=.7)A('S','L2',`대상지가 주변 활동 밀집 구역 안에 있어(최고 밀집 대비 ${Math.round(h.ratio*100)}%) 보행 노출과 가시성이 좋다.`);else A(h.ratio<.3?'W':'N','L2',`주변 활동이 가장 몰리는 곳은 대상지에서 ${h.dir}쪽 ${mt(h.d)} 지점이다. 대상지의 활동 강도는 그 곳의 ${Math.round(h.ratio*100)}% 수준이라 주 동선과 연결할 방안이 필요하다.`)}
  if(rail&&rail.d<=500)A('S','L1',`철도·지하철(${nm(rail,'rail')})까지 직선 ${mt(rail.d)}로 역세권이다. 광역 접근성과 유동인구가 확보된다.`);
  else if(rail&&rail.d<=1000)A('S','L1',`철도역(${nm(rail,'rail')})이 직선 ${mt(rail.d)}로 도보 15분 안에 있다.`);
@@ -1139,8 +1229,8 @@ function flowBuild(){const g=S.sx?.grid;if(!g)return null;g.idx=new Map(g.cells.
  const f={pieces:ok,brk:all.length?[q(.2),q(.4),q(.6),q(.8)]:[],mode:ok.length?'road':'cell'};
  if(!ok.length){const cv=g.cells.flatMap(c=>c.h.slice(6,24)).sort((a,b)=>a-b),qq=k=>cv[Math.min(cv.length-1,Math.floor(cv.length*k))];f.brk=[qq(.2),qq(.4),qq(.6),qq(.8)]}
  const site=tmFwd(S.pt.lat,S.pt.lng,P5179);f.site=gridAt(g,site[0],site[1]);
- const byName=new Map;for(const p of ok){if(!p.nm)continue;const a=p.v.slice(6,24).reduce((x,y)=>x+y,0)/18,o=byName.get(p.nm)||{nm:p.nm,s:0,n:0,lat:p.lat,lng:p.lng,best:0};o.s+=a;o.n++;if(a>o.best)Object.assign(o,{best:a,lat:p.lat,lng:p.lng});byName.set(p.nm,o)}
- f.roads=[...byName.values()].filter(o=>o.n>=3).map(o=>({...o,avg:o.s/o.n,d:hav(S.pt.lat,S.pt.lng,o.lat,o.lng),dir:dir8(brg(S.pt.lat,S.pt.lng,o.lat,o.lng))})).sort((a,b)=>b.avg-a.avg);
+ const byName=new Map;for(const p of ok){if(!p.nm)continue;const a=p.v.slice(6,24).reduce((x,y)=>x+y,0)/18,o=byName.get(p.nm)||{nm:p.nm,s:0,n:0,lat:p.lat,lng:p.lng,best:0,hs:Array(24).fill(0)};o.s+=a;o.n++;p.v.forEach((v,i)=>o.hs[i]+=v||0);if(a>o.best)Object.assign(o,{best:a,lat:p.lat,lng:p.lng});byName.set(p.nm,o)}
+ f.roads=[...byName.values()].filter(o=>o.n>=3).map(o=>({...o,avg:o.s/o.n,h:o.hs.map(v=>v/o.n),d:hav(S.pt.lat,S.pt.lng,o.lat,o.lng),dir:dir8(brg(S.pt.lat,S.pt.lng,o.lat,o.lng))})).sort((a,b)=>b.avg-a.avg);
  const hp=ok.slice().sort((a,b)=>b.v.slice(6,24).reduce((x,y)=>x+y,0)-a.v.slice(6,24).reduce((x,y)=>x+y,0))[0];if(hp)f.top={nm:hp.nm||'이름 없는 길',d:hav(S.pt.lat,S.pt.lng,hp.lat,hp.lng),dir:dir8(brg(S.pt.lat,S.pt.lng,hp.lat,hp.lng))};
  return f}
 const FCOL=['#3b5bdb','#2fb344','#f2c94c','#f08c3c','#e03131'];
@@ -1193,20 +1283,47 @@ function cols(labels,vals,fmtv,color,hi){const W=560,H=210,T=22,B=26,n=labels.le
  return `<svg class="ch" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(labels.map((l,i)=>l+' '+fmtv(vals[i])).join(', '))}">${g}</svg>`}
 const won=v=>v==null?'—':v>=1e8?fmt(v/1e8,1)+'억':v>=1e4?fmt(v/1e4)+'만':fmt(v);
 const pc=(v,t)=>t?fmt(v/t*100,1)+'%':'—';
+const cut=(t,n)=>{t=String(t);return t.length>n?t.slice(0,n-1)+'…':t};
+function colsC(labels,vals,fmtv,color,W=340,H=150){const T=18,B=20,n=labels.length,bw=(W-4)/n,mx=Math.max(...vals.map(v=>v||0),1)*1.12,top=vals.indexOf(Math.max(...vals)),y=v=>T+(H-T-B)*(1-(v||0)/mx),step=n>12?3:n>8?2:1;
+ return `<svg class="ch" viewBox="0 0 ${W} ${H}"><line x1="0" x2="${W}" y1="${H-B}" y2="${H-B}" class="ax"/>`+vals.map((v,i)=>{const x=2+i*bw;return `<rect x="${x+bw*.15}" y="${y(v)}" width="${bw*.7}" height="${Math.max(0,H-B-y(v))}" rx="2" fill="${color}" fill-opacity="${i===top?1:.42}"><title>${labels[i]} ${fmtv(v)}</title></rect>${i===top||bw>=56?`<text x="${Math.min(W-22,Math.max(22,x+bw/2))}" y="${y(v)-4}" text-anchor="middle" class="tv">${fmtv(v)}</text>`:''}${i%step?'':`<text x="${x+bw/2}" y="${H-5}" text-anchor="middle" class="tl">${labels[i]}</text>`}`}).join('')+'</svg>'}
+function areaC(labels,vals,fmtv,color,W=340,H=150){const T=20,B=20,Lp=6,n=vals.length,mx=Math.max(...vals.map(v=>v||0),1)*1.1,x=i=>Lp+i*(W-2*Lp)/(n-1||1),y=v=>T+(H-T-B)*(1-(v||0)/mx),top=vals.indexOf(Math.max(...vals)),pts=vals.map((v,i)=>`${x(i)},${y(v)}`).join(' '),step=Math.ceil(n/7);
+ return `<svg class="ch" viewBox="0 0 ${W} ${H}"><line x1="0" x2="${W}" y1="${H-B}" y2="${H-B}" class="ax"/><polygon points="${x(0)},${H-B} ${pts} ${x(n-1)},${H-B}" fill="${color}" fill-opacity=".16"/><polyline points="${pts}" fill="none" stroke="${color}" stroke-width="2.2" stroke-linejoin="round"/>${vals.map((v,i)=>`<circle cx="${x(i)}" cy="${y(v)}" r="${i===top?4.5:2}" fill="${color}"><title>${labels[i]} ${fmtv(v)}</title></circle>`).join('')}<text x="${Math.min(W-30,Math.max(30,x(top)))}" y="${y(vals[top])-8}" text-anchor="middle" class="tv">${fmtv(vals[top])}</text>${labels.map((l,i)=>i%step&&i!==n-1?'':`<text x="${x(i)}" y="${H-5}" text-anchor="${i===0?'start':i===n-1?'end':'middle'}" class="tl">${l}</text>`).join('')}</svg>`}
+function treemap(rows,color,W=340,H=190){rows=rows.filter(r=>r[1]>0).sort((a,b)=>b[1]-a[1]);const tot=rows.reduce((a,r)=>a+r[1],0);if(!tot)return '';const out=[];
+ const go=(rs,x,y,w,h)=>{if(rs.length===1){out.push([rs[0],x,y,w,h]);return}const s=rs.reduce((a,r)=>a+r[1],0);let acc=0,k=0;while(k<rs.length-1&&acc+rs[k][1]<=s/2){acc+=rs[k][1];k++}if(!k){acc=rs[0][1];k=1}const f=acc/s;
+  if(w>=h){go(rs.slice(0,k),x,y,w*f,h);go(rs.slice(k),x+w*f,y,w*(1-f),h)}else{go(rs.slice(0,k),x,y,w,h*f);go(rs.slice(k),x,y+h*f,w,h*(1-f))}};go(rows,0,0,W,H);
+ return `<svg class="ch" viewBox="0 0 ${W} ${H}">`+out.map(([r,x,y,w,h])=>{const i=rows.indexOf(r),op=1-.62*i/Math.max(1,rows.length-1),tc=op>.6?'#fff':'#17181c',t=w>40&&h>28;
+  return `<g><title>${esc(r[0])} ${fmt(r[1])} (${pc(r[1],tot)})</title><rect x="${x+1}" y="${y+1}" width="${Math.max(0,w-2)}" height="${Math.max(0,h-2)}" rx="3" fill="${color}" fill-opacity="${op}"/>${t?`<text x="${x+6}" y="${y+15}" class="tm" fill="${tc}">${esc(cut(r[0],Math.max(2,Math.floor(w/11))))}</text><text x="${x+6}" y="${y+28}" class="tm2" fill="${tc}">${pc(r[1],tot)}</text>`:''}</g>`}).join('')+'</svg>'}
+function rose(labels,vals,color,S=210){const c=S/2,R=c-24,mx=Math.max(...vals,1),n=vals.length,top=vals.indexOf(Math.max(...vals)),p=(a,r)=>`${(c+r*Math.cos(a)).toFixed(1)},${(c+r*Math.sin(a)).toFixed(1)}`;let g='';
+ for(const f of[.25,1])g+=`<circle cx="${c}" cy="${c}" r="${R*Math.sqrt(f)}" class="gr" fill="none"/>`;
+ vals.forEach((v,i)=>{const a0=(i-.5)/n*2*Math.PI-Math.PI/2+.05,a1=(i+.5)/n*2*Math.PI-Math.PI/2-.05,r=R*Math.sqrt((v||0)/mx),am=i/n*2*Math.PI-Math.PI/2;
+  g+=`<path d="M${c},${c}L${p(a0,r)}A${r},${r} 0 0 1 ${p(a1,r)}Z" fill="${color}" fill-opacity="${i===top?1:.42}"><title>${labels[i]} ${fmt(v)}</title></path><text x="${c+(R+13)*Math.cos(am)}" y="${c+(R+13)*Math.sin(am)+4}" text-anchor="middle" class="tl">${labels[i]}</text>`});
+ return `<svg class="ch rose" viewBox="0 0 ${S} ${S}">${g}<text x="${c}" y="${c-R*Math.sqrt(.25)-3}" text-anchor="middle" class="tl" font-size="9">${fmt(mx/4)}</text></svg>`}
+function heatC(cols,rows,color,fmtv,lw=58){const n=cols.length,cw=Math.max(11,Math.min(40,(340-lw)/n)),rh=21,W=lw+n*cw+2,H=rows.length*rh+18,mx=Math.max(...rows.flatMap(r=>r[1].map(v=>v||0)),1),step=n>12?6:1;let g='';
+ rows.forEach(([lb,a],j)=>{g+=`<text x="${lw-6}" y="${j*rh+14}" text-anchor="end" class="tl">${esc(cut(lb,7))}</text>`;a.forEach((v,i)=>{const o=.05+.95*(v||0)/mx;g+=`<rect x="${lw+i*cw}" y="${j*rh+2}" width="${cw-1.5}" height="${rh-4}" rx="2" fill="${color}" fill-opacity="${o}"><title>${lb} · ${cols[i]} ${fmtv(v)}</title></rect>${cw>=30?`<text x="${lw+i*cw+cw/2-.75}" y="${j*rh+14}" text-anchor="middle" class="tm2" fill="${o>.55?'#fff':'#17181c'}">${Math.round((v||0)/mx*100)}</text>`:''}`})});
+ cols.forEach((l,i)=>{if(i%step===0||i===n-1)g+=`<text x="${lw+i*cw+cw/2}" y="${H-3}" text-anchor="middle" class="tl">${l}</text>`});
+ return `<svg class="ch" viewBox="0 0 ${W} ${H}">${g}</svg>`}
+function divbar(rows,fmtv,W=340){const L=104,rowH=22,H=rows.length*rowH+4,mx=Math.max(...rows.map(r=>Math.abs(r[1])),1),c=L+(W-L)/2,sx=v=>(W-L-56)/2*Math.abs(v)/mx;
+ return `<svg class="ch" viewBox="0 0 ${W} ${H}"><line x1="${c}" x2="${c}" y1="0" y2="${H}" class="ax"/>`+rows.map(([n,v],i)=>{const yy=i*rowH+4,w=sx(v),ps=v>=0;return `<text x="${L-6}" y="${yy+12}" text-anchor="end" class="tl">${esc(cut(n,8))}</text><rect x="${ps?c:c-w}" y="${yy+2}" width="${w}" height="13" rx="2" fill="${ps?'#2fb344':'#e03131'}"/><text x="${ps?c+w+4:c-w-4}" y="${yy+12}" text-anchor="${ps?'start':'end'}" class="tv">${fmtv(v)}</text>`}).join('')+'</svg>'}
+function scatterC(pts,fx,fy,color,W=340,H=230){if(pts.length<2)return '';const P=40,B=24,mx=Math.max(...pts.map(p=>p.x))*1.12,my=Math.max(...pts.map(p=>p.y))*1.15,sx=v=>P+(W-P-12)*v/mx,sy=v=>H-B-(H-B-10)*v/my,lab=[...pts].sort((a,b)=>b.x/mx+b.y/my-a.x/mx-a.y/my).slice(0,4);
+ return `<svg class="ch" viewBox="0 0 ${W} ${H}"><line x1="${P}" x2="${W}" y1="${H-B}" y2="${H-B}" class="ax"/><line x1="${P}" x2="${P}" y1="6" y2="${H-B}" class="ax"/><text x="${W}" y="${H-6}" text-anchor="end" class="tl">유동인구 →</text><text x="${P-4}" y="14" text-anchor="end" class="tl">매출</text>`+
+  pts.map(p=>`<circle cx="${sx(p.x)}" cy="${sy(p.y)}" r="${p.hi?6:4.5}" fill="${p.hi?'#ffd400':color}" stroke="${p.hi?'#111':'#fff'}" stroke-width="1.4" fill-opacity=".9"><title>${esc(p.n)} · 유동 ${fx(p.x)} · 매출 ${fy(p.y)}</title></circle>`).join('')+
+  lab.map(p=>`<text x="${Math.min(W-4,sx(p.x)+7)}" y="${sy(p.y)-6}" text-anchor="${sx(p.x)>W-70?'end':'start'}" class="tl">${esc(cut(p.n,8))}</text>`).join('')+`<text x="${P-4}" y="${H-B}" text-anchor="end" class="tl">0</text></svg>`}
+const stack100=parts=>{const t=parts.reduce((a,p)=>a+(p[1]||0),0)||1;return `<div class="s100">${parts.map(p=>`<span style="flex:${p[1]||0};background:${p[2]}" title="${esc(p[0])} ${fmt((p[1]||0)/t*100,1)}%">${(p[1]||0)/t>.14?`${esc(p[0])} <b>${fmt((p[1]||0)/t*100,1)}%</b>`:''}</span>`).join('')}</div>`};
+const hbarC=(rows,f,c)=>hbar1(rows.map(r=>[cut(r[0],9),r[1]]),f,c,340);
 const fig=(cap,body,src)=>`<figure><figcaption>${cap}</figcaption>${body}${src?`<p class="src">${src}</p>`:''}</figure>`;
 const comNote=()=>!dgKey()?'<p class="ph">공공데이터포털 인증키(dataGoKrKey)가 없어 점포 자료를 불러오지 않았습니다. config.js에 키를 넣고 상가(상권)정보 API를 활용 신청하세요.</p>':S.com?.err?`<p class="ph">상가(상권)정보 조회 실패: ${esc(S.com.err)}</p>`:'<p class="ph">분석 실행 후 표시됩니다.</p>';
 const csvGuide=kind=>{const er=S.seoulErr?.[kind],se=inSeoul(S.pt);return `<div class="csvbox noprint"><p><b>${kind==='sales'?'카드매출':'실측 유동인구'} 자료 연결</b> — ${se?(er?`서울 열린데이터광장 자동 조회에 실패했습니다(${esc(er)}). CSV로 불러오세요.`:'서울 대상지는 분석 실행 때 서울 열린데이터광장에서 자동으로 불러옵니다.'):'서울 밖은 전국 단위 공개 API가 없습니다.'}</p>
  <ol><li>서울: 서울 열린데이터광장에서 <b>서울시 상권분석서비스(${kind==='sales'?'추정매출':'길단위인구'}-행정동)</b> CSV를 내려받아 아래 단추로 불러올 수도 있습니다. 대상 행정동의 최신 분기를 자동으로 골라 그래프로 그립니다.</li>
  <li>서울 밖: 소상공인365(bigdata.sbiz.or.kr) 상권분석에서 대상지를 조회해 ${kind==='sales'?'매출':'유동인구'} 수치를 분석자 의견에 적거나, 지자체 상권 자료를 활용합니다.</li></ol>
  <button class="btn csvBtn" type="button">서울시 상권분석 CSV 불러오기</button></div>`};
-function seoulCharts(o,kind){const f=kind==='sales'?won:v=>fmt(v),u=kind==='sales'?'원':'명',sl=o.series.length>1?cols(o.series.map(x=>`${x.q.slice(2,4)}.${x.q.slice(4)}Q`),o.series.map(x=>x.v),f,C_COM,false):'';
+function seoulCharts(o,kind){const f=kind==='sales'?won:v=>fmt(v),nm=kind==='sales'?'매출':'유동인구',col=kind==='sales'?'#6a4ce2':C_COM,TLEN=[6,5,3,3,4,3];
  let h=`<div class="charts">`;
- if(o.t.some(v=>v))h+=fig(`시간대별 ${kind==='sales'?'매출':'유동인구'}`,cols(TSL,o.t,f,C_COM,true),'가장 많은 시간대를 진하게 표시');
- if(o.d.some(v=>v))h+=fig(`요일별 ${kind==='sales'?'매출':'유동인구'}`,cols(DAYS,o.d,f,C_COM,true));
- if(o.a.some(v=>v))h+=fig(`연령대별 ${kind==='sales'?'매출':'유동인구'}`,cols(AGES.map(a=>a==='60'?'60+':a+'대'),o.a,f,C_COM,true));
- if(o.g.every(v=>v!=null)&&o.g[0]+o.g[1])h+=fig('성별 구성',`<div class="dnrow"><div>${donut(o.g[0]/(o.g[0]+o.g[1])*100,'남성',C_COM)}<span>남성</span></div><div>${donut(o.g[1]/(o.g[0]+o.g[1])*100,'여성','#9aa3ad')}<span>여성</span></div></div>`);
- if(kind==='sales'&&o.ind?.length)h+=fig('업종별 매출 상위 10',hbar1(o.ind.slice(0,10),won,C_COM));
- if(sl)h+=fig(`분기별 ${kind==='sales'?'매출':'유동인구'} 추이`,sl);
+ if(o.t.some(v=>v))h+=fig(`시간대별 ${nm} · 시간당 환산`,colsC(TSL,o.t.map((v,i)=>(v||0)/TLEN[i]),f,col),'구간 길이가 달라 시간당으로 나눠 비교');
+ if(o.d.some(v=>v))h+=fig(`요일별 ${nm}`,heatC(DAYS,[[nm,o.d]],col,f,40)+stack100([['평일',o.d.slice(0,5).reduce((a,b)=>a+(b||0),0),col],['주말',(o.d[5]||0)+(o.d[6]||0),'#b9bec6']]),'숫자 = 최다 요일 대비 %');
+ if(o.a.some(v=>v))h+=fig(`연령대별 ${nm}`,colsC(AGES.map(a=>a==='60'?'60+':a+'대'),o.a,f,col));
+ if(o.g.every(v=>v!=null)&&o.g[0]+o.g[1])h+=fig('성별 구성',stack100([['남성',o.g[0],col],['여성',o.g[1],'#b9bec6']]));
+ if(kind==='sales'&&o.ind?.length)h+=fig('업종별 매출 구성 (상위 10)',treemap(o.ind.slice(0,10),col),'면적 = 매출 비중');
+ if(o.series.length>1)h+=fig(`분기별 ${nm} 추이`,areaC(o.series.map(x=>`${x.q.slice(2,4)}.${x.q.slice(4)}Q`),o.series.map(x=>x.v),f,col));
  return h+'</div>'}
 const H24=Array.from({length:24},(_,i)=>String(i).padStart(2,'0'));
 const sxNote=k=>{const e=S.sx?.err?.[k];if(e)return `<p class="ph">서울 열린데이터광장 자료를 불러오지 못했습니다: ${esc(e)}</p>`;
@@ -1216,15 +1333,17 @@ function flowSec(){const f=S.flow,g=S.sx?.grid;if(!g)return '';let h='';
  const ph=peakH(f.site||sum.map(v=>v/Math.max(1,tot.length)));
  h+=kv([['자료','서울 생활인구 250m 격자 (KT 통신 기반) · '+ymdTxt(g.ymd)],['대상지 지점 최다 시간대',f.site?`${H24[peakH(f.site)]}시 · 약 ${fmt(Math.max(...f.site))}명/250m 격자`:'—'],
   ['가장 붐비는 길',f.top?`${f.top.nm} (${f.top.dir}쪽 ${mt(f.top.d)})`:'—'],['반경 내 격자',`${fmt(tot.length)}개 · 반경 안에 머무는 인구 낮 시간(6~23시) 평균 약 ${fmt(sum.slice(6,24).reduce((a,b)=>a+b,0)/18)}명`]]);
- if(f.site)h+=fig('대상지 지점 시간대별 생활인구 (명, 추정)',cols(H24,f.site.map(Math.round),v=>fmt(v),C_COM,true));
- if(f.roads?.length)h+=fig('도로별 낮 시간 평균 생활인구 상위 (6~23시, 명)',hbar1(f.roads.slice(0,8).map(o=>[`${o.nm} (${o.dir} ${mt(o.d)})`,Math.round(o.avg)]),v=>fmt(v)+'명',C_COM));
+ h+='<div class="charts">';if(f.site)h+=fig('대상지 지점 시간대별 생활인구 (명)',areaC(H24.map(x=>x+'시'),f.site.map(Math.round),v=>fmt(v),C_COM));
+ if(f.roads?.length){h+=fig('붐비는 도로 상위 6 · 시간대 강도',heatC(H24,f.roads.slice(0,6).map(o=>[o.nm,o.h||Array(24).fill(o.avg)]),C_COM,v=>fmt(Math.round(v||0))+'명'),'진할수록 생활인구 많음 (도로별 최대 대비)');
+  h+=fig('도로별 낮 시간 평균 (6~23시, 명)',hbarC(f.roads.slice(0,6).map(o=>[`${o.nm} ${o.dir}`,Math.round(o.avg)]),v=>fmt(v),C_COM))}h+='</div>';
  return h+`<p class="src">서울 열린데이터광장 OA-22784 [내국인] 서울 생활인구(250m 격자) · 지도에서 시각을 바꿔 도로별 분포를 볼 수 있습니다.</p>`}
 function stationSec(){const st=S.sx?.stations;if(!st?.length)return sxNote('stations');const ok=st.filter(x=>!x.none);
  let h=`<div class="tscroll"><table><thead><tr><th>역</th><th>노선</th><th>거리</th><th>일평균 승차</th><th>일평균 하차</th><th>오전 하차 피크</th><th>유형</th></tr></thead><tbody>`+
   st.map(x=>x.none?`<tr><td>${esc(x.name)}</td><td>${esc(x.lines.join('·'))}</td><td>${mt(x.d)}</td><td colspan="4" class="na">승하차 자료 없음</td></tr>`:
    `<tr><td><b>${esc(x.name)}</b></td><td>${esc(x.lines.join('·'))}</td><td>${mt(x.d)}</td><td>${fmt(x.dayOn)}</td><td>${fmt(x.dayOff)}</td><td>${H24[peakH(x.off.slice(0,12))]}시</td><td>${stType(x)}</td></tr>`).join('')+`</tbody></table></div>`;
- const m=ok[0];if(m)h+=fig(`${esc(m.name)}역 시간대별 승하차 (일평균, 명) · <span style="color:#6a4ce2">■ 승차</span> <span style="color:#e0a43a">■ 하차</span>`,cols2(H24,m.on.map(v=>v/m.days),m.off.map(v=>v/m.days),'#6a4ce2','#e0a43a',v=>fmt(v)));
- if(ok.length>1)h+=fig('역별 일평균 승하차 (명)',hbar1(ok.map(x=>[x.name,Math.round(x.dayOn+x.dayOff)]),v=>fmt(v)+'명','#6a4ce2'));
+ const m=ok[0];h+='<div class="charts">';if(m)h+=fig(`${esc(m.name)}역 시간대별 승하차 (일평균)`,heatC(H24,[['승차',m.on.map(v=>v/m.days)],['하차',m.off.map(v=>v/m.days)]],'#6a4ce2',v=>fmt(Math.round(v||0))+'명',40),'진할수록 많음 · 오전 하차가 진하면 업무지, 오전 승차가 진하면 주거지');
+ if(ok.length>1)h+=fig('역별 하차 시간대 패턴',heatC(H24,ok.slice(0,6).map(x=>[x.name,x.off]),'#e0a43a',v=>fmt(Math.round(v||0))));
+ if(ok.length>1)h+=fig('역별 일평균 승하차 (명)',hbarC(ok.map(x=>[x.name,Math.round(x.dayOn+x.dayOff)]),v=>fmt(v),'#6a4ce2'));h+='</div>';
  return h+`<p class="src">서울 열린데이터광장 OA-12252 지하철 호선별 역별 시간대별 승하차 인원 (${ok[0]?`${ok[0].mm.slice(0,4)}년 ${+ok[0].mm.slice(4)}월`:''}, 월 합계 ÷ 일수) · OA-21232 역사 위치</p>`}
 function stType(x){const am=x.off.slice(7,10).reduce((a,b)=>a+b,0),pm=x.off.slice(17,23).reduce((a,b)=>a+b,0),amOn=x.on.slice(7,10).reduce((a,b)=>a+b,0);
  if(am>pm*1.3&&am>amOn*1.5)return '업무지 (출근 하차형)';if(amOn>am*1.5)return '주거지 (출근 승차형)';if(pm>am*1.3)return '저녁 목적지형 (학원·여가)';return '혼합형'}
@@ -1234,9 +1353,11 @@ function trdarSec(){const t=S.sx?.trdar;if(!t?.length)return sxNote('trdar');
  let h=`<div class="tscroll"><table><thead><tr><th>상권</th><th>유형</th><th>거리</th><th>분기 유동인구</th><th>전년비</th><th>분기 매출</th><th>전년비</th><th>주말 매출</th><th>유동 피크(시간당)</th></tr></thead><tbody>`+
   t.map(x=>`<tr><td><b>${esc(x.name)}</b></td><td>${esc(x.type||'')}</td><td>${mt(x.d)}</td><td>${x.fl?fmt(x.fl.tot):'—'}</td><td>${yo(x.fl?.yoy)}</td><td>${x.sa?won(x.sa.tot)+'원':'—'}</td><td>${yo(x.sa?.yoy)}</td><td>${x.sa&&x.sa.wd!=null&&x.sa.we!=null?pc(x.sa.we,x.sa.wd+x.sa.we):'—'}</td><td>${pk(x.fl)}</td></tr>`).join('')+`</tbody></table></div>`;
  const fl=t.filter(x=>x.fl).sort((a,b)=>b.fl.tot-a.fl.tot).slice(0,10),sa=t.filter(x=>x.sa).sort((a,b)=>b.sa.tot-a.sa.tot).slice(0,10);
- if(fl.length)h+=fig('상권별 분기 유동인구 (명)',hbar1(fl.map(x=>[x.name,x.fl.tot]),v=>fmt(v),C_COM));
- if(sa.length)h+=fig('상권별 분기 추정매출 (원)',hbar1(sa.map(x=>[x.name,x.sa.tot]),v=>won(v),'#6a4ce2'));
- const gr=t.filter(x=>yoOk(x.sa?.yoy)).sort((a,b)=>b.sa.yoy-a.sa.yoy);if(gr.length>1)h+=fig('상권별 매출 전년 동분기 대비 증감 (%)',hbar1(gr.slice(0,10).map(x=>[x.name,Math.max(0,x.sa.yoy)]).filter(r=>r[1]>0),v=>'+'+fmt(v,1)+'%','#2fb344'));
+ h+='<div class="charts">';const both=t.filter(x=>x.fl&&x.sa),nr=[...t].sort((a,b)=>a.d-b.d)[0];
+ if(both.length>1)h+=fig('상권 포지션 · 유동인구 × 매출',scatterC(both.map(x=>({n:x.name,x:x.fl.tot,y:x.sa.tot,hi:x===nr})),v=>fmt(v),won,'#6a4ce2'),'노란 점 = 대상지에서 가장 가까운 상권 · 오른쪽 위일수록 크고 활발');
+ if(sa.length)h+=fig('상권별 분기 추정매출 상위 6',hbarC(sa.slice(0,6).map(x=>[x.name,x.sa.tot]),v=>won(v),'#6a4ce2'));
+ const gr=t.filter(x=>yoOk(x.sa?.yoy)).sort((a,b)=>b.sa.yoy-a.sa.yoy);if(gr.length>1)h+=fig('매출 전년 동분기 대비 (%)',divbar((gr.length>8?[...gr.slice(0,4),...gr.slice(-4)]:gr).map(x=>[x.name,x.sa.yoy]),v=>`${v>=0?'+':''}${fmt(v,1)}%`),'초록 증가 · 빨강 감소');
+ if(fl.length&&!both.length)h+=fig('상권별 분기 유동인구 상위 6',hbarC(fl.slice(0,6).map(x=>[x.name,x.fl.tot]),v=>fmt(v),C_COM));h+='</div>';
  const q=t.find(x=>x.fl)?.fl.q||t.find(x=>x.sa)?.sa.q;
  return h+`<p class="src">전년비가 ±100% 이상이면 상권 영역이나 집계 방식이 바뀐 것으로 보고 '비교 불가'로 표시합니다.<br>서울시 상권분석서비스 OA-15560 영역-상권 · OA-15568 길단위인구-상권 · OA-15572 추정매출-상권${q?` · ${q.slice(0,4)}년 ${q.slice(4)}분기`:''}</p>`}
 function comKpis(){const a=comAgg(),st=S.stats,b=st?.biz,sl=S.seoul,est=S.res?.hot;
@@ -1260,16 +1381,17 @@ function comSec(k){const a=comAgg(),c=S.com,st=S.stats,b=st?.biz;
   if(a?.top.length)h+=`<h4>반경 안 다점포 브랜드(지점명 등록 기준)</h4><p>${a.top.map(([n,v])=>`${esc(n)} ${v}`).join(' · ')}</p>`;
   if(!a)h+=comNote();return h}
  if(k==='C2'){if(!a)return comNote();const P=v=>`${fmt(v)}곳 (${pc(v,a.n)})`;
-  return `<div class="charts">${fig('대분류별 점포 수',hbar1(a.byL.slice(0,10),P,C_COM))}${fig('중분류 상위 12',hbar1(a.byM.slice(0,12),P,C_COM))}
-   ${a.food.length?fig(`음식 업종 세부 상위 8 · 음식 비중 ${fmt(a.foodShare,1)}%`,hbar1(a.food.slice(0,8),v=>fmt(v)+'곳',C_COM)):''}
-   ${fig('거리대별 점포 밀도 · 곳/㏊',cols(a.rings.map(r=>r.lab),a.rings.map(r=>r.dens),v=>fmt(v,1),C_COM,false),`대상지 100m 안 ${fmt(a.near)}곳`)}
-   ${fig('방위별 점포 분포',cols(DIR8,a.dirs,v=>fmt(v),C_COM,true),'대상지에서 본 방향 · 가장 많은 방향을 진하게 표시')}</div>`+
-   kv([['1층 점포 비율',a.g1!=null?fmt(a.g1,1)+'%':'—'],['지점명 등록 점포(프랜차이즈 추정)',fmt(a.brand,1)+'%'],['업종 다양성 (중분류 섀넌 지수, 0~100)',fmt(a.div)+'점']])+
+  return `<div class="charts">${fig('업종 대분류 구성',treemap(a.byL.slice(0,10),C_COM),'면적 = 점포 수 비중')}${fig('중분류 상위 8',hbarC(a.byM.slice(0,8),P,C_COM))}
+   ${a.food.length?fig(`음식 세부 업종 · 음식 비중 ${fmt(a.foodShare,1)}%`,treemap(a.food.slice(0,8),'#e2574c')):''}
+   ${fig('거리대별 점포 밀도 · 곳/㏊',colsC(a.rings.map(r=>r.lab.replace(/m$/,'')),a.rings.map(r=>r.dens),v=>fmt(v,1),C_COM),`대상지 100m 안 ${fmt(a.near)}곳`)}
+   ${fig('방위별 점포 분포',rose(DIR8,a.dirs,C_COM),'꽃잎 길이 = 점포 수 · 가장 많은 방향 진하게')}
+   ${fig('점포 특성',`<div class="minis">${[['1층 점포',a.g1],['프랜차이즈 추정',a.brand],['업종 다양성',a.div]].map(([l,v])=>`<div>${donut(v||0,l,C_COM)}<span>${l}</span></div>`).join('')}</div>`,'업종 다양성은 중분류 섀넌 지수(0~100점)')}</div>`+
+  ''+
    `<p class="src">소상공인시장진흥공단 상가(상권)정보 · ${fmt(a.n)}곳 분석${c.trunc?` (전체 ${fmt(a.tot)}곳 중 가까운 순이 아닌 앞쪽 ${fmt(a.n)}곳 — 반경을 줄이면 전수 분석)`:''}${c.miss?` · 누락 페이지 ${c.miss}개`:''} · ${esc(c.at)}</p>`}
  if(k==='C3'){const sl=S.seoul?.flpop,hot=S.res?.hot;let h=flowSec();
   if(sl)h+=kv([['분기 유동인구',`${fmt(sl.tot)}명 (${sl.q.slice(0,4)}년 ${sl.q.slice(4)}분기)`],['전년 동분기 대비',sl.yoy!=null?`${sl.yoy>=0?'+':''}${fmt(sl.yoy,1)}%`:'—'],['요일 평균 (평일 · 주말)',sl.d.some(v=>v)?`평일 ${fmt(sl.d.slice(0,5).reduce((x,y)=>x+y,0)/5)}명 · 주말 ${fmt((sl.d[5]+sl.d[6])/2)}명 (분기 합계를 요일별로 평균)`:'—']])+seoulCharts(sl,'flpop')+`<p class="src">서울시 상권분석서비스(길단위인구-행정동) · ${esc(sl.dongNm)} · ${sl.src==='csv'?'CSV':'서울 열린데이터광장 자동 조회'}</p>`;
   else h+=kv([['유동 활동 밀집 지점',hot?`${hot.dir}쪽 ${mt(hot.d)}`:'—'],['대상지 활동 강도',hot?`최대 밀집 지점의 ${fmt(hot.ratio*100)}% (추정)`:'—'],['산정 근거','역·출입구·버스정류장·등록 점포·생활시설의 위치와 규모 (실측 아님)']])+
-   (a?fig('방위별 활동 기반(점포 수)',cols(DIR8,a.dirs,v=>fmt(v),C_COM,true)):'')+csvGuide('flpop');
+   (a?`<div class="charts">${fig('방위별 활동 기반(점포 수)',rose(DIR8,a.dirs,C_COM))}</div>`:'')+csvGuide('flpop');
   return h}
  if(k==='C6')return stationSec();
  if(k==='C7')return trdarSec();
@@ -1357,16 +1479,15 @@ function popCharts(){const s=S.stats,nA=s?.names.dong||$('f_dong').value||'대�
  if(!s)h+='<p class="src">SGIS 자료가 없어 위 표에 입력한 값으로만 그렸습니다.</p>';else h+=`<p class="src">국가데이터처 SGIS ${s.year}년 · 고령·유소년 비율은 부양비로 환산 · 막대·점에 마우스를 올리면 값이 보입니다.</p>`;
  return h}
 function secData(k,r){if(k[0]==='C')return comSec(k);const c=r.cat,R=mt(r.R),l=S.land;
-if(k==='L0'){const rg=r.reg||{};if(!rg.hubs)return '<p class="ph">광역 자료가 없습니다.</p>';const nx=(a,lb)=>a?`${a.name||lb} · ${fmt(a.d/1000,1)}km · 차량 약 ${drive(a.d)}분`:(rg.ok?'반경 안 없음':'—');
-  return `<div class="l0"><div><div class="regmap" id="regMap" role="img" aria-label="대상지와 광역 거점 위치 지도"></div><div class="regkey" id="regKey"></div><div id="regFb" hidden>${hubDiagram(rg)}</div></div><div>`+kv([['광역 철도역',nx(rg.railN,'철도역')],['고속도로 IC',nx(rg.ic?.[0],'IC')],['시외·고속버스터미널',nx(rg.term?.[0],'터미널')],['공항',nx(rg.airN,'공항')],['관할 시청·구청',nx(rg.hall?.[0],'청사')]])+
-  `<h4>주요 거점과의 거리</h4><table class="stack hubs"><thead><tr><th>거점</th><th>유형</th><th class="n">방위</th><th class="n">직선거리</th><th class="n">차량(추정)</th></tr></thead><tbody>${rg.hubs.map(h=>`<tr><td>${esc(h.name)}</td><td>${h.type}</td><td class="n">${dir8(h.b)}</td><td class="n">${fmt(h.d/1000,1)}km</td><td class="n">${drive(h.d)}분</td></tr>`).join('')}</tbody></table></div></div><p class="src">차량 소요는 직선거리×1.3을 도로 거리로 보고 구간별 평균 속도로 나눈 추정치입니다. 철도역·IC·터미널·공항은 OpenStreetMap 기준입니다.</p>`}
- if(k==='L1')return kv([['최근접 철도역',nearTxt('rail',r)],[`철도역·출입구 (반경 ${R})`,c.rail.count+'곳'],['버스정류장 (300m 안)',c.bus.items.filter(i=>i.d<=300).length+'곳'],[`버스정류장 (반경 ${R})`,c.bus.count+'곳'],['최근접 간선도로',r.roads[0]?`${r.roads[0].name} · ${mt(r.roads[0].d)}`:'반경 안 없음'],['간선도로 노선 수',r.roads.length+'개']]);
- if(k==='L2')return kv([['최근접 생활편의',nearTxt('daily',r)],['생활편의시설',c.daily.count+'곳'],['음식·카페',c.food.count+'곳'],['판매·상업',c.retail.count+'곳'],['주차장',c.parking.count+'곳'],['활동 밀집 지점',r.hot?`${r.hot.dir}쪽 ${mt(r.hot.d)} (대상지 강도 ${Math.round(r.hot.ratio*100)}%)`:'—'],['행정동 종사자수',$('f_worker').value?fmt(num('f_worker'))+'명':'—'],['행정동 인구밀도',$('f_dens').value?fmt(num('f_dens'))+'명/㎢':'—']]);
- if(k==='L3'){const g=cagr(l?.prices,5),mx=Math.max(...(l?.prices||[]).map(x=>x.v),1);
-  return kv([['용도지역',$('f_zone').value],['개발제한구역',l?.gb==null?null:l.gb?'해당':'해당 없음'],['지목 · 면적',[$('f_jimok').value,$('f_area').value&&$('f_area').value+' ㎡'].filter(Boolean).join(' · ')],['도로 접면',$('f_road').value],['지형',$('f_terrain').value],['개별공시지가',$('f_price').value?fmt(num('f_price'))+'원/㎡':''],['최근 5년 연평균 변화율',g?`${fmt(g.rate,1)}% (${g.from}~${g.to})`:null]])+
-  (l?.prices.length>1?`<h4>개별공시지가 추이 · 만 원/㎡</h4><ul class="bars wide">${l.prices.slice(-10).map(x=>`<li><span>${x.y}</span><i><s style="width:${x.v/mx*100}%"></s></i><em>${fmt(x.v/10000)}</em></li>`).join('')}</ul>`:'')+
-  `<h4>토지이용계획${l?` · ${l.uses.length}건`:''}</h4>`+(l?.uses.length?`<table class="stack"><thead><tr><th>지역·지구·구역</th><th>저촉 여부</th></tr></thead><tbody>${l.uses.map(u=>`<tr><td>${esc(u.n)}</td><td>${esc(u.c||'—')}</td></tr>`).join('')}</tbody></table>`:'<p class="ph">VWorld 토지이용계획 자료가 없습니다. <a href="https://www.eum.go.kr" target="_blank" rel="noopener">토지이음</a>에서 확인하세요.</p>')}
- if(k==='L4'){const lu=Object.entries(r.lu).sort((a,b)=>b[1]-a[1]).slice(0,5).map(([a,b])=>`${LU[a]||a} ${b}`).join(', ');return kv([['최근접 공원·여가',nearTxt('green',r)],['공원·여가시설',c.green.count+'곳'],['기피·위험시설',c.nuis.count?`${c.nuis.count}곳 (최근접 ${mt(c.nuis.near.d)})`:'없음'],['기능 혼합도',Math.round(r.mix*100)+'점'],['토지이용 구성 (구역 수)',lu||'자료 없음']])}
+if(k==='L0'){const rg=r.reg||{};if(!rg.hubs)return '<p class="ph">광역 자료가 없습니다.</p>';const RT=rg.routes||[],gt=t=>`<span class="gd" style="background:${t.gc}">${t.g}</span>`,row=t=>`<tr><td>${esc(t.name||t.label)}</td><td>${t.kind==='hub'?t.type:t.label}</td><td class="n">${fmt(t.d/1000,1)}km</td><td class="n">${fmt(t.dist/1000,1)}km</td><td class="n">${t.min}분${t.ok?'':'*'}</td><td>${gt(t)}</td></tr>`,TH='<thead><tr><th>지점</th><th>구분</th><th class="n">직선</th><th class="n">도로거리</th><th class="n">차량</th><th>접근</th></tr></thead>',sc=RT.filter(t=>t.kind!=='hub'),cnt=g=>RT.filter(t=>t.g===g).length;
+  return `<div class="l0"><div><div class="regmap" id="regMap" role="img" aria-label="대상지와 광역 거점 위치 지도"></div><div class="regkey" id="regKey"></div><div id="regFb" hidden>${hubDiagram(rg)}</div></div><div><div class="gsum">${['우수','보통','불리'].map(g=>`<div style="--g:${GCOL[g]}"><b>${cnt(g)}</b><span>접근 ${g}</span></div>`).join('')}</div><h4>광역 시설 · 광역도로 접근</h4><table class="stack hubs">${TH}<tbody>${sc.map(row).join('')||'<tr><td colspan="6">자료 없음</td></tr>'}</tbody></table>
+  <h4>주요 거점 접근</h4><table class="stack hubs">${TH}<tbody>${RT.filter(t=>t.kind==='hub').map(row).join('')}</tbody></table></div></div><p class="src">도로거리·차량 시간은 OSRM(OpenStreetMap 도로망) 경로 기준으로, 교통 혼잡은 반영하지 않은 값입니다. *표시는 경로 조회가 안 돼 직선거리×1.3으로 추정했습니다. 등급 기준(분, 우수/보통 이하): IC ${GRADE.ic.join('/')}, 광역도로 진입 ${GRADE.road.join('/')}, 철도역·터미널·청사 ${GRADE.rail.join('/')}, 공항 ${GRADE.air.join('/')}, 주요 거점 ${GRADE.hub.join('/')}.</p>`}
+ const MW=(id,lab,body)=>`<div class="lmap"><div><div class="minimap" id="mm_${id}" role="img" aria-label="${lab} 지도"></div><div class="regkey" id="mk_${id}"></div></div><div>${body}</div></div>`;
+ if(k==='L1')return MW('L1','협역 접근성',kv([['최근접 철도역',nearTxt('rail',r)],[`철도역·출입구 (반경 ${R})`,c.rail.count+'곳'],['버스정류장 (300m 안)',c.bus.items.filter(i=>i.d<=300).length+'곳'],[`버스정류장 (반경 ${R})`,c.bus.count+'곳'],['최근접 간선도로',r.roads[0]?`${r.roads[0].name} · ${mt(r.roads[0].d)}`:'반경 안 없음'],['간선도로 노선 수',r.roads.length+'개'],['최근접 역까지 도보',r.walk?`${fmt(r.walk.dist)}m · 약 ${r.walk.min}분${r.walk.ok?'':' (추정)'}`:'—']]));
+ if(k==='L2')return MW('L2','생활편의·상권',kv([['최근접 생활편의',nearTxt('daily',r)],['생활편의시설',c.daily.count+'곳'],['음식·카페',c.food.count+'곳'],['판매·상업',c.retail.count+'곳'],['주차장',c.parking.count+'곳'],['활동 밀집 지점',r.hot?`${r.hot.dir}쪽 ${mt(r.hot.d)} (대상지 강도 ${Math.round(r.hot.ratio*100)}%)`:'—'],['행정동 종사자수',$('f_worker').value?fmt(num('f_worker'))+'명':'—'],['행정동 인구밀도',$('f_dens').value?fmt(num('f_dens'))+'명/㎢':'—']]));
+ if(k==='L3'){const g=cagr(l?.prices,5),us=(l?.uses||[]).filter(u=>u.n&&u.n!==$('f_zone').value);
+  return kv([['용도지역',[$('f_zone').value,l?.gb?'개발제한구역':''].filter(Boolean).join(' · ')||null],['지목 · 면적',[$('f_jimok').value,$('f_area').value&&$('f_area').value+' ㎡'].filter(Boolean).join(' · ')],['도로 접면 · 지형',[$('f_road').value,$('f_terrain').value].filter(Boolean).join(' · ')],['개별공시지가',$('f_price').value?fmt(num('f_price'))+'원/㎡'+(g?` (최근 5년 연 ${g.rate>=0?'+':''}${fmt(g.rate,1)}%)`:''):''],['기타 지역·지구',us.length?us.slice(0,6).map(u=>esc(u.n)).join(', ')+(us.length>6?` 외 ${us.length-6}건`:''):(l?'없음':null)]])+'<p class="src">세부 규제는 <a href="https://www.eum.go.kr" target="_blank" rel="noopener">토지이음</a>에서 확인하세요.</p>'}
+ if(k==='L4'){const lu=Object.entries(r.lu).sort((a,b)=>b[1]-a[1]).slice(0,5).map(([a,b])=>`${LU[a]||a} ${b}`).join(', ');return MW('L4','녹지·환경',kv([['최근접 공원·여가',nearTxt('green',r)],['공원·여가시설',c.green.count+'곳'],['기피·위험시설',c.nuis.count?`${c.nuis.count}곳 (최근접 ${mt(c.nuis.near.d)})`:'없음'],['기능 혼합도',Math.round(r.mix*100)+'점'],['토지이용 구성 (구역 수)',lu||'자료 없음']]))}
  if(k==='H1')return popCharts();
  if(k==='H2')return kv([['최근접 학교·교육시설',nearTxt('edu',r)],['교육시설',c.edu.count+'곳'],['최근접 문화·예술',nearTxt('culture',r)],['문화·예술 시설',c.culture.count+'곳']]);
  if(k==='H3')return kv([['최근접 의료시설',nearTxt('health',r)],['의료시설',c.health.count+'곳'],['복지·돌봄 시설',c.care.count+'곳'],['고령인구 비율',$('f_old').value?$('f_old').value+'%':'—']]);
@@ -1387,6 +1508,7 @@ function renderAll(){
  $('kpis').innerHTML=`<div class="kpis"><div class="h"><b>${r.avgH}</b><span>인문사회환경 종합</span></div><div class="l"><b>${r.avgL}</b><span>입지환경 종합</span></div><div><b>${rail?mt(rail.d):'—'}</b><span>최근접 철도역</span></div><div><b>${$('f_old').value?$('f_old').value+'%':'—'}</b><span>고령인구 비율</span></div><div class="c"><b>${S.com?.tot!=null?fmt(S.com.tot):'—'}</b><span>반경 안 점포</span></div><div><b>${r.items.length}</b><span>반경 안 분석 시설</span></div></div>`;
  renderStoreKey();
  try{regMapInit()}catch(e){console.warn(e);if($('regMap')){$('regMap').hidden=true;$('regFb').hidden=false}}
+ try{lMaps(S.res)}catch(e){console.warn(e)}
  $('useRec').innerHTML=useHTML(r);
  $('synth').innerHTML=synth(r).map(s=>`<p>${esc(s)}</p>`).join('');
  fillSwot(false);renderMap();renderFacil();
@@ -1408,15 +1530,16 @@ async function run(){
  const needPop=!S.stats&&sgKey()&&sgSec();
  const needBiz=!needPop&&S.stats?.codes&&!S.stats.biz&&sgKey()&&sgSec(),useDg=!!dgKey();
  const useSe=useDg&&inSeoul(S.pt);S.sx=null;S.flow=null;
- PG.start('분석',[['poi',40,`반경 ${mt(R)} 주변 시설`],['reg',12,'광역 거점'],...(useDg?[['store',28,'상가 점포·주요 상권']]:[]),...(useSe?[['seoul',10,'서울시 매출·유동인구'],['seoul2',25,'격자 생활인구·지하철·상권']]:[]),...(needPop?[['pop',30,'인구·사업체 통계']]:[]),...(needBiz?[['biz',10,'사업체 통계']]:[]),['calc',8,'지표 계산·그래프']]);
+ PG.start('분석',[['poi',40,`반경 ${mt(R)} 주변 시설`],['reg',12,'광역 거점'],['route',14,'광역 도로 경로'],...(useDg?[['store',28,'상가 점포·주요 상권']]:[]),...(useSe?[['seoul',10,'서울시 매출·유동인구'],['seoul2',25,'격자 생활인구·지하철·상권']]:[]),...(needPop?[['pop',30,'인구·사업체 통계']]:[]),...(needBiz?[['biz',10,'사업체 통계']]:[]),['calc',8,'지표 계산·그래프']]);
  try{const sgP=needPop?loadStats(false):needBiz?loadBiz(S.stats.codes,S.stats.year).then(x=>{S.stats.biz=x;PG.done('biz')},()=>PG.done('biz')):null;
   const coP=useDg?loadCom(lat,lng,R).then(o=>{o.R=R;S.com=o;markKey('dg',true)},e=>{S.com={err:e.message,items:[],zones:[],R};markKey('dg',false);PG.done('store')})
    .then(async()=>{if(!useSe)return;const dg=comAgg()?.dong;if(!dg||!/^11/.test(dg.cd)){PG.done('seoul');PG.done('seoul2');return}
     const[o,x]=await Promise.all([loadSeoul(dg),loadSeoulPlus(lat,lng,R)]);S.sx=x;S.seoul=S.seoul||{};for(const k of['flpop','sales'])if(o[k]&&S.seoul[k]?.src!=='csv')S.seoul[k]=o[k];S.seoulErr=o.err}):null;
   let osmErr=null;const[d,rd]=await Promise.all([overpass(query(lat,lng,R,useSe)).catch(e=>{osmErr=e.message;return{elements:[]}}).then(x=>{PG.done('poi');return x}),overpass(regQuery(lat,lng)).catch(()=>null).then(x=>{PG.done('reg');return x})]);if(sgP)await sgP;if(coP)await coP;
+  const rgO=processReg(rd,lat,lng);await Promise.race([routeReg(rgO,lat,lng),new Promise(f=>setTimeout(f,25000))]).catch(e=>console.warn(e));if(rgO.routes)rgO.routes=rgO.routes.filter(t=>t.min!=null);PG.done('route');
   PG.set('calc',.3);await new Promise(f=>setTimeout(f,30));
   S.walk=(d.elements||[]).filter(e=>e.type==='way'&&e.geometry&&e.geometry.length>1&&e.tags?.highway);
-  S.res=process(d,lat,lng,R,processReg(rd,lat,lng));PG.set('calc',.6);S.res.hot=hotspot(S.res);try{S.flow=flowBuild();if(S.flow){heatOn=false;$('heatBtn').classList.remove('on');$('heatBtn').setAttribute('aria-pressed',false);$('heatKey').style.opacity=.4;if(mapReady)map.setLayoutProperty('heat','visibility','none')}}catch(e){console.warn(e)}renderAll();renderFlowBar();PG.finish(true);
+  S.res=process(d,lat,lng,R,rgO);S.res.walk=await Promise.race([routeWalk(S.res,lat,lng),new Promise(f=>setTimeout(()=>f(null),12000))]);PG.set('calc',.6);S.res.hot=hotspot(S.res);try{S.flow=flowBuild();if(S.flow){heatOn=false;$('heatBtn').classList.remove('on');$('heatBtn').setAttribute('aria-pressed',false);$('heatKey').style.opacity=.4;if(mapReady)map.setLayoutProperty('heat','visibility','none')}}catch(e){console.warn(e)}renderAll();renderFlowBar();PG.finish(true);
   status((osmErr?`주변 시설(OSM) 조회 실패(${osmErr}) — 시설 점수는 비어 있고 나머지 자료로 분석했습니다 · `:'')+`분석 완료 · 시설 ${S.res.items.length}곳, 간선도로 ${S.res.roads.length}개`+(S.land?' · 토지 정보 반영':'')+(S.stats?` · 인구 통계 ${S.stats.year}년 반영`:'')+(S.com?.items?.length?` · 점포 ${fmt(S.com.items.length)}곳`:S.com?.err?` · 점포 조회 실패(${S.com.err})`:'')+(S.seoul?.sales||S.seoul?.flpop?` · 서울시 ${[S.seoul.sales&&'매출',S.seoul.flpop&&'유동인구'].filter(Boolean).join('·')} 반영`:''));
   $('map').closest('.mapbox').scrollIntoView({block:'start'});if(S.flow)flowPlayStart();save()}
  catch(e){PG.finish(false,'주변 시설 조회 실패: '+e.message+'. 잠시 후 다시 시도하거나 반경을 줄여 보세요.')}
@@ -1438,7 +1561,7 @@ function report(){const r=S.res,o=[],P=s=>o.push(s);
    (S.sx?.trdar||[]).slice(0,10).forEach(x=>P(`- 상권 ${x.name}(${x.type}, ${mt(x.d)}): 분기 유동인구 ${x.fl?fmt(x.fl.tot):'—'}${yoOk(x.fl?.yoy)?` (${x.fl.yoy>=0?'+':''}${fmt(x.fl.yoy,1)}%)`:''}, 매출 ${x.sa?won(x.sa.tot)+'원':'—'}${yoOk(x.sa?.yoy)?` (${x.sa.yoy>=0?'+':''}${fmt(x.sa.yoy,1)}%)`:''}`));P('')}
   if(r&&lab){P(`종합 ${g==='L'?r.avgL:r.avgH}점 — `+lab.map((a,i)=>`${a} ${ax[i]}`).join(', '));P('')}
   SEC.filter(s=>s.k[0]===g).forEach((s,i)=>{P(`### ${i+1}. ${s.t}`);
-   if(s.k==='L0'&&r?.reg?.hubs)r.reg.hubs.forEach(h=>P(`- ${h.name}(${h.type}): ${dir8(h.b)} ${fmt(h.d/1000,1)}km, 차량 약 ${drive(h.d)}분(추정)`));
+   if(s.k==='L0'&&r?.reg?.routes)r.reg.routes.forEach(t=>P(`- ${t.name||t.label}(${t.kind==='hub'?t.type:t.label}): 도로 ${fmt(t.dist/1000,1)}km, 차량 ${t.min}분${t.ok?'':'(추정)'} · 접근 ${t.g}`));
    if(s.k==='H1')POPF.forEach(([id,l])=>{if(v(id))P(`- ${l}: ${v(id)}`)});
    if(r){T.innerHTML=secData(s.k,r);T.querySelectorAll('tbody tr').forEach(tr=>{const c=tr.children;if(c.length===2)P(`- ${c[0].textContent}: ${c[1].textContent}`)});
     (S.ins||[]).filter(x=>x.k===s.k).forEach(x=>P(`- (${x.q}) ${x.t}`))}
