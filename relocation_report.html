@@ -4,8 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>1기 공공기관 지방이전 현황 보고</title>
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" onerror="this.onerror=null;this.href='https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css'">
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<script>if(!window.maplibregl)document.write('<script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"><\/script>')</script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:"Pretendard","Malgun Gothic",sans-serif;background:#f4f6f9;color:#1f2937;height:100vh;display:flex;flex-direction:column}
@@ -25,9 +26,27 @@ aside input{margin:10px;padding:8px 10px;border:1px solid #d1d5db;border-radius:
 .item{padding:7px 10px;border-bottom:1px solid #f1f5f9;cursor:pointer;font-size:13px;display:flex;justify-content:space-between}
 .item:hover,.item.on{background:#e0ecff}
 .item small{color:#6b7280}
-#mapwrap{flex:1;position:relative}
+#mapwrap{flex:1;position:relative;display:flex;flex-direction:column;padding:12px;gap:8px;min-width:0}
+.legend{display:flex;flex-wrap:wrap;gap:6px}
+.legend button{display:inline-flex;align-items:center;gap:6px;border:1px solid #e7e7e4;background:#fff;border-radius:99px;padding:0 12px;min-height:30px;font-size:12px;cursor:pointer}
+.legend button.off{opacity:.45}.legend .dot{width:10px;height:10px;border-radius:50%}
+.mapbox{position:relative;flex:1;border-radius:16px;overflow:hidden;border:1px solid #e7e7e4;background:#dfe3e8}
 #map{position:absolute;inset:0}
-#detail{position:absolute;right:14px;top:14px;width:330px;background:#fff;border-radius:10px;box-shadow:0 6px 24px rgba(0,0,0,.18);z-index:1000;padding:16px;display:none}
+.mapctl{position:absolute;left:12px;top:12px;z-index:5;display:flex;flex-wrap:wrap;gap:6px}
+.seg{display:inline-flex;background:#fff;border-radius:10px;box-shadow:0 2px 10px #0002;overflow:hidden}
+.seg button{border:0;background:transparent;color:#5b5c63;font:600 13px/1 inherit;padding:0 12px;min-height:34px;cursor:pointer}
+.seg button.on{background:#17181c;color:#fff}
+.mapmsg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;color:#555;font-size:14px;line-height:1.7;padding:40px}
+.rm{display:flex;align-items:center;gap:5px;cursor:pointer}
+.rm i{flex:none;border-radius:50%;border:2px solid #fff;box-shadow:0 1px 4px #0005}
+.rm b{font:600 12px/1.25 "Pretendard Variable",Pretendard,sans-serif;color:#17181c;background:#fffffff0;padding:3px 7px;border-radius:6px;box-shadow:0 1px 4px #0003;white-space:nowrap}
+.rm b small{display:block;font-weight:500;color:#5b5c63;font-size:11px}
+.rm.on i{box-shadow:0 0 0 6px #e0313155;border-color:#111}
+.rm.on b{background:#17181c;color:#fff}.rm.on b small{color:#ddd}
+.lblhide .rm:not(.on):not(.city) b{display:none}
+.rm.city b{background:#0f2a4a;color:#fff;font-size:13px}
+.maplibregl-popup-content{font:13px/1.5 "Pretendard Variable",Pretendard,sans-serif;border-radius:10px;padding:10px 12px;color:#17181c}
+#detail{position:absolute;right:66px;top:60px;width:330px;background:#fff;border-radius:10px;box-shadow:0 6px 24px rgba(0,0,0,.18);z-index:1000;padding:16px;display:none}
 #detail h2{font-size:17px;color:#0f2a4a;margin-bottom:2px}
 #detail .loc{font-size:12px;color:#6b7280;margin-bottom:10px}
 #detail p{font-size:13px;line-height:1.5;margin-bottom:10px}
@@ -60,7 +79,15 @@ footer{font-size:11px;color:#6b7280;padding:6px 22px;background:#fff;border-top:
     <div id="list"></div>
   </aside>
   <div id="mapwrap">
-    <div id="map"></div>
+    <div class="legend" id="legend"></div>
+    <div class="mapbox">
+      <div id="map"></div>
+      <div class="mapctl">
+        <div class="seg" id="segBase"><button data-b="map" class="on">지도</button><button data-b="sat">위성</button><button data-b="hyb">위성+지명</button></div>
+        <div class="seg" id="segView"><button data-v="2d" class="on">2D</button><button data-v="3d">3D 버드아이</button></div>
+        <div class="seg"><button id="btnAll">전국 보기</button></div>
+      </div>
+    </div>
     <div id="detail"><button class="x" onclick="closeD()">×</button><div id="dbody"></div></div>
   </div>
 </main>
@@ -114,14 +141,54 @@ document.getElementById('kCnt').textContent = items.length+'개';
 const tot = items.reduce((a,b)=>({a:a.a+b.area,s:a.s+b.staff}),{a:0,s:0});
 document.getElementById('kAvg').textContent = (toPy(tot.a)/tot.s).toFixed(1)+'평';
 
-const map = L.map('map').setView([36.2,127.9],7);
-L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap'}).addTo(map);
-const markers = items.map(it=>{
-  const m = L.circleMarker([it.lat,it.lng],{radius:5+Math.sqrt(it.staff)/6,color:'#0f2a4a',weight:1,fillColor:'#2563eb',fillOpacity:.7})
-    .addTo(map).bindTooltip(it.name);
-  m.on('click',()=>show(it.i));
-  return m;
-});
+const CITYC={"부산":"#c4122f","대구":"#1d4fa8","광주·전남":"#17784b","울산":"#b4500c","강원":"#6a4ce2","충북":"#0e7c86","전북":"#a8327d","경북":"#4b5866","경남":"#c79a00","제주":"#2b8a3e"};
+const KR=[[124.6,33.0],[131.0,38.7]];
+let map=null,mk=[],hidden=new Set();
+if(window.maplibregl){
+ map=new maplibregl.Map({container:'map',bounds:KR,fitBoundsOptions:{padding:30},maxPitch:75,attributionControl:{compact:true},
+  style:{version:8,sources:{
+   osm:{type:'raster',tileSize:256,maxzoom:19,tiles:['https://tile.openstreetmap.org/{z}/{x}/{y}.png'],attribution:'© OpenStreetMap contributors'},
+   sat:{type:'raster',tileSize:256,maxzoom:19,tiles:['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'],attribution:'Imagery © Esri'},
+   hyb:{type:'raster',tileSize:256,maxzoom:19,tiles:['https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}']},
+   omt:{type:'vector',url:'https://tiles.openfreemap.org/planet'}},
+  layers:[{id:'bg',type:'background',paint:{'background-color':'#dfe3e8'}},
+   {id:'osm',type:'raster',source:'osm',paint:{'raster-saturation':-.35}},
+   {id:'sat',type:'raster',source:'sat',layout:{visibility:'none'}},
+   {id:'hyb',type:'raster',source:'hyb',layout:{visibility:'none'}},
+   {id:'bldg3d',type:'fill-extrusion',source:'omt','source-layer':'building',minzoom:13,layout:{visibility:'none'},paint:{'fill-extrusion-color':['interpolate',['linear'],['coalesce',['get','render_height'],10],0,'#e9edf2',60,'#c9d3df',200,'#9fb0c6'],'fill-extrusion-height':['coalesce',['get','render_height'],10],'fill-extrusion-base':['coalesce',['get','render_min_height'],0],'fill-extrusion-opacity':.6}}]}});
+ map.addControl(new maplibregl.NavigationControl({visualizePitch:true}),'top-right');
+ map.addControl(new maplibregl.ScaleControl({unit:'metric'}),'bottom-right');
+ // 기관 마커 (원 크기 = 근무인력)
+ mk=items.map(it=>{const e=document.createElement('div');e.className='rm';const r=Math.round(10+Math.sqrt(it.staff)/4);
+  e.innerHTML=`<i style="width:${r}px;height:${r}px;background:${CITYC[it.city]}"></i><b>${it.name}<small>${it.staff.toLocaleString()}명 · ${it.pp.toFixed(1)}평/인</small></b>`;
+  e.onclick=ev=>{ev.stopPropagation();show(it.i)};
+  return {el:e,m:new maplibregl.Marker({element:e,anchor:'left',offset:[-r/2,0]}).setLngLat([it.lng,it.lat]).addTo(map),it}});
+ // 혁신도시 라벨 (전국 축척용)
+ const cityMk=Object.keys(CITYC).map(c=>{const a=items.filter(x=>x.city===c),lat=a.reduce((s,x)=>s+x.lat,0)/a.length,lng=a.reduce((s,x)=>s+x.lng,0)/a.length,st=a.reduce((s,x)=>s+x.staff,0);
+  const e=document.createElement('div');e.className='rm city';e.innerHTML=`<i style="width:14px;height:14px;background:${CITYC[c]}"></i><b>${c} 혁신도시<small style="color:#cbd5e1">${a.length}개 기관 · ${st.toLocaleString()}명</small></b>`;
+  e.onclick=()=>{map.fitBounds(a.reduce((b,x)=>[[Math.min(b[0][0],x.lng),Math.min(b[0][1],x.lat)],[Math.max(b[1][0],x.lng),Math.max(b[1][1],x.lat)]],[[lng,lat],[lng,lat]]),{padding:120,maxZoom:14})};
+  return {el:e,c,m:new maplibregl.Marker({element:e,anchor:'left',offset:[-7,0]}).setLngLat([lng,lat]).addTo(map)}});
+ const zoomUI=()=>{const z=map.getZoom(),far=z<9.5;
+  mk.forEach(o=>o.el.style.display=(far||hidden.has(o.it.city))?'none':'');
+  cityMk.forEach(o=>o.el.style.display=(!far||hidden.has(o.c))?'none':'');
+  document.getElementById('map').classList.toggle('lblhide',z<12.5)};
+ map.on('zoom',zoomUI);map.on('load',zoomUI);window.zoomUI=zoomUI;
+ // 배경지도 전환
+ document.querySelectorAll('#segBase button').forEach(b=>b.onclick=()=>{const v=b.dataset.b;
+  document.querySelectorAll('#segBase button').forEach(x=>x.classList.toggle('on',x===b));
+  map.setLayoutProperty('osm','visibility',v==='map'?'visible':'none');
+  map.setLayoutProperty('sat','visibility',v==='map'?'none':'visible');
+  map.setLayoutProperty('hyb','visibility',v==='hyb'?'visible':'none')});
+ // 2D / 3D 버드아이
+ document.querySelectorAll('#segView button').forEach(b=>b.onclick=()=>{const d3=b.dataset.v==='3d';
+  document.querySelectorAll('#segView button').forEach(x=>x.classList.toggle('on',x===b));
+  map.setLayoutProperty('bldg3d','visibility',d3?'visible':'none');
+  map.easeTo({pitch:d3?60:0,bearing:d3?-20:0,duration:700})});
+ document.getElementById('btnAll').onclick=closeD;
+}else document.getElementById('map').innerHTML='<div class="mapmsg">지도 라이브러리(MapLibre)를 불러오지 못했습니다.<br>인터넷 연결 또는 unpkg.com · cdn.jsdelivr.net 차단 여부를 확인하세요.<br>좌측 목록에서 기관을 선택하면 상세정보는 표시됩니다.</div>';
+// 범례(혁신도시 on/off)
+document.getElementById('legend').innerHTML=Object.entries(CITYC).map(([c,col])=>`<button data-c="${c}"><span class="dot" style="background:${col}"></span>${c}</button>`).join('');
+document.querySelectorAll('#legend button').forEach(b=>b.onclick=()=>{const c=b.dataset.c;hidden.has(c)?hidden.delete(c):hidden.add(c);b.classList.toggle('off');window.zoomUI&&zoomUI()});
 
 function show(i){
   const it = items[i];
@@ -142,10 +209,10 @@ function show(i){
    <div class="note">필요면적 대비 확보율 ${(have/need*100).toFixed(0)}% · 수치는 개략 추정치</div>`;
   document.getElementById('detail').style.display='block';
   document.querySelectorAll('.item').forEach(e=>e.classList.toggle('on',+e.dataset.i===i));
-  map.flyTo([it.lat,it.lng],13,{duration:.6});
-  markers[i].openTooltip();
+  mk.forEach(o=>o.el.classList.toggle('on',o.it.i===i));
+  if(map)map.flyTo({center:[it.lng,it.lat],zoom:15,duration:900,pitch:map.getPitch()});
 }
-function closeD(){document.getElementById('detail').style.display='none';map.flyTo([36.2,127.9],7)}
+function closeD(){document.getElementById('detail').style.display='none';mk.forEach(o=>o.el.classList.remove('on'));document.querySelectorAll('.item').forEach(e=>e.classList.remove('on'));if(map)map.fitBounds(KR,{padding:30,pitch:map.getPitch()})}
 
 function render(q=''){
   const g = {};
