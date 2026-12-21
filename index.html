@@ -10,20 +10,20 @@
 <script>if(!window.maplibregl)document.write('<script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"><\/script>')</script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#F1F2F2,#0f1719);--paper:light-dark(#FFFFFF,#152124);--ink:light-dark(#1B2A2F,#E3E6E6);--mut:light-dark(#56625F,#9AA5A3);--line:light-dark(#E3E6E6,#26343A);--soft:light-dark(#F1F2F2,#1B2A2F);--fog:light-dark(#E3E6E6,#22313A);--cg:light-dark(#7F8A88,#8E9997);--lc:light-dark(#CDD3D2,#43514F);--G:light-dark(#17704F,#5DBE93);--P:light-dark(#6A2563,#CE86C4);
- --L:var(--ink);--Lt:var(--soft);--H:var(--ink);--Ht:var(--soft);--S:var(--G);--St:var(--soft);--W:var(--mut);--Wt:var(--soft);--C:var(--ink);--Ct:var(--soft)}
+:root{color-scheme:light dark;--bg:light-dark(#f5f5f3,#0e0f11);--paper:light-dark(#fff,#16171a);--ink:light-dark(#17181c,#ececef);--mut:light-dark(#6c6d74,#9b9ca4);--line:light-dark(#e7e7e4,#2a2b30);--soft:light-dark(#f5f5f3,#1e1f23);
+ --L:light-dark(#c4122f,#ff5a6e);--Lt:light-dark(#fcebed,#3a171d);--H:light-dark(#1d4fa8,#7ea6ff);--Ht:light-dark(#e9effa,#17233b);--S:light-dark(#17784b,#5fd39a);--St:light-dark(#e5f4ec,#14301f);--W:light-dark(#6c6d74,#a7a8b0);--Wt:light-dark(#efeff0,#26272c);--C:light-dark(#b4500c,#ff9b4a);--Ct:light-dark(#fdf0e4,#3a2414)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "Pretendard Variable",Pretendard,"Noto Sans KR",system-ui,sans-serif;letter-spacing:-.01em;overflow-x:clip;-webkit-font-smoothing:antialiased}
 a{color:inherit}.scroll{overflow-x:auto}html{scroll-padding-top:96px;scroll-behavior:smooth}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 input,select,textarea,button{font:inherit;font-size:16px;color:inherit;letter-spacing:inherit}
-:focus-visible{outline:2px solid var(--G);outline-offset:2px}
+:focus-visible{outline:2px solid var(--H);outline-offset:2px}
 /* bar */
 .bar{position:sticky;top:0;z-index:1000;background:color-mix(in srgb,var(--paper) 92%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
 .bar .in{padding:10px clamp(12px,2vw,28px);display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .brand{font-weight:800;font-size:15px;margin-right:8px;white-space:nowrap}
-.brand i{font-style:normal;color:var(--G)}
+.brand i{font-style:normal;color:var(--L)}
 .fld{background:var(--soft);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:8px 12px}
 .bar #addr{flex:1 1 280px}
 .btn{min-height:44px;padding:8px 16px;border:1px solid var(--line);border-radius:10px;background:var(--paper);font-weight:600;cursor:pointer;white-space:nowrap}
@@ -33,16 +33,16 @@ input,select,textarea,button{font:inherit;font-size:16px;color:inherit;letter-sp
 .pg{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:12px;min-height:22px;font-size:13px}
 .pg[hidden]{display:none}
 .pgbar{flex:0 1 520px;min-width:140px;height:10px;border-radius:99px;background:color-mix(in srgb,var(--ink) 9%,transparent);overflow:hidden}
-.pgbar i{display:block;height:100%;width:0;border-radius:99px;background:var(--G);transition:width .25s linear}
-.pg.ok .pgbar i{background:var(--G)}.pg.bad .pgbar i{background:var(--P)}
+.pgbar i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#3d6fd1,#1d4fa8);transition:width .25s linear}
+.pg.ok .pgbar i{background:#1f8a4c}.pg.bad .pgbar i{background:var(--L)}
 .pg b{font-variant-numeric:tabular-nums;min-width:3.2em;font-weight:700}
 .pg span{color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 .pg:not([hidden])+.st{display:none}
 @media(prefers-reduced-motion:reduce){.pgbar i{transition:none}}
-.bar .st{flex:1 1 auto;font-size:13px;color:var(--mut);min-height:20px}.st.err,.st2.err{color:var(--P)}
+.bar .st{flex:1 1 auto;font-size:13px;color:var(--mut);min-height:20px}.st.err,.st2.err{color:var(--L)}
 .keys{display:flex;gap:6px;flex-wrap:wrap}
 .keys i{font-style:normal;font-size:12px;padding:3px 10px;border-radius:99px;background:var(--Wt);color:var(--W)}
-.keys i.on{background:var(--St);color:var(--S)}.keys i.bad{background:var(--soft);color:var(--P)}
+.keys i.on{background:var(--St);color:var(--S)}.keys i.bad{background:var(--Lt);color:var(--L)}
 dialog{border:1px solid var(--line);border-radius:16px;background:var(--paper);color:var(--ink);max-width:520px;width:calc(100% - 32px);padding:28px;box-shadow:0 20px 60px #0003}
 dialog::backdrop{background:#0006}
 dialog h3{margin:0 0 4px;border:0;padding:0;font-size:20px}
@@ -58,10 +58,10 @@ dialog input{width:100%}
 .side .lv2{padding-left:22px;font-size:13px}
 .paper{background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:clamp(20px,3vw,48px);min-width:0}
 /* cover */
-.cover{padding-bottom:28px;border-bottom:2px solid var(--ink)}
-.kind{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:var(--G);padding:0;margin:0 0 12px}
+.cover{padding-bottom:28px;border-bottom:1px solid var(--line)}
+.kind{display:inline-block;font-size:13px;font-weight:600;color:var(--L);background:var(--Lt);padding:4px 10px;border-radius:99px;margin:0 0 14px}
 .cover h1{font-size:clamp(32px,5vw,46px);line-height:1.1;font-weight:800;letter-spacing:-.035em;margin:0 0 6px}
-.cover .sub0{color:var(--mut);margin:0 0 26px;font-size:17px;border-left:3px solid var(--G);padding-left:12px}
+.cover .sub0{color:var(--mut);margin:0 0 26px;font-size:17px}
 .meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:14px 24px}
 .meta span{display:block;font-size:12px;color:var(--mut);margin-bottom:2px}
 .meta b{font-weight:600}
@@ -69,35 +69,35 @@ dialog input{width:100%}
 /* chapters */
 h2{display:flex;align-items:baseline;gap:14px;font-size:clamp(24px,3vw,30px);font-weight:800;letter-spacing:-.03em;margin:64px 0 6px}
 h2 .no{font-size:.9em;font-weight:700;color:var(--mut);font-family:"Times New Roman",serif}
-h2.L .no,h2.H .no,h2.C .no{color:var(--ink)}h2{border-bottom:1px solid var(--ink);padding-bottom:10px}
-.lead{color:var(--mut);margin:0 0 22px;font-size:15px;max-width:70ch;border-left:3px solid var(--G);padding-left:12px}
+h2.L .no{color:var(--L)}h2.H .no{color:var(--H)}h2.C .no{color:var(--C)}
+.lead{color:var(--mut);margin:0 0 22px;font-size:15px;max-width:70ch}
 .sub{margin-top:40px;padding-top:28px;border-top:1px solid var(--line);break-inside:avoid-page}
 @media(min-width:1480px){#secs_C{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:48px;align-items:start}#sec_C1,#sec_C2{grid-column:1/-1}#secs_L,#secs_H{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:48px;align-items:start}#sec_H1,#sec_L0{grid-column:1/-1}
  .sum{grid-template-columns:minmax(0,2fr) minmax(0,3fr)}.ov{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(min-width:1480px){.ovgrid{display:grid;grid-template-columns:minmax(0,3fr) minmax(360px,2fr);gap:32px;align-items:start}.ovgrid .ov{grid-template-columns:minmax(0,1fr)}}
 h3{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:19px;font-weight:700;letter-spacing:-.02em;margin:0 0 14px}
-h3 .n0{color:var(--mut);font-weight:500;margin-right:6px}h3>span:first-child::before{content:'';display:inline-block;width:10px;height:10px;background:var(--G);margin-right:9px;vertical-align:1px}
+h3 .n0{color:var(--mut);font-weight:500;margin-right:6px}
 .score{font-size:14px;font-weight:700;padding:4px 12px;border-radius:99px;white-space:nowrap}
 .score:empty{display:none}
-.score{background:transparent;color:var(--ink);border:1px solid var(--lc)}
+.L .score{background:var(--Lt);color:var(--L)}.C .score{background:var(--Ct);color:var(--C)}.H .score{background:var(--Ht);color:var(--H)}
 h4{font-size:13px;font-weight:600;color:var(--mut);margin:20px 0 8px}
 table{border-collapse:collapse;width:100%;font-size:15px}
 th,td{text-align:left;padding:10px 12px 10px 0;border-bottom:1px solid var(--line);vertical-align:top}
-thead th{font-size:13px;font-weight:700;color:var(--ink);border-bottom:1.5px solid var(--ink)}
+thead th{font-size:13px;font-weight:600;color:var(--mut)}
 tbody th{font-weight:500;color:var(--mut);width:34%;font-size:14px}
 td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 td input{width:100%;border:0;border-radius:6px;background:transparent;padding:4px 8px;margin:-4px -8px;min-height:34px;font-weight:500}
 td input:hover{background:var(--soft)}td input:focus{background:var(--soft);outline:1px solid var(--line)}
-.mapbox{position:relative;height:clamp(420px,72vh,860px);border-radius:16px;overflow:hidden;border:1px solid var(--line);background:#E3E6E6;margin-bottom:12px}
+.mapbox{position:relative;height:clamp(420px,72vh,860px);border-radius:16px;overflow:hidden;border:1px solid var(--line);background:#dfe3e8;margin-bottom:12px}
 #map,#nmap,#vw3d{position:absolute;inset:0;width:100%;height:100%;border:0}
 #vw3d{background:#0b1320}
 .mapctl{position:absolute;left:12px;top:12px;z-index:5;display:flex;flex-wrap:wrap;gap:6px;max-width:calc(100% - 70px)}
 .seg{display:inline-flex;background:#fff;border-radius:10px;box-shadow:0 2px 10px #0002;overflow:hidden}
-.seg button{border:0;background:transparent;color:#56625F;font:600 13px/1 inherit;padding:0 12px;min-height:36px;cursor:pointer;white-space:nowrap}
-.seg button.on{background:#1B2A2F;color:#fff}
+.seg button{border:0;background:transparent;color:#5b5c63;font:600 13px/1 inherit;padding:0 12px;min-height:36px;cursor:pointer;white-space:nowrap}
+.seg button.on{background:#17181c;color:#fff}
 .seg[hidden],.seg button[hidden]{display:none!important}
 @media(max-width:700px){.mapbox{height:440px}.mapctl{left:8px;top:8px;gap:4px;max-width:calc(100% - 56px)}.seg button{padding:0 9px;min-height:32px;font-size:12px}}
-.seg button:focus-visible{outline:2px solid var(--G);outline-offset:-2px}
+.seg button:focus-visible{outline:2px solid var(--H);outline-offset:-2px}
 .mapmsg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;color:#555;font-size:14px;line-height:1.7;padding:40px}
 .legend{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 6px}
 .legend button{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--paper);border-radius:99px;padding:0 12px;min-height:34px;font-size:13px;cursor:pointer}
@@ -105,17 +105,17 @@ td input:hover{background:var(--soft)}td input:focus{background:var(--soft);outl
 .legend .dot{margin:0}
 .heatkey{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;font-size:13px;color:var(--mut);margin:0 0 10px}
 .heatkey span{color:var(--ink);font-weight:600}.heatkey b{font-weight:500}
-.heatkey i{display:inline-block;width:140px;height:10px;border-radius:5px;background:linear-gradient(90deg,#E3E6E6,#CDD3D2,#7F8A88,#3E8C6C,#17704F)}
+.heatkey i{display:inline-block;width:140px;height:10px;border-radius:5px;background:linear-gradient(90deg,#ffffb2,#fecc5c,#fd8d3c,#f03b20,#bd0026)}
 .heatkey em{font-style:normal;flex:1 1 100%;font-size:12px}
-.maplibregl-popup-content{font:13px/1.5 "Pretendard Variable",Pretendard,sans-serif;border-radius:10px;padding:10px 12px;color:#1B2A2F}
+.maplibregl-popup-content{font:13px/1.5 "Pretendard Variable",Pretendard,sans-serif;border-radius:10px;padding:10px 12px;color:#17181c}
 .ov{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 36px;align-items:start}
 @media(max-width:820px){.ov{grid-template-columns:minmax(0,1fr)}}
 .st2{font-size:13px;color:var(--mut);margin:8px 0 0;min-height:20px}
 .ph{color:var(--mut);font-size:14px}
-.ins{list-style:none;margin:0;padding:14px 16px;display:grid;gap:8px;background:var(--soft)}
+.ins{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .ins li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:start;font-size:15px}
 .q{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:6px;margin-top:2px}
-.q.S{background:var(--G);color:#fff}.q.W{background:var(--lc);color:var(--ink)}.q.O{background:var(--ink);color:#fff}.q.T{background:var(--P);color:#fff}.q.N{background:var(--soft);color:var(--mut)}
+.q.S{background:var(--St);color:var(--S)}.q.W{background:var(--Wt);color:var(--W)}.q.O{background:var(--Ht);color:var(--H)}.q.T{background:var(--Lt);color:var(--L)}.q.N{background:var(--Wt);color:var(--W)}
 label.op{display:block;font-size:13px;font-weight:600;color:var(--mut);margin:20px 0 6px}
 textarea{width:100%;min-height:76px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--soft);resize:vertical;line-height:1.6}
 .card{border:1px solid var(--line);border-radius:16px;padding:22px}
@@ -123,14 +123,14 @@ textarea{width:100%;min-height:76px;padding:12px 14px;border:1px solid var(--lin
 @media(max-width:720px){.sum{grid-template-columns:minmax(0,1fr)}}
 .big{font-size:52px;font-weight:800;letter-spacing:-.04em;line-height:1}
 .big+span{color:var(--mut);margin-left:4px}
-.big{color:var(--G)}
+.L .big{color:var(--L)}.C .big{color:var(--C)}.H .big{color:var(--H)}
 svg.radar{width:100%;height:auto;display:block;max-width:380px;margin:0 auto}
 .bars{list-style:none;margin:14px 0 0;padding:0}
 .bars li{display:grid;grid-template-columns:6.5em minmax(0,1fr) 2.6em;gap:10px;align-items:center;font-size:14px;margin:8px 0}
 .bars i{display:block;height:8px;border-radius:99px;background:var(--soft);overflow:hidden}.bars s{display:block;height:100%;border-radius:99px;text-decoration:none}
 .bars em{font-style:normal;text-align:right;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
 .bars.wide li{grid-template-columns:3.5em minmax(0,1fr) 4em}
-.bars s{background:var(--cg)}
+.L .bars s{background:var(--L)}.H .bars s{background:var(--H)}
 .l0{display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:24px;align-items:start}@media(max-width:900px){.l0{grid-template-columns:minmax(0,1fr)}}
 svg.hub{max-width:420px;margin:0 auto}
 .charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,540px),1fr));gap:22px 32px;margin:6px 0 10px}
@@ -144,13 +144,13 @@ svg.ch .ax{stroke:currentColor;stroke-opacity:.35}svg.ch .gr{stroke:currentColor
 svg.dn{width:120px;height:120px;color:var(--ink)}svg.dn .dv{font-size:15px;font-weight:800;fill:currentColor}
 .kpis.sm b{font-size:24px}.kpis.sm span{font-size:12.5px}
 .csvbox{border:1px dashed var(--line);border-radius:14px;padding:16px 18px;margin:8px 0 14px;background:var(--soft)}.csvbox p{margin:.2em 0}.csvbox ol{margin:.4em 0;padding-left:1.3em}
-.na{color:var(--mut);font-weight:600}.tscroll{overflow-x:auto;-webkit-overflow-scrolling:touch}.tscroll table{min-width:560px}.tscroll td,.tscroll th{white-space:nowrap}.flowbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin:0 0 10px}.flowbar[hidden]{display:none}.flowbar .btn.sm{min-height:34px;padding:4px 12px;font-size:13px}.flowbar .btn.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}.flowbar input[type=range]{flex:1 1 200px;accent-color:var(--G)}.flowbar .hr{font-weight:800;font-variant-numeric:tabular-nums;min-width:3em}.fkey{display:flex;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--mut)}.fkey span{display:inline-flex;align-items:center;gap:5px}.fkey i{width:16px;height:5px;border-radius:3px;display:inline-block}.flowbar em{flex-basis:100%;font-style:normal;font-size:12px;color:var(--mut)}.storekey[hidden]{display:none}.storekey{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12.5px;color:var(--mut);margin:-4px 0 10px}.storekey span{display:inline-flex;align-items:center;gap:6px}.storekey i{width:10px;height:10px;border-radius:50%;display:inline-block}
+.na{color:var(--mut);font-weight:600}.tscroll{overflow-x:auto;-webkit-overflow-scrolling:touch}.tscroll table{min-width:560px}.tscroll td,.tscroll th{white-space:nowrap}.flowbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin:0 0 10px}.flowbar[hidden]{display:none}.flowbar .btn.sm{min-height:34px;padding:4px 12px;font-size:13px}.flowbar .btn.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}.flowbar input[type=range]{flex:1 1 200px;accent-color:var(--C)}.flowbar .hr{font-weight:800;font-variant-numeric:tabular-nums;min-width:3em}.fkey{display:flex;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--mut)}.fkey span{display:inline-flex;align-items:center;gap:5px}.fkey i{width:16px;height:5px;border-radius:3px;display:inline-block}.flowbar em{flex-basis:100%;font-style:normal;font-size:12px;color:var(--mut)}.storekey[hidden]{display:none}.storekey{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12.5px;color:var(--mut);margin:-4px 0 10px}.storekey span{display:inline-flex;align-items:center;gap:6px}.storekey i{width:10px;height:10px;border-radius:50%;display:inline-block}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,136px),1fr));gap:12px;margin:0 0 22px}
 .kpis div{border:1px solid var(--line);border-radius:14px;padding:16px}
 .kpis b{display:block;font-size:30px;font-weight:800;letter-spacing:-.03em;line-height:1.1}
 .kpis span{font-size:13px;color:var(--mut)}
-.kpis .l b,.kpis .c b{color:var(--ink)}.kpis em{display:block;font-style:normal;font-size:12px;color:var(--mut);margin-top:2px}.kpis .h b{color:var(--ink)}
-.synth{background:var(--fog);border-top:3px solid var(--G);border-radius:0;padding:18px 20px;margin:0 0 26px}
+.kpis .l b{color:var(--L)}.kpis .c b{color:var(--C)}.kpis em{display:block;font-style:normal;font-size:12px;color:var(--mut);margin-top:2px}.kpis .h b{color:var(--H)}
+.synth{background:var(--soft);border-radius:14px;padding:18px 20px;margin:0 0 26px}
 .synth p{margin:4px 0}.synth p:first-child{font-weight:700}
 .swot{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 @media(max-width:620px){.swot{grid-template-columns:minmax(0,1fr)}}
@@ -310,24 +310,24 @@ const vwKey=()=>($('vwkey').value.trim()||CFG.vworldKey||'').trim();
 const nvKey=()=>($('nvkey').value.trim()||CFG.naverKeyId||'').trim();
 const sgKey=()=>($('sgkey').value.trim()||CFG.sgisKey||'').trim();
 const sgSec=()=>($('sgsec').value.trim()||CFG.sgisSecret||'').trim();
-const CL='#1B2A2F',CH='#1B2A2F',CG='#17704F',CP='#6A2563',CGR='#7F8A88',CLC='#CDD3D2';
+const CL='#c4122f',CH='#1d4fa8';
 const DAILY=/^(supermarket|convenience|bakery|greengrocer|butcher|laundry|dry_cleaning|hairdresser|chemist|optician|stationery)$/;
 const CATS=[
- {id:'edu',g:'H',n:'교육',c:'#1B2A2F',thr:12,m:t=>/^(school|kindergarten|university|college|library|language_school|prep_school|music_school|training)$/.test(t.amenity)},
- {id:'culture',g:'H',n:'문화·예술',c:'#1B2A2F',thr:4,m:t=>/^(theatre|cinema|arts_centre|community_centre|social_centre|events_venue|exhibition_centre)$/.test(t.amenity)||/^(museum|gallery)$/.test(t.tourism)},
- {id:'care',g:'H',n:'복지·돌봄',c:'#1B2A2F',thr:6,m:t=>/^(social_facility|childcare|nursing_home)$/.test(t.amenity)},
- {id:'health',g:'H',n:'의료',c:'#1B2A2F',thr:25,m:t=>/^(hospital|clinic|doctors|dentist|pharmacy)$/.test(t.amenity)||!!t.healthcare},
- {id:'heritage',g:'H',n:'역사·유산',c:'#56625F',thr:2,m:t=>!!(t.historic||t.heritage)},
- {id:'civic',g:'H',n:'공공·행정',c:'#1B2A2F',thr:4,m:t=>/^(townhall|police|fire_station|post_office|courthouse|public_building)$/.test(t.amenity)||t.office==='government'},
- {id:'relig',g:'H',n:'종교',c:'#1B2A2F',thr:6,m:t=>t.amenity==='place_of_worship'},
- {id:'green',g:'H',n:'공원·여가',c:'#1B2A2F',thr:8,m:t=>/^(park|playground|garden|sports_centre|pitch|fitness_station)$/.test(t.leisure)},
- {id:'rail',g:'L',n:'철도·지하철',c:'#3F4B49',thr:2,m:t=>/^(station|subway_entrance|halt)$/.test(t.railway)||t.public_transport==='station'},
- {id:'bus',g:'L',n:'버스정류장',c:'#7F8A88',thr:30,m:t=>t.highway==='bus_stop'},
- {id:'daily',g:'L',n:'생활편의',c:'#7F8A88',thr:30,m:t=>DAILY.test(t.shop)||t.amenity==='bank'},
- {id:'food',g:'L',n:'음식·카페',c:'#7F8A88',thr:60,m:t=>/^(restaurant|cafe|fast_food|bar|pub|food_court)$/.test(t.amenity)},
- {id:'retail',g:'L',n:'판매·상업',c:'#7F8A88',thr:50,m:t=>(!!t.shop&&!DAILY.test(t.shop)&&t.shop!=='vacant')||t.amenity==='marketplace'},
- {id:'parking',g:'L',n:'주차',c:'#7F8A88',thr:15,m:t=>t.amenity==='parking'},
- {id:'nuis',g:'L',n:'기피·위험시설',c:'#6A2563',thr:1,m:t=>/^(waste_disposal|waste_transfer_station|crematorium|grave_yard|funeral_hall|prison)$/.test(t.amenity)||/^(industrial|cemetery|landfill|military|quarry)$/.test(t.landuse)||/^(plant|substation)$/.test(t.power)}
+ {id:'edu',g:'H',n:'교육',c:'#2f6fe0',thr:12,m:t=>/^(school|kindergarten|university|college|library|language_school|prep_school|music_school|training)$/.test(t.amenity)},
+ {id:'culture',g:'H',n:'문화·예술',c:'#7b4fd1',thr:4,m:t=>/^(theatre|cinema|arts_centre|community_centre|social_centre|events_venue|exhibition_centre)$/.test(t.amenity)||/^(museum|gallery)$/.test(t.tourism)},
+ {id:'care',g:'H',n:'복지·돌봄',c:'#d9822b',thr:6,m:t=>/^(social_facility|childcare|nursing_home)$/.test(t.amenity)},
+ {id:'health',g:'H',n:'의료',c:'#d23f74',thr:25,m:t=>/^(hospital|clinic|doctors|dentist|pharmacy)$/.test(t.amenity)||!!t.healthcare},
+ {id:'heritage',g:'H',n:'역사·유산',c:'#9a7545',thr:2,m:t=>!!(t.historic||t.heritage)},
+ {id:'civic',g:'H',n:'공공·행정',c:'#4b5866',thr:4,m:t=>/^(townhall|police|fire_station|post_office|courthouse|public_building)$/.test(t.amenity)||t.office==='government'},
+ {id:'relig',g:'H',n:'종교',c:'#1f9688',thr:6,m:t=>t.amenity==='place_of_worship'},
+ {id:'green',g:'H',n:'공원·여가',c:'#2e9c5a',thr:8,m:t=>/^(park|playground|garden|sports_centre|pitch|fitness_station)$/.test(t.leisure)},
+ {id:'rail',g:'L',n:'철도·지하철',c:'#e0a800',thr:2,m:t=>/^(station|subway_entrance|halt)$/.test(t.railway)||t.public_transport==='station'},
+ {id:'bus',g:'L',n:'버스정류장',c:'#ef7d22',thr:30,m:t=>t.highway==='bus_stop'},
+ {id:'daily',g:'L',n:'생활편의',c:'#2aa39a',thr:30,m:t=>DAILY.test(t.shop)||t.amenity==='bank'},
+ {id:'food',g:'L',n:'음식·카페',c:'#e2574c',thr:60,m:t=>/^(restaurant|cafe|fast_food|bar|pub|food_court)$/.test(t.amenity)},
+ {id:'retail',g:'L',n:'판매·상업',c:'#9b4fb8',thr:50,m:t=>(!!t.shop&&!DAILY.test(t.shop)&&t.shop!=='vacant')||t.amenity==='marketplace'},
+ {id:'parking',g:'L',n:'주차',c:'#8a96a3',thr:15,m:t=>t.amenity==='parking'},
+ {id:'nuis',g:'L',n:'기피·위험시설',c:'#2b2b2b',thr:1,m:t=>/^(waste_disposal|waste_transfer_station|crematorium|grave_yard|funeral_hall|prison)$/.test(t.amenity)||/^(industrial|cemetery|landfill|military|quarry)$/.test(t.landuse)||/^(plant|substation)$/.test(t.power)}
 ];
 const CAT=Object.fromEntries(CATS.map(c=>[c.id,c]));
 const AX_L=['협역 접근','광역 접근','생활편의','상업 활력','녹지·쾌적','기능 혼합'];
@@ -376,35 +376,34 @@ if(MAP_OK){const T=baseTiles();
    hyb:{type:'raster',tileSize:256,maxzoom:19,tiles:T.hyb},osm:{type:'raster',tileSize:256,maxzoom:19,tiles:T.base},
    ...(vwKey()?{wms_cadastral:{type:'raster',tileSize:256,minzoom:WMS.cadastral[2],tiles:wmsTiles('cadastral')},wms_zoning:{type:'raster',tileSize:256,minzoom:WMS.zoning[2],tiles:wmsTiles('zoning')},wms_gb:{type:'raster',tileSize:256,minzoom:WMS.gb[2],tiles:wmsTiles('gb')}}:{}),
    omt:{type:'vector',url:'https://tiles.openfreemap.org/planet'}},
-  layers:[{id:'bg',type:'background',paint:{'background-color':'#E3E6E6'}},
+  layers:[{id:'bg',type:'background',paint:{'background-color':'#dfe3e8'}},
    ...(T.vw?[{id:'osm_fb',type:'raster',source:'osm_fb',layout:{visibility:'none'}},{id:'sat_fb',type:'raster',source:'sat_fb'}]:[]),
    {id:'osm',type:'raster',source:'osm',layout:{visibility:'none'}},{id:'sat',type:'raster',source:'sat'},{id:'hyb',type:'raster',source:'hyb',layout:{visibility:'none'}},
    ...(vwKey()?[{id:'wms_zoning',type:'raster',source:'wms_zoning',layout:{visibility:'none'},paint:{'raster-opacity':.55}},{id:'wms_gb',type:'raster',source:'wms_gb',layout:{visibility:'none'},paint:{'raster-opacity':.5}},{id:'wms_cadastral',type:'raster',source:'wms_cadastral',layout:{visibility:'none'},paint:{'raster-opacity':.9}}]:[]),
-   {id:'bldg3d',type:'fill-extrusion',source:'omt','source-layer':'building',minzoom:13,paint:{'fill-extrusion-color':['interpolate',['linear'],['coalesce',['get','render_height'],10],0,'#F1F2F2',60,'#CDD3D2',200,'#7F8A88'],'fill-extrusion-height':['coalesce',['get','render_height'],10],'fill-extrusion-base':['coalesce',['get','render_min_height'],0],'fill-extrusion-opacity':.55}}]}});
+   {id:'bldg3d',type:'fill-extrusion',source:'omt','source-layer':'building',minzoom:13,paint:{'fill-extrusion-color':['interpolate',['linear'],['coalesce',['get','render_height'],10],0,'#e9edf2',60,'#c9d3df',200,'#9fb0c6'],'fill-extrusion-height':['coalesce',['get','render_height'],10],'fill-extrusion-base':['coalesce',['get','render_min_height'],0],'fill-extrusion-opacity':.55}}]}});
  map.addControl(new maplibregl.NavigationControl({visualizePitch:true}),'top-right');
  map.addControl(new maplibregl.ScaleControl({unit:'metric'}),'bottom-right');
  map.once('style.load',()=>{
   for(const id of['radius','parcel','roads','pts','subject','heat','stores','zones','flow','stations','trdar'])map.addSource(id,{type:'geojson',data:EMPTY});
-  map.addLayer({id:'heat',type:'heatmap',source:'heat',paint:{'heatmap-weight':['get','w'],'heatmap-intensity':['interpolate',['linear'],['zoom'],12,.35,15,.6,18,1.1],'heatmap-radius':['interpolate',['linear'],['zoom'],12,22,15,48,18,110],'heatmap-opacity':.72,'heatmap-color':['interpolate',['linear'],['heatmap-density'],0,'rgba(227,230,230,0)',.12,'rgba(227,230,230,.55)',.3,'#CDD3D2',.5,'#7F8A88',.72,'#3E8C6C',1,'#17704F']}});
-  map.addLayer({id:'zones-fill',type:'fill',source:'zones',paint:{'fill-color':'#FFFFFF','fill-opacity':.10}});
-  map.addLayer({id:'zones-line',type:'line',source:'zones',paint:{'line-color':'#FFFFFF','line-width':2,'line-opacity':.95,'line-dasharray':[2,1.4]}});
+  map.addLayer({id:'heat',type:'heatmap',source:'heat',paint:{'heatmap-weight':['get','w'],'heatmap-intensity':['interpolate',['linear'],['zoom'],12,.35,15,.6,18,1.1],'heatmap-radius':['interpolate',['linear'],['zoom'],12,22,15,48,18,110],'heatmap-opacity':.72,'heatmap-color':['interpolate',['linear'],['heatmap-density'],0,'rgba(255,255,178,0)',.12,'rgba(255,255,178,.55)',.3,'#fecc5c',.5,'#fd8d3c',.72,'#f03b20',1,'#bd0026']}});
+  map.addLayer({id:'zones-fill',type:'fill',source:'zones',paint:{'fill-color':'#ff8a1f','fill-opacity':.12}});
+  map.addLayer({id:'zones-line',type:'line',source:'zones',paint:{'line-color':'#ff8a1f','line-width':2.2,'line-opacity':.95}});
   map.addLayer({id:'flow-cell',type:'fill',source:'flow',filter:['==',['geometry-type'],'Polygon'],paint:{'fill-color':['get','c'],'fill-opacity':.45}});
-  map.addLayer({id:'flow-case',type:'line',source:'flow',filter:['==',['geometry-type'],'LineString'],layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':'#1B2A2F','line-width':['interpolate',['linear'],['zoom'],13,3.5,15,6,17,11,19,18],'line-opacity':.55}});
   map.addLayer({id:'flow',type:'line',source:'flow',filter:['==',['geometry-type'],'LineString'],layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':['get','c'],'line-width':['interpolate',['linear'],['zoom'],13,2,15,4,17,8,19,14],'line-opacity':.92}});
   map.addLayer({id:'roads',type:'line',source:'roads',paint:{'line-color':'#ffffff','line-width':4,'line-opacity':.55}});
-  map.addLayer({id:'radius-fill',type:'fill',source:'radius',paint:{'fill-color':'#1B2A2F','fill-opacity':.06}});
+  map.addLayer({id:'radius-fill',type:'fill',source:'radius',paint:{'fill-color':'#1d4fa8','fill-opacity':.07}});
   map.addLayer({id:'radius-line',type:'line',source:'radius',paint:{'line-color':'#ffffff','line-width':2.5,'line-dasharray':[2,1.5]}});
-  map.addLayer({id:'parcel-fill',type:'fill',source:'parcel',paint:{'fill-color':CG,'fill-opacity':.28}});
-  map.addLayer({id:'parcel-line',type:'line',source:'parcel',paint:{'line-color':CG,'line-width':2.5}});
+  map.addLayer({id:'parcel-fill',type:'fill',source:'parcel',paint:{'fill-color':CL,'fill-opacity':.35}});
+  map.addLayer({id:'parcel-line',type:'line',source:'parcel',paint:{'line-color':CL,'line-width':2.5}});
   map.addLayer({id:'pts',type:'circle',source:'pts',paint:{'circle-radius':['interpolate',['linear'],['zoom'],12,3.5,16,7.5],'circle-color':['get','color'],'circle-stroke-color':'#fff','circle-stroke-width':1.3}});
   map.addLayer({id:'stores',type:'circle',source:'stores',layout:{visibility:'none'},paint:{'circle-radius':['interpolate',['linear'],['zoom'],13,1.6,17,4.5],'circle-color':['get','color'],'circle-opacity':.9,'circle-stroke-color':'#fff','circle-stroke-width':.5}});
   map.on('click','stores',e=>{const f=e.features[0].properties;new maplibregl.Popup({offset:8,maxWidth:'260px'}).setLngLat(e.lngLat).setHTML(`<b>${esc(f.name)}</b><br>${esc(f.label)}${f.flr?' · '+esc(f.flr)+'층':''}`).addTo(map)});
   map.on('mouseenter','stores',()=>map.getCanvas().style.cursor='pointer');map.on('mouseleave','stores',()=>map.getCanvas().style.cursor='');
-  map.addLayer({id:'trdar',type:'circle',source:'trdar',paint:{'circle-radius':['get','r'],'circle-color':'#FFFFFF','circle-opacity':.28,'circle-stroke-color':'#1B2A2F','circle-stroke-width':1.5}});
-  map.addLayer({id:'stations',type:'circle',source:'stations',paint:{'circle-radius':['get','r'],'circle-color':'#1B2A2F','circle-opacity':.85,'circle-stroke-color':'#fff','circle-stroke-width':2}});
+  map.addLayer({id:'trdar',type:'circle',source:'trdar',paint:{'circle-radius':['get','r'],'circle-color':'#ff8a1f','circle-opacity':.22,'circle-stroke-color':'#ff8a1f','circle-stroke-width':2}});
+  map.addLayer({id:'stations',type:'circle',source:'stations',paint:{'circle-radius':['get','r'],'circle-color':'#6a4ce2','circle-opacity':.85,'circle-stroke-color':'#fff','circle-stroke-width':2}});
   for(const l of['stations','trdar']){map.on('click',l,e=>{const f=e.features[0].properties;new maplibregl.Popup({offset:8,maxWidth:'280px'}).setLngLat(e.lngLat).setHTML(`<b>${esc(f.name)}</b><br>${esc(f.label)}`).addTo(map)});map.on('mouseenter',l,()=>map.getCanvas().style.cursor='pointer');map.on('mouseleave',l,()=>map.getCanvas().style.cursor='')}
   map.on('click','flow',e=>{const f=e.features[0].properties;new maplibregl.Popup({offset:6,maxWidth:'240px'}).setLngLat(e.lngLat).setHTML(`<b>${esc(f.nm||'이름 없는 길')}</b><br>${String(flowHr).padStart(2,'0')}시 약 ${fmt(+f.v)}명 (추정)`).addTo(map)});
-  map.addLayer({id:'subject',type:'circle',source:'subject',paint:{'circle-radius':10,'circle-color':'#17704F','circle-stroke-color':'#fff','circle-stroke-width':2.5}});
+  map.addLayer({id:'subject',type:'circle',source:'subject',paint:{'circle-radius':10,'circle-color':'#ffd400','circle-stroke-color':'#111','circle-stroke-width':2.5}});
   map.on('click','pts',e=>{const f=e.features[0].properties;new maplibregl.Popup({offset:10,maxWidth:'260px'}).setLngLat(e.lngLat).setHTML(`<b>${esc(f.name||'(이름 없음)')}</b><br>${esc(f.label)} · ${esc(f.dist)}`).addTo(map)});
   map.on('mouseenter','pts',()=>map.getCanvas().style.cursor='pointer');map.on('mouseleave','pts',()=>map.getCanvas().style.cursor='');
   map.on('click',e=>{if(map.queryRenderedFeatures(e.point,{layers:['pts','stations','trdar','flow',...(storeOn?['stores']:[])]}).length)return;setPoint(e.lngLat.lat,e.lngLat.lng,true)});
@@ -449,11 +448,11 @@ function updateMap(fly){
  if(viewMode==='vw3d')sendVw3d(fly);
  renderLegend();
 }
-function storeData(){const it=S.com?.items;if(!it)return EMPTY;return{type:'FeatureCollection',features:it.map(x=>({type:'Feature',geometry:{type:'Point',coordinates:[x.lng,x.lat]},properties:{name:x.n+(x.br?' '+x.br:''),label:`${x.l} · ${x.sc}`,flr:x.f,color:(SCOL[x.lc]||[0,'#E3E6E6'])[1]}}))}}
+function storeData(){const it=S.com?.items;if(!it)return EMPTY;return{type:'FeatureCollection',features:it.map(x=>({type:'Feature',geometry:{type:'Point',coordinates:[x.lng,x.lat]},properties:{name:x.n+(x.br?' '+x.br:''),label:`${x.l} · ${x.sc}`,flr:x.f,color:(SCOL[x.lc]||[0,'#8a96a3'])[1]}}))}}
 function zoneData(){const z=S.com?.zones;if(!z)return EMPTY;return{type:'FeatureCollection',features:z.filter(x=>x.geom).map(x=>({type:'Feature',geometry:x.geom,properties:{name:x.name}}))}}
 function renderStoreKey(){const e=$('storeKey'),a=comAgg();e.hidden=!(storeOn&&a);if(e.hidden)return;
  const cnt=Object.fromEntries(Object.keys(SCOL).map(k=>[k,S.com.items.filter(x=>x.lc===k).length]));
- e.innerHTML='<span><b>점포 색</b></span>'+Object.entries(SCOL).map(([k,[n,c]])=>`<span><i style="background:${c}"></i>${n} ${fmt(cnt[k])}</span>`).join('')+'<span><i style="background:#E3E6E6;box-shadow:inset 0 0 0 1px #7F8A88"></i>기타</span>'}
+ e.innerHTML='<span><b>점포 색</b></span>'+Object.entries(SCOL).map(([k,[n,c]])=>`<span><i style="background:${c}"></i>${n} ${fmt(cnt[k])}</span>`).join('')+'<span><i style="background:#8a96a3"></i>기타</span>'}
 function renderLegend(){const r=S.res;
  $('legend').innerHTML=r?CATS.filter(c=>r.cat[c.id].count).map(c=>`<button type="button" data-c="${c.id}" class="${shown.has(c.id)?'':'off'}" aria-pressed="${shown.has(c.id)}"><span class="dot" style="background:${c.c}"></span>${esc(c.n)} ${r.cat[c.id].count}</button>`).join(''):''}
 $('legend').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const id=b.dataset.c;shown.has(id)?shown.delete(id):shown.add(id);updateMap(false)});
@@ -503,9 +502,9 @@ function nvEnsure(){if(NV.map||!nvAvail())return;const c=S.pt||{lat:37.5665,lng:
  NV.info=new naver.maps.InfoWindow({content:'',maxWidth:260,borderColor:'#ccc'});
  naver.maps.Event.addListener(NV.map,'click',e=>setPoint(e.coord.lat(),e.coord.lng(),true))}
 function nvRender(fly){if(!NV.map||!nvAvail())return;NV.ov.forEach(o=>o.setMap(null));NV.ov=[];const c=S.pt;if(!c)return;const LL=(a,b)=>new naver.maps.LatLng(a,b);
- NV.ov.push(new naver.maps.Circle({map:NV.map,center:LL(c.lat,c.lng),radius:+$('radius').value,fillColor:'#1B2A2F',fillOpacity:.06,strokeColor:'#1B2A2F',strokeWeight:2,strokeStyle:'shortdash'}));
+ NV.ov.push(new naver.maps.Circle({map:NV.map,center:LL(c.lat,c.lng),radius:+$('radius').value,fillColor:'#1d4fa8',fillOpacity:.07,strokeColor:'#1d4fa8',strokeWeight:2,strokeStyle:'shortdash'}));
  const gm=S.land?.geom;if(gm){const polys=gm.type==='MultiPolygon'?gm.coordinates:[gm.coordinates];polys.forEach(pl=>NV.ov.push(new naver.maps.Polygon({map:NV.map,paths:pl.map(ring=>ring.map(([x,y])=>LL(y,x))),fillColor:CL,fillOpacity:.3,strokeColor:CL,strokeWeight:2})))}
- NV.ov.push(new naver.maps.Marker({map:NV.map,position:LL(c.lat,c.lng),zIndex:200,icon:{content:'<div style="width:18px;height:18px;border-radius:50%;background:#17704F;border:3px solid #fff;box-shadow:0 0 0 1px #1B2A2F"></div>',anchor:new naver.maps.Point(9,9)}}));
+ NV.ov.push(new naver.maps.Marker({map:NV.map,position:LL(c.lat,c.lng),zIndex:200,icon:{content:'<div style="width:18px;height:18px;border-radius:50%;background:#ffd400;border:3px solid #111"></div>',anchor:new naver.maps.Point(9,9)}}));
  if(S.res)S.res.items.filter(primary).slice(0,600).forEach(i=>{const id=primary(i),m=new naver.maps.Marker({map:NV.map,position:LL(i.lat,i.lng),zIndex:50,icon:{content:`<div style="width:11px;height:11px;border-radius:50%;background:${CAT[id].c};border:1.5px solid #fff"></div>`,anchor:new naver.maps.Point(6,6)}});
   naver.maps.Event.addListener(m,'click',()=>{NV.info.setContent(`<div style="padding:8px 10px;font-size:13px"><b>${esc(i.name||'(이름 없음)')}</b><br>${esc(CAT[id].n)} · ${mt(i.d)}</div>`);NV.info.open(NV.map,m)});NV.ov.push(m)});
  if(fly)NV.map.morph(LL(c.lat,c.lng),Math.round(zoomFor(+$('radius').value)+1))}
@@ -530,10 +529,10 @@ function dot(color,size){var cv=document.createElement('canvas');cv.width=cv.hei
 function draw(){if(!ready||!scene||!scene.center||!scene.center.lng)return;var V=viewer(),s=scene;
  if(V&&window.Cesium){drawn.forEach(function(e){V.entities.remove(e)});drawn=[];var C=Cesium,add=function(o){var e=V.entities.add(o);drawn.push(e);return e};
   add({polyline:{positions:C.Cartesian3.fromDegreesArray(ring(s.center,s.radius)),width:3,clampToGround:true,material:new C.PolylineDashMaterialProperty({color:C.Color.WHITE})}});
-  add({position:C.Cartesian3.fromDegrees(s.center.lng,s.center.lat),billboard:{image:dot('#17704F',26),heightReference:C.HeightReference.CLAMP_TO_GROUND,disableDepthTestDistance:Number.POSITIVE_INFINITY},label:{text:'대상지',font:'bold 14px sans-serif',fillColor:C.Color.WHITE,outlineColor:C.Color.BLACK,outlineWidth:3,style:C.LabelStyle.FILL_AND_OUTLINE,pixelOffset:new C.Cartesian2(0,-24),heightReference:C.HeightReference.CLAMP_TO_GROUND,disableDepthTestDistance:Number.POSITIVE_INFINITY}});
+  add({position:C.Cartesian3.fromDegrees(s.center.lng,s.center.lat),billboard:{image:dot('#ffd400',26),heightReference:C.HeightReference.CLAMP_TO_GROUND,disableDepthTestDistance:Number.POSITIVE_INFINITY},label:{text:'대상지',font:'bold 14px sans-serif',fillColor:C.Color.WHITE,outlineColor:C.Color.BLACK,outlineWidth:3,style:C.LabelStyle.FILL_AND_OUTLINE,pixelOffset:new C.Cartesian2(0,-24),heightReference:C.HeightReference.CLAMP_TO_GROUND,disableDepthTestDistance:Number.POSITIVE_INFINITY}});
   var cache={};s.points.forEach(function(p){var img=cache[p.color]||(cache[p.color]=dot(p.color,16));add({position:C.Cartesian3.fromDegrees(p.lng,p.lat),name:p.title,billboard:{image:img,heightReference:C.HeightReference.CLAMP_TO_GROUND,disableDepthTestDistance:Number.POSITIVE_INFINITY}})});return}
  try{drawn.forEach(function(o){try{o.destroy&&o.destroy()}catch(e){}});drawn=[];var mk=function(lng,lat,img,name){var pt=new vw.geom.Point(new vw.Coord(lng,lat));pt.setImage(img);if(name)pt.setName(name);pt.create();drawn.push(pt)};
-  mk(s.center.lng,s.center.lat,dot('#17704F',26),'대상지');s.points.forEach(function(p){mk(p.lng,p.lat,dot(p.color,16),p.title)})}catch(e){msg('3D 지도에 위치를 표시하지 못했습니다: '+e.message)}}
+  mk(s.center.lng,s.center.lat,dot('#ffd400',26),'대상지');s.points.forEach(function(p){mk(p.lng,p.lat,dot(p.color,16),p.title)})}catch(e){msg('3D 지도에 위치를 표시하지 못했습니다: '+e.message)}}
 window.addEventListener('message',function(e){if(!e.data||e.data.type!=='scene')return;var first=!scene;scene=e.data;if(ready){draw();if(first||e.data.fly)camTo(scene.cam||scene.center,scene.radius,scene.cam&&scene.cam.h)}});
 function onReady(){if(ready)return;ready=true;msg('');parent.postMessage({type:'vw3d-ready'},'*');if(scene){draw();camTo(scene.cam||scene.center,scene.radius,scene.cam&&scene.cam.h)}}
 try{if(typeof vw==='undefined')throw new Error('브이월드 3D 스크립트를 불러오지 못했습니다');vw.ws3dInitCallBack=function(){onReady()};map=new vw.Map();
@@ -756,10 +755,10 @@ function hubDiagram(o){/* 대상지를 중심에 두고 거점을 실제 방위�
  const rings=[5,10,20,50,100,200,400].map(k=>k*1000).filter(d=>d<=mx*1.02);let g='';
  rings.forEach(d=>{g+=`<circle cx="${cx}" cy="${cy}" r="${rs(d)}" fill="none" class="gr"/><text x="${cx+4}" y="${cy-rs(d)-3}" class="tl">${d/1000}km</text>`});
  g+=`<text x="${cx}" y="14" text-anchor="middle" class="tl">N</text>`;
- const C={도심:'#1B2A2F',업무:'#1B2A2F',행정:'#7F8A88',철도:'#7F8A88',공항:'#7F8A88'};
+ const C={도심:'#1d4fa8',업무:'#1d4fa8',행정:'#4b5866',철도:'#e0a800',공항:'#c4122f'};
  o.hubs.forEach(h=>{const a=(h.b-90)*Math.PI/180,x=cx+Math.cos(a)*rs(h.d),y=cy+Math.sin(a)*rs(h.d),right=x>=cx;
   g+=`<g><title>${esc(h.name)} · ${h.type} · 직선 ${fmt(h.d/1000,1)}km · 차량 약 ${drive(h.d)}분(추정)</title><line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="${C[h.type]}" stroke-opacity=".35"/><circle cx="${x}" cy="${y}" r="5" fill="${C[h.type]}" stroke="#fff" stroke-width="2"/><text x="${x+(right?8:-8)}" y="${y+4}" text-anchor="${right?'start':'end'}" class="tv">${esc(h.name)} ${fmt(h.d/1000,1)}km</text></g>`});
- g+=`<circle cx="${cx}" cy="${cy}" r="7" fill="#17704F" stroke="#fff" stroke-width="2"/>`;
+ g+=`<circle cx="${cx}" cy="${cy}" r="7" fill="#ffd400" stroke="#111" stroke-width="2"/>`;
  return `<svg class="ch hub" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.hubs.map(h=>`${h.name} ${fmt(h.d/1000,1)}km`).join(', '))}">${g}</svg>`}
 
 /* ---------- overpass ---------- */
@@ -901,9 +900,9 @@ function synth(r){
 
 /* ---------- 상권: 소상공인시장진흥공단 상가(상권)정보 · SGIS 사업체 · 서울시 상권분석 CSV ---------- */
 const DG='https://apis.data.go.kr/B553077/api/open/sdsc2/',dgKey=()=>(CFG.dataGoKrKey||'').trim();
-const C_COM=CGR;
+const C_COM='#c2570c';
 /* 점포 지도 색: 대분류 상위 8개는 범주색, 나머지는 회색 */
-const SCOL={I2:['음식','#1B2A2F'],G2:['소매','#56625F'],S2:['수리·개인','#7F8A88'],M1:['과학·기술','#A3ACAB'],P1:['교육','#3F4B49'],Q1:['보건의료','#8E9997'],R1:['예술·스포츠','#B9C0BF'],L1:['부동산','#CDD3D2']};
+const SCOL={I2:['음식','#f47230'],G2:['소매','#257de0'],S2:['수리·개인','#00b894'],M1:['과학·기술','#6a4ce2'],P1:['교육','#f2a600'],Q1:['보건의료','#ee7fac'],R1:['예술·스포츠','#008a17'],L1:['부동산','#ec4647']};
 async function dgGet(op,params){const u=new URL(DG+op);u.searchParams.set('serviceKey',dgKey());u.searchParams.set('type','json');for(const k in params)u.searchParams.set(k,params[k]);
  let t,last;for(let i=0;i<3;i++){try{const r=await fetch(u);if(r.ok){t=await r.text();break}last=new Error('HTTP '+r.status)}catch(e){last=e}await new Promise(f=>setTimeout(f,900*(i+1)))}
  if(t==null)throw last;t=t.trim();
@@ -1052,7 +1051,7 @@ function flowBuild(){const g=S.sx?.grid;if(!g)return null;g.idx=new Map(g.cells.
  f.roads=[...byName.values()].filter(o=>o.n>=3).map(o=>({...o,avg:o.s/o.n,d:hav(S.pt.lat,S.pt.lng,o.lat,o.lng),dir:dir8(brg(S.pt.lat,S.pt.lng,o.lat,o.lng))})).sort((a,b)=>b.avg-a.avg);
  const hp=ok.slice().sort((a,b)=>b.v.slice(6,24).reduce((x,y)=>x+y,0)-a.v.slice(6,24).reduce((x,y)=>x+y,0))[0];if(hp)f.top={nm:hp.nm||'이름 없는 길',d:hav(S.pt.lat,S.pt.lng,hp.lat,hp.lng),dir:dir8(brg(S.pt.lat,S.pt.lng,hp.lat,hp.lng))};
  return f}
-const FCOL=['#E3E6E6','#B9C0BF','#7F8A88','#3E8C6C','#17704F'];
+const FCOL=['#3b5bdb','#2fb344','#f2c94c','#f08c3c','#e03131'];
 const fcls=(v,b)=>b.filter(x=>v>x).length;
 let flowHr=12,flowOn=true,flowTimer=0;
 function flowData(){const f=S.flow;if(!f||!flowOn)return EMPTY;const h=flowHr;
@@ -1093,7 +1092,7 @@ function hbar1(rows,fmtv,color,W=560){if(!rows.length)return '';const mx=Math.ma
  return `<svg class="ch" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(rows.map(r=>r[0]+' '+fmtv(r[1])).join(', '))}"><line x1="${L}" x2="${L}" y1="0" y2="${H}" class="ax"/>${g}</svg>`}
 function cols(labels,vals,fmtv,color,hi){const W=560,H=210,T=22,B=26,n=labels.length,bw=(W-20)/n,mx=Math.max(...vals.map(v=>v||0),1)*1.12,top=vals.indexOf(Math.max(...vals));
  let g=`<line x1="0" x2="${W}" y1="${H-B}" y2="${H-B}" class="ax"/>`;labels.forEach((l,i)=>{const v=vals[i]||0,h=(H-T-B)*v/mx,x=10+i*bw+bw*.18,w=bw*.64;
-  g+=`<g><title>${esc(l)} ${fmtv(v)}</title><rect x="${x}" y="${H-B-h}" width="${w}" height="${Math.max(h,1)}" rx="3" fill="${hi?(i===top?CG:CGR):color}"/>${n<=12||i===top?`<text x="${x+w/2}" y="${H-B-h-6}" text-anchor="middle" class="tv">${fmtv(v)}</text>`:''}${n<=12||i%3===0?`<text x="${x+w/2}" y="${H-8}" text-anchor="middle" class="tl">${esc(l)}</text>`:''}</g>`});
+  g+=`<g><title>${esc(l)} ${fmtv(v)}</title><rect x="${x}" y="${H-B-h}" width="${w}" height="${Math.max(h,1)}" rx="3" fill="${color}" fill-opacity="${hi&&i!==top?.55:1}"/>${n<=12||i===top?`<text x="${x+w/2}" y="${H-B-h-6}" text-anchor="middle" class="tv">${fmtv(v)}</text>`:''}${n<=12||i%3===0?`<text x="${x+w/2}" y="${H-8}" text-anchor="middle" class="tl">${esc(l)}</text>`:''}</g>`});
  return `<svg class="ch" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(labels.map((l,i)=>l+' '+fmtv(vals[i])).join(', '))}">${g}</svg>`}
 const won=v=>v==null?'—':v>=1e8?fmt(v/1e8,1)+'억':v>=1e4?fmt(v/1e4)+'만':fmt(v);
 const pc=(v,t)=>t?fmt(v/t*100,1)+'%':'—';
@@ -1108,7 +1107,7 @@ function seoulCharts(o,kind){const f=kind==='sales'?won:v=>fmt(v),u=kind==='sale
  if(o.t.some(v=>v))h+=fig(`시간대별 ${kind==='sales'?'매출':'유동인구'}`,cols(TSL,o.t,f,C_COM,true),'가장 많은 시간대를 진하게 표시');
  if(o.d.some(v=>v))h+=fig(`요일별 ${kind==='sales'?'매출':'유동인구'}`,cols(DAYS,o.d,f,C_COM,true));
  if(o.a.some(v=>v))h+=fig(`연령대별 ${kind==='sales'?'매출':'유동인구'}`,cols(AGES.map(a=>a==='60'?'60+':a+'대'),o.a,f,C_COM,true));
- if(o.g.every(v=>v!=null)&&o.g[0]+o.g[1])h+=fig('성별 구성',`<div class="dnrow"><div>${donut(o.g[0]/(o.g[0]+o.g[1])*100,'남성',C_COM)}<span>남성</span></div><div>${donut(o.g[1]/(o.g[0]+o.g[1])*100,'여성',CLC)}<span>여성</span></div></div>`);
+ if(o.g.every(v=>v!=null)&&o.g[0]+o.g[1])h+=fig('성별 구성',`<div class="dnrow"><div>${donut(o.g[0]/(o.g[0]+o.g[1])*100,'남성',C_COM)}<span>남성</span></div><div>${donut(o.g[1]/(o.g[0]+o.g[1])*100,'여성','#9aa3ad')}<span>여성</span></div></div>`);
  if(kind==='sales'&&o.ind?.length)h+=fig('업종별 매출 상위 10',hbar1(o.ind.slice(0,10),won,C_COM));
  if(sl)h+=fig(`분기별 ${kind==='sales'?'매출':'유동인구'} 추이`,sl);
  return h+'</div>'}
@@ -1127,8 +1126,8 @@ function stationSec(){const st=S.sx?.stations;if(!st?.length)return sxNote('stat
  let h=`<div class="tscroll"><table><thead><tr><th>역</th><th>노선</th><th>거리</th><th>일평균 승차</th><th>일평균 하차</th><th>오전 하차 피크</th><th>유형</th></tr></thead><tbody>`+
   st.map(x=>x.none?`<tr><td>${esc(x.name)}</td><td>${esc(x.lines.join('·'))}</td><td>${mt(x.d)}</td><td colspan="4" class="na">승하차 자료 없음</td></tr>`:
    `<tr><td><b>${esc(x.name)}</b></td><td>${esc(x.lines.join('·'))}</td><td>${mt(x.d)}</td><td>${fmt(x.dayOn)}</td><td>${fmt(x.dayOff)}</td><td>${H24[peakH(x.off.slice(0,12))]}시</td><td>${stType(x)}</td></tr>`).join('')+`</tbody></table></div>`;
- const m=ok[0];if(m)h+=fig(`${esc(m.name)}역 시간대별 승하차 (일평균, 명) · <span style="color:#7F8A88">■ 승차</span> <span style="color:#9BA4A3">■ 하차</span>`,cols2(H24,m.on.map(v=>v/m.days),m.off.map(v=>v/m.days),CGR,CLC,v=>fmt(v)));
- if(ok.length>1)h+=fig('역별 일평균 승하차 (명)',hbar1(ok.map(x=>[x.name,Math.round(x.dayOn+x.dayOff)]),v=>fmt(v)+'명',CGR));
+ const m=ok[0];if(m)h+=fig(`${esc(m.name)}역 시간대별 승하차 (일평균, 명) · <span style="color:#6a4ce2">■ 승차</span> <span style="color:#e0a43a">■ 하차</span>`,cols2(H24,m.on.map(v=>v/m.days),m.off.map(v=>v/m.days),'#6a4ce2','#e0a43a',v=>fmt(v)));
+ if(ok.length>1)h+=fig('역별 일평균 승하차 (명)',hbar1(ok.map(x=>[x.name,Math.round(x.dayOn+x.dayOff)]),v=>fmt(v)+'명','#6a4ce2'));
  return h+`<p class="src">서울 열린데이터광장 OA-12252 지하철 호선별 역별 시간대별 승하차 인원 (${ok[0]?`${ok[0].mm.slice(0,4)}년 ${+ok[0].mm.slice(4)}월`:''}, 월 합계 ÷ 일수) · OA-21232 역사 위치</p>`}
 function stType(x){const am=x.off.slice(7,10).reduce((a,b)=>a+b,0),pm=x.off.slice(17,23).reduce((a,b)=>a+b,0),amOn=x.on.slice(7,10).reduce((a,b)=>a+b,0);
  if(am>pm*1.3&&am>amOn*1.5)return '업무지 (출근 하차형)';if(amOn>am*1.5)return '주거지 (출근 승차형)';if(pm>am*1.3)return '저녁 목적지형 (학원·여가)';return '혼합형'}
@@ -1139,8 +1138,8 @@ function trdarSec(){const t=S.sx?.trdar;if(!t?.length)return sxNote('trdar');
   t.map(x=>`<tr><td><b>${esc(x.name)}</b></td><td>${esc(x.type||'')}</td><td>${mt(x.d)}</td><td>${x.fl?fmt(x.fl.tot):'—'}</td><td>${yo(x.fl?.yoy)}</td><td>${x.sa?won(x.sa.tot)+'원':'—'}</td><td>${yo(x.sa?.yoy)}</td><td>${x.sa&&x.sa.wd!=null&&x.sa.we!=null?pc(x.sa.we,x.sa.wd+x.sa.we):'—'}</td><td>${pk(x.fl)}</td></tr>`).join('')+`</tbody></table></div>`;
  const fl=t.filter(x=>x.fl).sort((a,b)=>b.fl.tot-a.fl.tot).slice(0,10),sa=t.filter(x=>x.sa).sort((a,b)=>b.sa.tot-a.sa.tot).slice(0,10);
  if(fl.length)h+=fig('상권별 분기 유동인구 (명)',hbar1(fl.map(x=>[x.name,x.fl.tot]),v=>fmt(v),C_COM));
- if(sa.length)h+=fig('상권별 분기 추정매출 (원)',hbar1(sa.map(x=>[x.name,x.sa.tot]),v=>won(v),CGR));
- const gr=t.filter(x=>yoOk(x.sa?.yoy)).sort((a,b)=>b.sa.yoy-a.sa.yoy);if(gr.length>1)h+=fig('상권별 매출 전년 동분기 대비 증감 (%)',hbar1(gr.slice(0,10).map(x=>[x.name,Math.max(0,x.sa.yoy)]).filter(r=>r[1]>0),v=>'+'+fmt(v,1)+'%',CG));
+ if(sa.length)h+=fig('상권별 분기 추정매출 (원)',hbar1(sa.map(x=>[x.name,x.sa.tot]),v=>won(v),'#6a4ce2'));
+ const gr=t.filter(x=>yoOk(x.sa?.yoy)).sort((a,b)=>b.sa.yoy-a.sa.yoy);if(gr.length>1)h+=fig('상권별 매출 전년 동분기 대비 증감 (%)',hbar1(gr.slice(0,10).map(x=>[x.name,Math.max(0,x.sa.yoy)]).filter(r=>r[1]>0),v=>'+'+fmt(v,1)+'%','#2fb344'));
  const q=t.find(x=>x.fl)?.fl.q||t.find(x=>x.sa)?.sa.q;
  return h+`<p class="src">전년비가 ±100% 이상이면 상권 영역이나 집계 방식이 바뀐 것으로 보고 '비교 불가'로 표시합니다.<br>서울시 상권분석서비스 OA-15560 영역-상권 · OA-15568 길단위인구-상권 · OA-15572 추정매출-상권${q?` · ${q.slice(0,4)}년 ${q.slice(4)}분기`:''}</p>`}
 function comKpis(){const a=comAgg(),st=S.stats,b=st?.biz,sl=S.seoul,est=S.res?.hot;
@@ -1226,7 +1225,7 @@ const bars=(labels,vals)=>`<ul class="bars">${labels.map((l,i)=>`<li><span>${esc
 const kv=rows=>`<table><tbody>${rows.map(([a,b])=>`<tr><th>${esc(a)}</th><td>${b==null||b===''?'—':esc(b)}</td></tr>`).join('')}</tbody></table>`;
 const nearTxt=(id,r)=>{const n=r.cat[id].near;return n?`${n.name||'(이름 없음)'} · ${mt(n.d)}`:'반경 안 없음'};
 /* ---------- 인구·사회구조 그래프 (동=파랑, 시군구=회색 맥락선, 값은 모두 글자로 표시) ---------- */
-const C_DONG=CG,C_SGG=CLC;
+const C_DONG=CH,C_SGG='#9aa3ad';
 const chartKey=(a,b)=>`<p class="ckey"><span><i style="background:${C_DONG}"></i>${esc(a)}</span>${b?`<span><i style="background:${C_SGG}"></i>${esc(b)}</span>`:''}</p>`;
 function hbarPairs(rows,unit,dp,nA,nB){/* rows: [label, a, b] */
  const vals=rows.flatMap(r=>[r[1],r[2]]).filter(v=>v!=null),mx=Math.max(...vals,1)*1.15,W=560,L=92,Rr=60,bh=10,gap=2,rowH=bh*2+gap+14,H=rows.length*rowH+6,sx=v=>(W-L-Rr)*v/mx;
@@ -1280,8 +1279,8 @@ if(k==='L0'){const rg=r.reg||{};if(!rg.hubs)return '<p class="ph">광역 자료�
  return ''}
 function renderAll(){
  const r=S.res;if(!r)return;S.ins=insights(r);
- $('sum_L').innerHTML=`<div>${radar(AX_L,r.sL,CG)}</div><div><span class="big">${r.avgL}</span><span>/ 100</span>${bars(AX_L,r.sL)}<p class="src">반경 ${mt(r.R)} 안 시설 밀도와 최근접 거리 기준 · ${esc(r.at)}</p></div>`;
- $('sum_H').innerHTML=`<div>${radar(AX_H,r.sH,CG)}</div><div><span class="big">${r.avgH}</span><span>/ 100</span>${bars(AX_H,r.sH)}<p class="src">시설 분포 기준 점수이며 인구 지표는 시사점에 반영됩니다.</p></div>`;
+ $('sum_L').innerHTML=`<div>${radar(AX_L,r.sL,CL)}</div><div><span class="big">${r.avgL}</span><span>/ 100</span>${bars(AX_L,r.sL)}<p class="src">반경 ${mt(r.R)} 안 시설 밀도와 최근접 거리 기준 · ${esc(r.at)}</p></div>`;
+ $('sum_H').innerHTML=`<div>${radar(AX_H,r.sH,CH)}</div><div><span class="big">${r.avgH}</span><span>/ 100</span>${bars(AX_H,r.sH)}<p class="src">시설 분포 기준 점수이며 인구 지표는 시사점에 반영됩니다.</p></div>`;
  $('sum_C').innerHTML=comKpis()+`<p class="src">${S.com?.items?.length?`점포 ${fmt(S.com.items.length)}곳 · 업종·밀도는 아래 절 참고`:''}</p>`;
  const Q={S:'강점',W:'약점',O:'기회',T:'위협',N:'참고'};
  for(const s of SEC){const ax=s.k[0]==='L'?r.sL:r.sH;$('s_'+s.k).textContent=s.ax.length?`${Math.round(s.ax.reduce((a,i)=>a+ax[i],0)/s.ax.length)}점`:'';
