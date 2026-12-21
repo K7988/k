@@ -141,6 +141,9 @@
     padding:4px 10px 4px 8px;border:1px solid rgba(0,0,0,.18);border-left:6px solid var(--c);border-radius:0 4px 4px 0;
     box-shadow:0 2px 8px rgba(0,0,0,.35);-webkit-font-smoothing:antialiased;letter-spacing:-.2px}
   .flag .cloth small{display:block;font-weight:700;font-size:11px;color:var(--c)}
+  .topjb{font-size:11.5px;color:#333;margin:6px 0 2px;cursor:pointer;line-height:1.45}
+  .topjb:hover{text-decoration:underline}
+  .flag .cloth em{display:block;font-style:normal;font-weight:600;font-size:11px;color:#333;margin-top:1px}
   .flag:hover{z-index:5}
   .v.maxlink{cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px}
   .v.maxlink:hover{outline:2px solid var(--accent)}
@@ -555,9 +558,24 @@ async function handleMapClick(p, removePin){
     runReal({...p, addr:rv.exact?rv.addr:`${rv.addr} 부근 (클릭 위치)`}).catch(err=>setStatus('오류: '+err.message)).finally(()=>$('#runBtn').disabled=false);
 }
 
+/* 거래의 전체 지번 주소: 시도 시군구 법정동 지번 (국토부가 가린 지번은 그대로 표시) */
+function fullJibun(r){
+  if(!r) return '';
+  const [sido,sgg]=(SGG[String(r.sgg||'').slice(0,5)]||'|').split('|');
+  let j=(r.jibun||'').trim();
+  // 국토부 가림 지번: '8*' → '80~89번지 중', '*' → '지번 비공개'
+  if(/\*/.test(j)){ const m=j.match(/^(\d+)(\*+)$/); j = m ? `${m[1]+m[2].replace(/\*/g,'0')}~${m[1]+m[2].replace(/\*/g,'9')}번지 중` : '지번 비공개'; }
+  if(!r.umd && r.addr) return r.addr;
+  return [sido,sgg,r.umd,j].filter(Boolean).join(' ');
+}
+function jibunMasked(r){ return !r.jibun || /\*/.test(r.jibun); }
+function jibunLine(r){
+  const a=fullJibun(r);
+  return jibunMasked(r) ? `${a}${r.jibun?'':' (지번 미공개)'} — 국토부가 지번 일부를 비공개` : a;
+}
 function popupHtml(r){ return (
     `<b>${esc(r.name||'-')}</b> <span class="tag" style="background:${CATS[r.cat].color}">${CATS[r.cat].label}</span><br>
-     ${esc(r.addr)} ${r.approx?'<span class="approx">(근사 위치)</span>':''}<br>
+     지번 <b>${esc(fullJibun(r))}</b> ${jibunMasked(r)?'<span class="approx">(국토부 일부 비공개 · 근사 위치)</span>':r.approx?'<span class="approx">(근사 위치)</span>':''}<br>
      계약일 ${r.date} · ${r.area?r.area.toFixed(1)+'㎡':''} ${r.floor!=null&&r.floor!==''?'· '+esc(String(r.floor))+'층':''}<br>
      ${r.use?'용도 '+esc(r.use)+'<br>':''}
      거래금액 <b>${fmtEok(r.price)}</b><br>${r.cat==='land'?'토지 평단가':COMMERCIAL.has(r.cat)?(r.bt==='일반'?'연면적 평단가':r.bt==='집합'?'전유 평단가':'평단가'):'전용평단가'} <b>${fmtPy(r.py)}원/평</b>${r.landPy?` · 대지 평단가 <b>${fmtPy(r.landPy)}원/평</b>`:''}<br>
@@ -841,7 +859,9 @@ function priorityRecords(k){          // 카드와 같은 기준(출처 우선/�
 }
 function topRecord(rs){ return rs.reduce((m,r)=>!m||r.price>m.price?r:m,null); }
 function flagInner(k,r){
-  return `<span class="pole"></span><span class="base"></span><span class="cloth">최고 ${fmtEok(r.price)}<small>${CATS[k].label}${r.kind&&!/실거래|샘플|토지/.test(r.kind)?' · '+esc(r.kind):''}${r.approx?' · 근사위치':''}</small></span>`;
+  const [,sgg]=(SGG[String(r.sgg||'').slice(0,5)]||'|').split('|');
+  const loc=fullJibun(r).split(' ').slice(1).join(' ')||r.addr||'';
+  return `<span class="pole"></span><span class="base"></span><span class="cloth">최고 ${fmtEok(r.price)}<small>${CATS[k].label}${r.kind&&!/실거래|샘플|토지/.test(r.kind)?' · '+esc(r.kind):''}${r.name&&!COMMERCIAL.has(k)&&k!=='land'?' · '+esc(r.name):''}</small><em>${esc(loc)}${jibunMasked(r)&&/\d/.test(r.jibun||'')?' (국토부 일부 비공개)':''}</em></span>`;
 }
 function flagStyle(k,i){ return `--c:${CATS[k].color};--h:${46+(i%6)*54}px`; }
 function renderFlags(){
@@ -1616,6 +1636,7 @@ function statBlock(rs, opt, pos, color){
       <span class="rl">${opt.pyLbl}</span>${cells(sp,won,'py')}
       ${opt.land?`<span class="rl">대지<br>평단가</span>${cells(sl,won,'py')}`:''}
     </div>
+    ${top?`<div class="topjb" data-ri="${ti}" title="지도에서 최고가 위치 보기">⚑ 최고가 ${fmtEok(top.price)} · ${esc(top.name||'')} · <b>${esc(fullJibun(top))}</b>${jibunMasked(top)?' <span class="approx">(국토부 미공개 자료)</span>':''} · ${top.date}</div>`:''}
     ${sp?`<div class="range" title="${opt.pyLbl.replace(/<br>/g,' ')} · 공통 로그 축 · 점=개별 거래, 막대=사분위(25~75%), 세로선=중위값">
       <div class="track"></div>
       ${sp.vals.map(x=>`<span class="pt" style="left:${pos(x)}%;background:${color}"></span>`).join('')}
@@ -1729,7 +1750,7 @@ $('#exportBtn').addEventListener('click',()=>{
   }
   lines.push('','유형,명칭,주소,근사위치,계약일,면적(㎡: 주거=전용 · 통건물=연면적 · 구분호실=전유),대지면적(㎡),층,거래금액(억원),평단가(만원/평),대지평단가(만원/평),거리(m),출처');
   for(const r of state.records) if(state.enabled.has(r.cat))
-    lines.push([CATS[r.cat].label,r.name,r.addr,r.approx?'Y':'',r.date,r.area?.toFixed(2),r.land?.toFixed(2)??'',r.floor,(r.price/1e4).toFixed(2),r.py?Math.round(r.py):'',r.landPy?Math.round(r.landPy):'',Math.round(r.dist),(SRC[r.srcKey]?.label||'')+(r.kind?' '+r.kind:'')].map(q).join(','));
+    lines.push([CATS[r.cat].label,r.name,fullJibun(r),r.approx?'Y':'',r.date,r.area?.toFixed(2),r.land?.toFixed(2)??'',r.floor,(r.price/1e4).toFixed(2),r.py?Math.round(r.py):'',r.landPy?Math.round(r.landPy):'',Math.round(r.dist),(SRC[r.srcKey]?.label||'')+(r.kind?' '+r.kind:'')].map(q).join(','));
   if(state.bench.length){
     lines.push('','[시장 리서치],출처,권역,지표,값,단위,기준시점');
     for(const b of state.bench) lines.push([CATS[b.cat].label,SRC[b.srcKey].kind==='research'?SRC[b.srcKey].label:b.srcRaw,b.region,b.metric,b.value,b.unit,b.period].map(q).join(','));
