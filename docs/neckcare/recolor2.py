@@ -1,0 +1,17 @@
+import sys,re
+P={
+'01':dict(m='#592F88',m2='#e3d6ef',m3='#f0e8f7',n='#2e2a36',g='#8fb31a',gt='#f1f9d6',gt2='#f4fadf',l='#ADFF2F',l2='#d6f59a',
+          th='#8246AF',r1='#f7f2fb',r2='#ebdff4',k='#592F88',bg='#F8F8EF',bg2='#fbfbf4',acc='#C7EA46'),
+'02':dict(m='#7d5e8e',m2='#e8dcef',m3='#f3ecf7',n='#4a4458',g='#86a35f',gt='#eef5e2',gt2='#f3f8ea',l='#D5EF9A',l2='#e6f3c6',
+          th='#9475A5',r1='#fdfaf2',r2='#f1e8f6',k='#6a4c7a',bg='#FFF9ED',bg2='#fffcf4',acc='#C7A9DD'),
+}[sys.argv[3]]
+M={'#d6246e':P['m'],'#f9d4e3':P['m2'],'#fbe9f1':P['m3'],'#2b3448':P['n'],'#b8952f':P['g'],
+   '#f1e7cc':P['gt'],'#f6efdc':P['gt2'],'#9aa6b8':P['l'],'#c9ced8':P['l2'],
+   '#2f5f9e':P['th'],'#eaf2fb':P['r1'],'#d6e5f6':P['r2'],'#1d3f6e':P['k'],'#eef1f6':P['bg'],
+   '#f3f4f7':P['bg'],'#f5f5f8':P['bg'],'#f6f7fa':P['bg2'],'#fafbfc':P['bg2']}
+s=open(sys.argv[1]).read()
+s=re.sub(r'#[0-9a-fA-F]{6}\b',lambda m:M.get(m.group(0).lower(),m.group(0)),s)
+a=P['acc']
+s=s.replace('</style>',f'''.ct:before{{background:{a}!important}}.bar{{border-top:2pt solid {a}!important}}
+.tile{{border-top:1.6pt solid {a}!important}}.box{{border-left:1.6pt solid {a}!important}}.mean{{border-top:1.6pt solid {a}!important}}</style>''',1)
+open(sys.argv[2],'w').write(s)
