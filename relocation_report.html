@@ -81,7 +81,7 @@ footer{font-size:11px;color:#6b7280;padding:6px 22px;background:#fff;border-top:
     <div class="mapbox">
       <div id="map"></div>
       <div class="mapctl">
-        <div class="seg" id="segBase"><button data-b="map" class="on">지도</button><button data-b="sat">위성</button><button data-b="hyb">위성+지명</button></div>
+        <div class="seg" id="segBase"><button data-b="map">지도</button><button data-b="sat" class="on">위성</button><button data-b="hyb">위성+지명</button></div>
         <div class="seg" id="segView"><button data-v="2d" class="on">2D</button><button data-v="3d">3D 버드아이</button></div>
         <div class="seg"><button id="btnAll">전국 보기</button></div>
       </div>
@@ -149,8 +149,8 @@ if(window.maplibregl){
    hyb:{type:'raster',tileSize:256,maxzoom:19,tiles:['https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}']},
    omt:{type:'vector',url:'https://tiles.openfreemap.org/planet'}},
   layers:[{id:'bg',type:'background',paint:{'background-color':'#dfe3e8'}},
-   {id:'osm',type:'raster',source:'osm',paint:{'raster-saturation':-.35}},
-   {id:'sat',type:'raster',source:'sat',layout:{visibility:'none'}},
+   {id:'osm',type:'raster',source:'osm',layout:{visibility:'none'},paint:{'raster-saturation':-.35}},
+   {id:'sat',type:'raster',source:'sat'},
    {id:'hyb',type:'raster',source:'hyb',layout:{visibility:'none'}},
    {id:'bldg3d',type:'fill-extrusion',source:'omt','source-layer':'building',minzoom:13,layout:{visibility:'none'},paint:{'fill-extrusion-color':['interpolate',['linear'],['coalesce',['get','render_height'],10],0,'#e9edf2',60,'#c9d3df',200,'#9fb0c6'],'fill-extrusion-height':['coalesce',['get','render_height'],10],'fill-extrusion-base':['coalesce',['get','render_min_height'],0],'fill-extrusion-opacity':.6}}]}});
  map.addControl(new maplibregl.NavigationControl({visualizePitch:true}),'top-right');
