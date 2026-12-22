@@ -1,5 +1,5 @@
 {
- "_source": "국토교통부 건축HUB 건축물대장 표제부·층별개요(2026.12.22 조회). 비율=(근린생활시설+판매시설 층별 면적)/연면적, 주차·기계실 전용 행과 변전소 등 공공용도 제외",
+ "_source": "국토교통부 건축HUB 건축물대장 표제부·층별개요(2026.12.22 조회). 비율=(근린생활시설+판매시설 층별 면적)/연면적, 주차·기계실 전용 행과 변전소 등 공공용도 제외. BIFC 63층 본건물은 공개 대장 미수록",
  "buildings": [
   {
    "bldNm": "서울 국제금융 센터",
@@ -24,9 +24,9 @@
    "public": 0,
    "ratio": 4.45,
    "region": "여의도 IFC",
-   "geo": "complex",
-   "lat": 37.5262892,
-   "lng": 126.9268335
+   "geo": "addr",
+   "lat": 37.5253892,
+   "lng": 126.9266335
   },
   {
    "bldNm": "서울 국제금융 센터",
@@ -50,9 +50,9 @@
    "public": 0,
    "ratio": 0.52,
    "region": "여의도 IFC",
-   "geo": "complex",
-   "lat": 37.5248892,
-   "lng": 126.92743349999999
+   "geo": "addr",
+   "lat": 37.5253892,
+   "lng": 126.9266335
   },
   {
    "bldNm": "서울 국제금융 센터",
@@ -77,9 +77,9 @@
    "public": 0,
    "ratio": 2.63,
    "region": "여의도 IFC",
-   "geo": "complex",
-   "lat": 37.5257892,
-   "lng": 126.92573349999999
+   "geo": "addr",
+   "lat": 37.5253892,
+   "lng": 126.9266335
   },
   {
    "bldNm": "에프케이아이타워",
@@ -229,6 +229,98 @@
    "lng": 126.6457433
   },
   {
+   "bldNm": "부산국제금융센터Ⅱ",
+   "dongNm": "주건축물제1동",
+   "platPlc": "부산광역시 남구 문현동 1226번지",
+   "newPlatPlc": "부산광역시 남구 남동천로 128 (문현동)",
+   "totArea": 146857.62,
+   "grndFlrCnt": 45,
+   "ugrndFlrCnt": 5,
+   "useAprDay": "20251204",
+   "mainPurpsCdNm": "공장",
+   "etcPurps": "공장(지식산업센터),업무시설(사무소),교육연구시설(도서관,기타교육원),노유자시설(어린이집),근린생활시설",
+   "group": "부산 BIFC(문현금융단지)",
+   "region": "부산 BIFC(문현금융단지)",
+   "floors": 74,
+   "area_by_use": {
+    "factory": 88614.6,
+    "neigh": 14555.1,
+    "office": 32900.3,
+    "etc": 1975.2,
+    "edu": 171.8,
+    "parking": 8640.8
+   },
+   "neigh": 14555.1,
+   "retail": 0,
+   "public": 0,
+   "ratio": 9.91,
+   "officetel_share": 0.0,
+   "under15k": false,
+   "geo": "addr",
+   "lat": 35.1410459,
+   "lng": 129.0652137
+  },
+  {
+   "bldNm": "문현금융단지 IFC부산 복합시설",
+   "dongNm": " ",
+   "platPlc": "부산광역시 남구 문현동 1227-2번지",
+   "newPlatPlc": "부산광역시 남구 전포대로 133 (문현동)",
+   "totArea": 183920.9013,
+   "grndFlrCnt": 49,
+   "ugrndFlrCnt": 7,
+   "useAprDay": "20181129",
+   "mainPurpsCdNm": "업무시설",
+   "etcPurps": "업무시설,문화및집회시설,판매시설,숙박시설,근린생활시설",
+   "group": "부산 BIFC(문현금융단지)",
+   "region": "부산 BIFC(문현금융단지)",
+   "floors": 172,
+   "area_by_use": {
+    "neigh": 10715.8,
+    "office": 14280.6,
+    "etc": 769.9,
+    "lodging": 25600.6,
+    "officetel": 92506.4,
+    "retail": 23266.6,
+    "culture": 16781.0
+   },
+   "neigh": 10715.8,
+   "retail": 23266.6,
+   "public": 0,
+   "ratio": 18.48,
+   "officetel_share": 50.3,
+   "under15k": false,
+   "geo": "addr",
+   "lat": 35.1483093,
+   "lng": 129.0653741
+  },
+  {
+   "bldNm": "한국은행 부산본부행사",
+   "dongNm": "본동",
+   "platPlc": "부산광역시 남구 문현동 1230번지",
+   "newPlatPlc": "부산광역시 남구 문현금융로 25 (문현동)",
+   "totArea": 9988.62,
+   "grndFlrCnt": 4,
+   "ugrndFlrCnt": 1,
+   "useAprDay": "20130625",
+   "mainPurpsCdNm": "업무시설",
+   "etcPurps": "업무시설",
+   "group": "부산 BIFC(문현금융단지)",
+   "region": "부산 BIFC(문현금융단지)",
+   "floors": 5,
+   "area_by_use": {
+    "office": 9901.6
+   },
+   "neigh": 0,
+   "retail": 0,
+   "public": 0,
+   "ratio": 0.0,
+   "officetel_share": 0.0,
+   "under15k": true,
+   "geo": "addr",
+   "lat": 35.1447874,
+   "lng": 129.0649287
+  },
+  {
    "bldNm": "부산은행 본점",
    "dongNm": " ",
    "platPlc": "부산광역시 남구 문현동 1231번지",
@@ -239,7 +331,8 @@
    "useAprDay": "20140729",
    "mainPurpsCdNm": "업무시설",
    "etcPurps": "업무시설, 제1종근린생활시설",
-   "group": "부산 문현금융단지",
+   "group": "부산 BIFC(문현금융단지)",
+   "region": "부산 BIFC(문현금융단지)",
    "floors": 28,
    "area_by_use": {
     "neigh": 389.5,
@@ -249,7 +342,8 @@
    "retail": 0,
    "public": 0,
    "ratio": 0.65,
-   "region": "부산 문현금융단지",
+   "officetel_share": 0.0,
+   "under15k": false,
    "geo": "addr",
    "lat": 35.1457073,
    "lng": 129.0655577
