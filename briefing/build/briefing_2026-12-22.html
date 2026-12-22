@@ -1,0 +1,272 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>오늘의 경제 데이터 기사로 읽는 뉴 트렌드와 설계 아이디어 · 2026.12.22</title><style>/* 원본(데이터 기사 브리핑 2026.12.15 v1) 실측값 기준: 단위 pt, 페이지 841.92 × 595 pt */
+@import url(fonts/sans/300.css);@import url(fonts/sans/400.css);@import url(fonts/sans/500.css);@import url(fonts/sans/700.css);@import url(fonts/sans/800.css);
+@import url(fonts/serif/600.css);@import url(fonts/serif/700.css);
+@import url(fonts/inter/400.css);@import url(fonts/inter/600.css);@import url(fonts/inter/700.css);@import url(fonts/inter/800.css);
+@page{size:297mm 210mm;margin:0}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Noto Sans KR',sans-serif;color:#1c1f2e;font-size:8.2pt;line-height:1.74;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.num,.kpi b,.cvk b,.bv,.ad,.lnk{font-family:Inter,'Noto Sans KR',sans-serif}
+b{font-weight:700}
+.page{width:297mm;height:210mm;padding:30pt 42.5pt 0;position:relative;overflow:hidden;page-break-after:always;background:#fff}
+/* 머리: 번호 22.5pt / 제목 13.5pt·행간 19.5pt / 영문 6pt */
+header{display:flex;gap:0;align-items:flex-start;border-bottom:1px solid #e3e5ec;padding-bottom:12pt;margin-bottom:14pt;min-height:58pt}
+.num{font-size:22.5pt;font-weight:800;color:#1c1f4a;line-height:1;width:62pt;padding-top:1pt}
+.num small{display:block;font-family:'Noto Sans KR';font-size:6pt;font-weight:400;color:#8a90a2;margin-top:12pt;line-height:1.2}
+header h2{font-size:13.5pt;font-weight:700;line-height:19.5pt;color:#14172e;border-left:2px solid #ec3d8c;padding-left:11pt;margin-top:4pt}
+.src{font-size:7.8pt;line-height:1.5;color:#4a4f63;background:#f4f5f9;padding:5pt 10.8pt;border-radius:4pt;margin-bottom:20pt}
+.g{display:inline-block;font-size:6.5pt;font-weight:700;color:#fff;border-radius:2.5pt;padding:0 4.5pt;margin-left:3pt;vertical-align:1px;line-height:1.6}
+.gA{background:#3c6df0}.gB{background:#7b3fd0}.gC{background:#9aa3b5}.gR{background:#9aa3b5}.gP{background:#ec3d8c}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:0 32pt}
+.col{min-width:0}
+/* 기사 카드: 매체 7.1 / 제목 세리프 11.6 / 링크 6.9 / 관련 7.0 */
+.art{margin-bottom:22pt}
+.ah{display:flex;justify-content:space-between;font-size:7.1pt;line-height:1.5}
+.press{color:#ec3d8c;font-weight:700}.ad{color:#8a90a2}
+.art h3{font-family:'Noto Serif KR',serif;font-size:11.6pt;font-weight:700;margin:3pt 0 2pt;line-height:1.36}
+.lnk{font-size:6.9pt;color:#3c6df0;line-height:1.7}
+.sub{font-size:7pt;color:#4a4f63;line-height:1.7;margin-top:5pt;font-weight:500}
+/* 소제목 9pt, 본문 8.8pt 행간 16.5pt */
+h4{font-size:9pt;font-weight:700;color:#1c1f4a;line-height:1.3;margin-bottom:8pt}
+h4:before{content:"■";color:#ec3d8c;margin-right:4pt;font-size:8pt}
+.sum{margin-bottom:12pt}
+.sum p{font-size:8.8pt;line-height:16.5pt;color:#2b2f42}
+.chart{margin-bottom:12pt}
+.bar{display:grid;grid-template-columns:92pt 1fr 38pt;align-items:center;gap:6pt;height:19.3pt;font-size:7.6pt}
+.bl{text-align:right;color:#4a4f63}
+.bt{height:11pt;background:#f0f1f5;border-radius:1.5pt;overflow:hidden}
+.bt i{display:block;height:100%}
+.bv{font-weight:700;font-size:7.6pt}
+/* KPI: 숫자 Inter 14.2 / 라벨 7.1 */
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:0 8pt;margin-bottom:16pt}
+.kpi{border-top:2px solid #1c1f4a;padding-top:4pt}
+.kpi b{display:block;font-size:14.2pt;font-weight:700;color:#ec3d8c;line-height:1.35}
+.kpi span{font-size:7.1pt;color:#5a5f72;line-height:1.4;display:block}
+/* 키워드 카드: 이름 14.2 / 정의 8.2·행간 13.5 / 근거 7.9·행간 12.7 / 예측 8.1·행간 12.8 */
+.kw{border:1.5px solid #7b3fd0;border-radius:5pt;padding:9pt 11pt 9pt;margin-bottom:14pt;background:#fbf9ff}
+.kwh{display:flex;align-items:baseline;gap:6pt;margin-bottom:5pt;flex-wrap:wrap;line-height:1.3}
+.tag{background:#7b3fd0;color:#fff;font-family:Inter,'Noto Sans KR';font-size:6.4pt;font-weight:700;padding:1pt 4.5pt;border-radius:2pt;letter-spacing:.08em;align-self:center}
+.kwn{font-size:14.2pt;font-weight:800;color:#7b3fd0}
+.kwe{font-family:Inter;font-size:8.2pt;color:#7b3fd0}
+.per{margin-left:auto;font-size:7pt;color:#ec3d8c;border:1px solid #ec3d8c;border-radius:8pt;padding:0 6pt;align-self:center}
+.kwd{font-size:8.2pt;line-height:13.5pt;margin-bottom:4pt}
+.kw ul{padding-left:11pt;font-size:7.9pt;line-height:12.7pt;margin-bottom:6pt}
+.pred{font-size:8.1pt;line-height:12.8pt;color:#3a2f6e}
+.pred b{color:#7b3fd0}
+.str{font-size:7pt;color:#6a6f82;margin-top:3pt;line-height:1.4}
+.str span{color:#7b3fd0;letter-spacing:.05em}
+.kwnote{font-size:7pt;color:#ec3d8c;margin-top:2pt;line-height:1.5}
+/* 용도별 설계 아이디어: 소제목 9 / 항목 8.2·행간 14.3 */
+.uses{border:1px solid #f3c2da;background:#fff6fa;border-radius:5pt;padding:9pt 11pt 7pt;margin-bottom:12pt}
+.ug{display:grid;grid-template-columns:44pt 1fr;gap:7pt;align-items:start;padding:2pt 0}
+.ug+.ug{border-top:1px dashed #f0cfe0}
+.ug ul{list-style:none;font-size:8.2pt;line-height:14.3pt}
+.ug li:before{content:"· ";color:#ec3d8c;font-weight:700}
+.ug li i{font-style:normal;color:#9a8fc0;font-size:6.8pt}
+.ut{display:inline-block;font-size:6.8pt;font-weight:700;color:#fff;border-radius:2pt;padding:1pt 4pt;text-align:center;white-space:nowrap;line-height:1.5;margin-top:2pt}
+.ug .ut{width:100%}
+.u-res{background:#3c6df0}.u-com{background:#ec3d8c}.u-off{background:#1c1f4a}.u-air{background:#0f9bb5}.u-dc{background:#5b6170}.u-spo{background:#2aa15a}.u-care{background:#c77a12}
+.uref{font-size:6.8pt;color:#9a8fc0;margin-top:3pt;line-height:1.4}
+.fix{font-size:7.4pt;line-height:12.5pt;background:#fff8e6;border-left:3px solid #f0a800;padding:5pt 9pt;color:#5b4a14}
+.fix b{color:#b77d00}
+/* 바닥글: 출처 6.2 / 쪽 6.0, 하단 21pt */
+footer{position:absolute;left:42.5pt;right:42.5pt;bottom:15pt;display:flex;justify-content:space-between;align-items:flex-end;gap:20pt;font-size:6pt;line-height:1.4;color:#9aa0b0}
+footer .fs{font-size:6.2pt;max-width:62%}
+footer .pg{margin-left:auto;text-align:right}
+/* 표지: 영문 9 / 제목 28.5·행간 36.7 / 리드 10.5 / 숫자 22.5 / 라벨 7.5·행간 11.2 / 주석 7.1·행간 12 */
+.cover{background:linear-gradient(135deg,#0e1433 0%,#141a45 55%,#3a1f78 100%);color:#fff;padding:0}
+.cv{padding:84pt 62.4pt 0}
+.eyebrow{color:#ff4fa0;font-family:Inter,'Noto Sans KR';font-size:9pt;font-weight:700;letter-spacing:.28em;line-height:1.3}
+.eyebrow b{color:#fff;background:#ec3d8c;padding:1pt 6pt;border-radius:2pt;letter-spacing:.1em}
+.cv h1{font-size:28.5pt;font-weight:800;line-height:36.7pt;margin:21pt 0 16pt}
+.lead{font-size:10.5pt;color:#d8dbef;line-height:1.6}.lead b{color:#fff}
+.cvk{display:grid;grid-template-columns:repeat(4,1fr);gap:0 28pt;margin:44pt 0 26pt;width:590pt}
+.cvk div{border-top:1px solid #5b6190;padding-top:9pt}
+.cvk b{font-size:22.5pt;color:#ff4fa0;font-weight:700;display:block;line-height:1.2;margin-bottom:4pt}
+.cvk span{font-size:7.5pt;color:#c9cce4;line-height:11.2pt;display:block}
+.note{font-size:7.1pt;color:#aeb2d0;line-height:12pt;width:690pt}.note b{color:#fff}
+.cover footer{color:#7f84a8}
+/* 표: 본문 7.8, 행 간격 24pt (목차) / 35pt (키워드 지도) */
+table{border-collapse:collapse;width:100%}
+.idx th{font-size:7.8pt;color:#8a90a2;text-align:left;border-bottom:1.5px solid #1c1f4a;padding:0 5pt 6pt;font-weight:500;line-height:1.3}
+.idx td{font-size:7.8pt;line-height:1.45;border-bottom:1px solid #eceef3;padding:5.5pt 5pt;vertical-align:top}
+.idx td.n{font-family:Inter;font-weight:700;color:#ec3d8c;width:30pt}
+.idx td.k{font-weight:700;color:#7b3fd0}
+.idx td.k small{display:block;font-family:Inter;font-weight:400;font-size:6.7pt;color:#9a8fc0;margin-top:2pt}
+.km td{padding:5pt 5pt;font-size:7.6pt}
+.idx td.s{color:#7b3fd0;letter-spacing:.04em;white-space:nowrap}
+.idx td.p{font-weight:800;text-align:center}
+.p상{color:#ec3d8c}.p중{color:#7b3fd0}.p하{color:#9aa3b5}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:0 26pt;margin-top:22pt;padding:0 11pt}
+.three h4{margin-bottom:6pt}
+.three p{font-size:8.2pt;line-height:14.3pt;color:#3a3f52}
+.mini th,.mini td{font-size:7.6pt;line-height:1.5;padding:4pt 4pt;border-bottom:1px solid #eceef3;text-align:left;vertical-align:top}
+.mini th{color:#8a90a2;border-bottom:1.5px solid #1c1f4a;font-weight:500}
+.mini td:first-child{font-weight:700;white-space:nowrap;color:#1c1f4a}
+.mini td:last-child{white-space:nowrap;color:#7b3fd0}
+.mx th{padding:0 3pt 6pt;border-bottom:1.5px solid #1c1f4a;text-align:left;font-size:7.8pt}
+.mx td{font-size:7.4pt;line-height:1.4;padding:4.6pt 3pt;border-bottom:1px solid #eceef3;vertical-align:top}
+.mx td.k{font-weight:700;color:#7b3fd0;white-space:nowrap}
+.mx td.dash{color:#c9ccd6;text-align:center}
+.mxn{font-size:7.1pt;line-height:12pt;color:#6a6f82;margin-top:9pt}
+.ch td{font-size:7.8pt}
+.ch td.n{width:34pt}
+.src2{padding-left:11pt;font-size:6.9pt;color:#3a3f52;line-height:1.55;word-break:break-all}
+.src2 li{margin-bottom:3pt}
+/* 용도별 아이디어 사진 페이지 */
+.ucards{display:grid;grid-template-columns:repeat(4,1fr);gap:14pt 14pt}
+.uc{border:1px solid #e3e5ec;border-radius:5pt;overflow:hidden;background:#fff;display:flex;flex-direction:column}
+.uc .ph{height:112pt;background:#eef0f5 center/cover no-repeat;position:relative}
+.uc .ph span{position:absolute;left:5pt;top:5pt;background:rgba(20,23,46,.78);color:#fff;font-size:6.2pt;padding:0 4pt;border-radius:2pt;line-height:1.6}
+.uc .bd{padding:7pt 9pt 6pt;flex:1;display:flex;flex-direction:column}
+.uc .kwl{font-size:6.8pt;color:#7b3fd0;font-weight:700;line-height:1.4}
+.uc h5{font-size:9pt;font-weight:700;color:#14172e;line-height:1.35;margin:2pt 0 3pt}
+.uc p{font-size:7.6pt;line-height:12.5pt;color:#3a3f52}
+.uc .cr{margin-top:auto;padding-top:4pt;font-size:5.6pt;line-height:1.35;color:#9aa0b0;word-break:break-all}
+.uhead{display:flex;align-items:center;gap:8pt;margin:-4pt 0 12pt}
+.uhead .ut{font-size:9pt;padding:2pt 8pt}
+.uhead p{font-size:8.2pt;color:#4a4f63;line-height:1.5}
+.km td.k small{display:inline;margin:0 0 0 5pt}
+.km td{padding:5.2pt 5pt}
+.nt{margin-top:12pt}.nt h4{margin-bottom:4pt}.nt p{font-size:8.2pt;line-height:14.3pt;color:#3a3f52}
+.mx td{padding:4.2pt 3pt}
+header{min-height:50pt;padding-bottom:6pt;margin-bottom:8pt}
+.ch td{padding:3.6pt 5pt}
+/* 원본 위치 보정(실측 대조) */
+.page{padding-top:27.5pt}
+.cover{padding-top:0}
+header{margin-bottom:13.5pt}
+.art{margin-bottom:26pt}
+h4{margin-bottom:4.2pt}
+.sum{margin-bottom:6.8pt}
+.uses h4{margin-bottom:6pt}
+/* 13장: 용도별 묶음 + 주요 사진(작게) */
+.krs{display:flex;flex-direction:column;gap:0}
+.kr{display:grid;grid-template-columns:150pt 1fr 250pt;gap:14pt;align-items:center;padding:5.5pt 0;border-top:1px solid #e3e5ec}
+.kr:last-child{border-bottom:1px solid #e3e5ec}
+.kl .ut{font-size:8pt;padding:1pt 7pt}
+.kl p{font-size:7.4pt;line-height:11pt;color:#4a4f63;margin-top:3pt}
+.km2 p{font-size:7.6pt;line-height:12pt;color:#3a3f52}
+.km2 .n{font-size:6.8pt;color:#7b3fd0;font-weight:700;line-height:1.4}
+.kp{display:flex;gap:8pt}
+.kt{width:121pt;margin:0}
+.kt .ph{height:40pt;border-radius:3pt;background:#eef0f5 center/cover no-repeat}
+.kt figcaption{font-size:6.6pt;line-height:1.35;margin-top:2pt;color:#14172e}
+.kt figcaption b{display:block;font-weight:700}
+.kt figcaption span{display:block;font-size:5.4pt;color:#9aa0b0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kr{padding:4pt 0}
+.kt .ph{height:34pt}
+.krs{margin-top:-6pt}
+/* v4: 거버닝 메시지 3줄 · 좌우 폭 축소 */
+header h2{max-width:400pt}
+header{min-height:69pt}
+.u-log{background:#8a5a2b}
+.uses.brief{padding:7pt 11pt 5pt;margin-bottom:0}
+.uses.brief .ug{padding:0.5pt 0}
+.uses.brief h4{margin-bottom:3pt}
+/* v5: 간결 키워드 카드 + 바로 밑 설계 아이디어 */
+.kw.kc{margin-bottom:8pt;padding:8pt 11pt 7pt}
+.kc .kwd{margin-bottom:4pt}
+.kc .kev{font-size:7.4pt;line-height:11.5pt;color:#5a5f73;margin-bottom:4pt}
+.kc .kev b{color:#7b3fd0;margin-right:3pt}
+.kc .pred{margin-bottom:0}
+.kc .str2{font-size:6.8pt;color:#9a8fc0;font-weight:400;margin-left:4pt;white-space:nowrap}
+.kc .str2 span{color:#7b3fd0;letter-spacing:1px}
+.cols .col.r .kw.kc+.kw.kc{margin-top:-2pt}
+/* v6: 이사급 — 통섭·수주 대응 */
+.kc .kin{font-size:7.6pt;line-height:11.8pt;color:#2f2a55;margin-bottom:4pt}
+.kc .kin b{color:#ec3d8c;margin-right:3pt}
+.kc .pred b{margin-right:2pt}
+.ug li .cl,.uses h4 .cl{font-style:normal;font-weight:500;font-size:6.6pt;color:#8a5a9b;background:#f3e9f7;border-radius:2pt;padding:0 3pt;margin-left:2pt;white-space:nowrap}
+.uses h4 .cl{background:none;padding:0;font-weight:400;color:#9a8fc0}
+.uses.brief .ug ul li{display:inline}
+.uses.brief .ug ul li+li:before{content:" · "}
+.ug li .cl{white-space:normal}
+/* Σ Director's View */
+.dv{border-left:2px solid #7b3fd0;padding:2pt 0 2pt 10pt;margin-bottom:12pt}
+.dv h5{font-size:10.5pt;font-weight:800;color:#14172e;line-height:15pt}
+.dv .d1{font-size:8.6pt;line-height:14pt;color:#14172e;font-weight:500;margin:2pt 0 3pt}
+.dv .d2{font-size:7.4pt;line-height:11.5pt;color:#5a5f73;margin-bottom:3pt}
+.dv .d3{font-size:8pt;line-height:13pt;color:#2f2a55}
+.dv b{color:#ec3d8c;margin-right:3pt}
+.dvt td{font-size:7.4pt;line-height:11pt;padding:4.6pt 4pt;vertical-align:top}
+.dvt td.k{font-weight:700;color:#14172e;white-space:nowrap}
+.dvt td.kk{color:#7b3fd0;font-size:6.9pt}
+.dvt td.q{color:#2f2a55;font-weight:500}
+.dvx{margin-top:10pt;font-size:7.6pt;line-height:12pt;color:#4a4f63;background:#f4f5f9;border-radius:4pt;padding:7pt 9pt}
+.dvx b{color:#ec3d8c;margin-right:3pt}
+.col h4{margin-bottom:8pt}
+.cover .author{font-size:8pt;letter-spacing:.04em;color:rgba(255,255,255,.72);margin:0 0 10pt;font-weight:500}
+/* fusion */
+.fxm{width:100%;border-collapse:collapse;margin:4pt 0 10pt;table-layout:fixed}
+.fxm th{font-size:6.8pt;color:#5a5f73;font-weight:700;padding:3pt 2pt;text-align:center;border-bottom:1px solid #1c1f4a}
+.fxm tbody th{text-align:left;border-bottom:1px solid #eceef3;width:46pt}
+.fxm td{font-family:Inter;font-size:6.6pt;line-height:8.5pt;text-align:center;border:1px solid #eceef3;height:21pt;color:#7b3fd0;font-weight:700}
+.fxm td.on{background:#f3edfc}
+.fxm td.x{background:#fafbfc}
+.fxg{display:grid;grid-template-columns:repeat(4,1fr);gap:9pt 12pt}
+.fx{border-top:2px solid #7b3fd0;background:#faf9fd;padding:5pt 7pt 6pt}
+.fxh{display:flex;align-items:center;gap:3pt;margin-bottom:3pt;flex-wrap:wrap}
+.fxn{font-family:Inter;font-weight:800;color:#ec3d8c;font-size:8pt;margin-right:2pt}
+.fx .ut{font-size:6.2pt;padding:0.5pt 4pt;border-radius:2pt;color:#fff;font-weight:700}
+.fxe{margin-left:auto;font-size:6.2pt;color:#7b3fd0;border:1px solid #c9b6ef;padding:0 4pt;border-radius:6pt}
+.fx h5{font-size:8.6pt;line-height:12pt;font-weight:800;color:#14172e;margin-bottom:2pt}
+.fx .ff{font-size:7pt;line-height:10.6pt;color:#2f2a55;margin-bottom:2.5pt}
+.fx .fm{font-size:6.5pt;line-height:9.6pt;color:#5a5f73;margin-bottom:1.2pt}
+.fx .fm b{color:#ec3d8c;margin-right:3pt}
+.fx .fc{color:#8a6a2a}
+.fxg{gap:14pt 13pt}.fx{padding:7pt 8pt 8pt}
+.fx h5{font-size:9.4pt;line-height:13.5pt;margin-bottom:4pt}
+.fx .ff{font-size:7.9pt;line-height:12.4pt;margin-bottom:5pt}
+.fx .fm{font-size:7.2pt;line-height:11pt;margin-bottom:2.5pt}
+</style></head><body><section class="page cover"><div class="cv">
+<p class="eyebrow">DATA NEWS BRIEFING · 2026.12.22 (화)</p>
+<h1>오늘의 경제 데이터 기사로 읽는<br>뉴 트렌드와 설계 아이디어</h1>
+<p class="lead">어제 오전 9시 이후부터 오늘 오전 9시까지 나온 통계와 보도를 묶었다. 오늘 06:00 <b>11월 생산자물가</b>, 어제 12:00 <b>이민자 체류실태 및 고용조사</b>, 오늘 아침 <b>서울시 11월 주택시장 동향</b>을 읽었다. 이번 판부터 <b>경제신문 데이터 기사</b>와 요일별 <b>부동산 개발</b> 섹션을 매일 싣는다.</p>
+<div class="cvk"><div><b>3+8</b><span>정리한 통계 · 기사<br>공표 통계 3 + 경제신문 데이터 기사 8</span></div>
+<div><b>3+6</b><span>트렌드 키워드<br>신규 3 + 기존 키워드 판정 6</span></div>
+<div><b>15</b><span>용도별 설계 아이디어<br>발주처 명시</span></div>
+<div><b>8</b><span>오늘의 용도 융합<br>F41 ~ F48</span></div></div>
+<p class="author">작성 · 희림종합건축사사무소 개발사업본부</p>
+<p class="note">작성 기준: 2026년 12월 21일(월) 오전 9시 이후 ~ 12월 22일(화) 오전 9시(한국 시각)에 공표된 통계와 그 보도. 키워드는 작성자가 데이터에서 만든 예측 용어다(C).<br>
+등급: <b>A</b> 공표 원문 직접 확인 · <b>B</b> 언론 보도로 확인(원문 미대조) · <b>C</b> 작성자 해석·계산 · <b>참고</b> 이전 공표·경제신문 기사</p>
+</div><footer><span></span><span>데이터 기사 브리핑 2026.12.22 · 2027 라이프스타일 리포트 부속 자료 · 1</span></footer></section><section class="page"><header><div class="num">00<small>Index</small></div><h2>값은 꺾이기 시작했고, 사람은 머물기 시작했다.<br>거래는 대출 한도선에서 멈췄다.<br>원가·사람·한도, 세 가지가 사업성을 다시 쓴다.</h2></header>
+<table class="idx"><thead><tr><th>#</th><th>공표·보도</th><th>통계(발표 기관)</th><th>핵심 수치</th><th>등급</th><th>키워드</th></tr></thead><tbody><tr><td class="n">01</td><td>12.22 06:00</td><td>한국은행 2026년 11월 생산자물가지수(잠정)</td><td>전월 대비 −0.4%(4개월 만에 하락), 전년 대비 +6.6%, 1차금속 −1.2%</td><td><span class="g gB">B</span></td><td class="k">코스트 리셋</td></tr><tr><td class="n">02</td><td>12.21 12:00</td><td>국가데이터처·법무부 2026년 이민자 체류실태 및 고용조사</td><td>상주 외국인 180.2만 명, 취업자 118만 명(역대 최대), 월 300만 원 이상 37%</td><td><span class="g gB">B</span></td><td class="k">레지던트 워커</td></tr><tr><td class="n">03</td><td>12.22</td><td>서울시 11월 주택시장 동향 · 국토부 실거래(최근 한 달)</td><td>매매 3,287건(−26.7%), 전세 갱신 50.7%, 거래의 82%가 15억 원 이하</td><td><span class="g gB">B</span></td><td class="k">론 캡 플래닝</td></tr><tr><td class="n">04</td><td>고정</td><td>경제신문 데이터 기사</td><td>헤럴드경제·파이낸셜뉴스·이투데이·아시아타임즈 등 8건을 용도별로 접목</td><td><span class="g gB">B</span></td><td class="k">—</td></tr><tr><td class="n">05</td><td>고정</td><td>부동산 개발 — 화요일: PF·사업성</td><td>공사비 고점 이후의 사업성, 설계가 바꿀 수 있는 다섯 가지</td><td><span class="g gC">C</span></td><td class="k">—</td></tr><tr><td class="n">06</td><td>고정</td><td>용도 융합</td><td>오늘의 융합 아이디어 8개(F41~F48)</td><td><span class="g gC">C</span></td><td class="k">—</td></tr></tbody></table>
+<div class="three"><div><h4>흐름 ① 값이 꺾이기 시작했다</h4><p>생산자물가가 넉 달 만에 내렸고 공사비지수도 10월 첫 하락. 다만 1년 전보다는 여전히 6% 안팎 높다.</p></div>
+<div><h4>흐름 ② 외국인이 머문다</h4><p>상주 외국인 180만 명, 취업자 118만 명으로 역대 최대. 월 300만 원 이상이 37%로 소득도 오른다.</p></div>
+<div><h4>흐름 ③ 거래는 한도선에서 멈춘다</h4><p>서울 매매 −26.7%, 전세 갱신 50.7%. 최근 거래의 82%가 15억 원 이하, 매물은 1년 새 46.6% 늘었다.</p></div></div>
+<footer><span></span><span>데이터 기사 브리핑 2026.12.22 · 2027 라이프스타일 리포트 부속 자료 · 2</span></footer></section><section class="page"><header><div class="num">Σ<small>Director's View</small></div><h2>원가는 내려오고, 거래는 한도에 걸렸다.<br>사업성은 견적과 평형에서 다시 나온다 —<br>설계가 먼저 숫자를 들고 가야 한다.</h2></header>
+<div class="cols"><div class="col l"><h4>통섭 인사이트 — 오늘 숫자를 가로지르는 세 개의 구조 변화</h4><div class="dv"><h5>① 값이 꺾였다 — 원가를 다시 잡을 때</h5><p class="d1">자재·공사비가 고점을 지났다. 멈춘 사업의 원가표를 다시 짜면 사업성이 돌아오는 곳이 생긴다.</p><p class="d2"><b>데이터</b> 생산자물가 −0.4%(1차금속 −1.2%) · [참고] 공사비지수 10월 −0.24%(첫 하락) · 전년 대비는 +6.6%·+5.45%</p><p class="d3"><b>설계사의 수</b> 공사비 재산정과 설계 VE를 한 묶음으로 — ‘지금 다시 견적 내면 얼마’를 첫 미팅에서 보여 준다.</p></div><div class="dv"><h5>② 사람이 바뀐다 — 일하러 온 사람이 산다</h5><p class="d1">외국인이 기숙사에서 동네로 나온다. 주거·의료·상업이 다국어로 바뀐다.</p><p class="d2"><b>데이터</b> 상주 외국인 180.2만 명(+6.5%) · 취업자 118만 명 · 월 300만 원 이상 37% · 농림어업 +24.7%</p><p class="d3"><b>설계사의 수</b> 근로자 숙소를 가족형 임대로 바꿀 수 있게 처음부터 그린다 — 산단·농촌·공항 배후가 첫 무대.</p></div><div class="dv"><h5>③ 한도가 상품을 정한다</h5><p class="d1">대출 한도를 넘는 집은 쌓이고, 아래 집만 거래된다. 평형과 값은 한도선에서 거꾸로 짠다.</p><p class="d2"><b>데이터</b> 매매 3,287건(−26.7%) · 거래 82%가 15억 원 이하 · 매물 8.66만 건(+46.6%) · 전세 갱신 50.7%</p><p class="d3"><b>설계사의 수</b> 15억 선 아래로 들어가는 평형 배분과 전용률 개선 — 분양가가 아니라 ‘월 부담’으로 설명한다.</p></div></div>
+<div class="col r"><h4>발주처별 오더 대응 — 지금 꺼낼 제안과 첫 미팅의 언어</h4><table class="idx dvt"><thead><tr><th>발주처</th><th>지금 꺼낼 제안</th><th>근거 키워드</th><th>첫 미팅의 언어</th></tr></thead><tbody><tr><td class="k">시행사 · PF 대주</td><td>공사비 재산정 + 설계 VE 패키지</td><td class="kk">코스트 리셋</td><td class="q">“지금 견적을 다시 내면 사업이 산다”</td></tr><tr><td class="k">LH · 지방공사</td><td>표준 코어·모듈 단가표</td><td class="kk">코스트 리셋 · 오프사이트 시프트</td><td class="q">“단가가 흔들려도 도면은 그대로”</td></tr><tr><td class="k">산단 · 지자체 · 농협</td><td>근로자 숙소 → 가족형 임대 전환 단지</td><td class="kk">레지던트 워커</td><td class="q">“기숙사가 아니라 마을을 짓는다”</td></tr><tr><td class="k">임대 리츠 · 시행사</td><td>다국어 생활 SOC 결합 임대</td><td class="kk">레지던트 워커</td><td class="q">“1층이 정착을 돕는다”</td></tr><tr><td class="k">분양 시행사 · 조합</td><td>15억 선 아래 평형 재배분</td><td class="kk">론 캡 플래닝</td><td class="q">“한도선 아래에서만 팔린다”</td></tr><tr><td class="k">자산운용사</td><td>도심 공실 오피스 중소형 임대 전환</td><td class="kk">론 캡 플래닝 · 프라임 쏠림</td><td class="q">“빈 층을 한도 아래 집으로”</td></tr><tr><td class="k">물류 리츠</td><td>공실 창고 → 모듈러 제작장</td><td class="kk">코스트 리셋</td><td class="q">“남는 창고가 공장이 된다”</td></tr><tr><td class="k">공항공사 · 지자체</td><td>공항 배후 교대 인력 주거</td><td class="kk">레지던트 워커 · 리저널 게이트</td><td class="q">“새벽 출근을 셔틀 한 번으로”</td></tr></tbody></table>
+<div class="dvx"><b>피할 함정</b> 생산자물가 하락을 공사비 하락으로 바로 읽기(공사비지수는 10월까지, 전년 대비 여전히 +5%대) · 11월 거래량을 확정치로 읽기(신고기한 남음) · 외국인 취업자 증가를 건설 인력 증가로 읽기(건설업은 −4.8%).</div></div></div>
+<footer><span class="fs">(C) 작성자 해석 · 근거 수치는 각 장 참조</span><span>데이터 기사 브리핑 2026.12.22 · 2027 라이프스타일 리포트 부속 자료 · 3</span></footer></section><section class="page"><header><div class="num">01<small>Producer Prices</small></div><h2>생산자물가가 넉 달 만에 내렸다.<br>금속·화학·석유가 함께 꺾였지만<br>1년 전보다는 아직 6.6% 높다.</h2></header>
+<div class="src">한국은행 「2026년 11월 생산자물가지수(잠정)」 · 공표 2026.12.22.(화) 06:00 <span class="g gB">B</span></div>
+<div class="cols"><div class="col l"><div class="art"><div class="ah"><span class="press">파이낸셜뉴스</span><span class="ad">2026.12.21.(엠바고 12.22. 06:00)</span></div><h3>금융서비스·돼지고기값 하락 등 여파, 11월 생산자물가 전월비 0.4%↓</h3><p class="lnk">기사 원문 → fnnews.com/news/202612211705456189</p><p class="sub">비즈니스포스트 · 뉴데일리 · 한국아이닷컴 · 네이트 12.22. · 한국은행 사이트는 이 환경에서 열리지 않아 보도 대조</p></div><div class="sum"><h4>기사 요약</h4><p>11월 생산자물가지수 <b>129.27</b>(2020=100)로 전월(129.76)보다 <b>0.4% 하락</b> — 7월 이후 4개월 만의 내림세. 전년 동월 대비 <b>+6.6%</b>로 10월(7.3%)보다 0.7%p 낮아져 석 달째 오름폭이 줄었다. 공산품 −0.4%(화학제품 −0.7%, <b>1차금속 −1.2%</b>, 석탄·석유제품 −1.4%), 농림수산품 −1.3%(축산물), 서비스 −0.4%(금융서비스). 국내공급물가 −0.1%, 총산출물가 −0.4%(전년 대비 +12.1%). [참고] 건설공사비지수 10월 <b>139.16</b>, 전월 대비 −0.24%로 14개월 만의 첫 하락(9월 139.49가 최고), 전년 대비 +5.45%.</p></div><div class="chart"><h4>11월 생산자물가 전월 대비 (%)</h4><div class="bar"><span class="bl">석탄·석유제품</span><span class="bt"><i style="width:93.3%;background:#1c1f4a"></i></span><span class="bv" style="color:#1c1f4a">−1.4%</span></div><div class="bar"><span class="bl">농림수산품</span><span class="bt"><i style="width:86.7%;background:#1c1f4a"></i></span><span class="bv" style="color:#1c1f4a">−1.3%</span></div><div class="bar"><span class="bl">1차금속제품</span><span class="bt"><i style="width:80.0%;background:#ec3d8c"></i></span><span class="bv" style="color:#ec3d8c">−1.2%</span></div><div class="bar"><span class="bl">화학제품</span><span class="bt"><i style="width:46.7%;background:#7b3fd0"></i></span><span class="bv" style="color:#7b3fd0">−0.7%</span></div><div class="bar"><span class="bl">공산품 전체</span><span class="bt"><i style="width:26.7%;background:#7b3fd0"></i></span><span class="bv" style="color:#7b3fd0">−0.4%</span></div><div class="bar"><span class="bl">서비스</span><span class="bt"><i style="width:26.7%;background:#7b3fd0"></i></span><span class="bv" style="color:#7b3fd0">−0.4%</span></div></div></div><div class="col r"><div class="kpis"><div class="kpi"><b>−0.4%</b><span>전월 대비(4개월 만 하락)</span></div><div class="kpi"><b>+6.6%</b><span>전년 대비(10월 7.3%)</span></div><div class="kpi"><b>−1.2%</b><span>1차금속제품</span></div><div class="kpi"><b>139.16</b><span>[참고] 공사비지수 10월</span></div></div><div class="kw kc"><div class="kwh"><span class="tag">NEW KEYWORD</span><span class="kwn">코스트 리셋</span><span class="kwe">Cost Reset</span><span class="per">확산 2027~2028</span></div>
+<p class="kwd">공사비와 자재값이 <b>고점을 지나 꺾이기 시작</b>했다. 원가를 다시 잡는 지금이 설계로 사업성을 되살릴 구간이다.</p><p class="kev"><b>근거</b> 생산자물가 −0.4% · 1차금속 −1.2% · 공사비지수 첫 하락</p><p class="kin"><b>통섭</b> 생산자물가 −0.4%(4개월 만에 하락, 1차금속 −1.2%·화학 −0.7%) × [참고] 건설공사비지수 10월 139.16(−0.24%, 14개월 만에 첫 하락) × 그래도 전년 대비 +6.6%·+5.45% — 값은 내려도 수준은 높다. 멈췄던 사업의 원가표를 다시 짤 때다.</p><p class="pred"><b>수주 대응</b> 보류된 사업장의 시행사·대주에 ‘공사비 재산정 + 설계 VE(가치공학)’ 패키지를, 공공 발주처에 표준 모듈 단가표를 제안. <span class="str2">근거 강도 <span>●●○○</span></span></p></div><div class="uses"><h4>용도별 설계 아이디어 (C) <i class="cl">· 발주 = 먼저 찾아갈 발주처</i></h4><div class="ug"><span class="ut u-res">주거</span><ul><li><b>표준 코어·반복 평면 공동주택</b> — 코어·욕실·주방을 표준화해 단가 변동을 흡수한다. 공사비 재산정 때 바로 쓰는 단가표가 된다. <i class='cl'>발주 LH · 지방공사</i></li></ul></div><div class="ug"><span class="ut u-log">물류</span><ul><li><b>물류센터 → 모듈러 제작장 전환</b> — 남는 상온 창고를 공공주택 모듈 생산·적치장으로 쓴다. <i class='cl'>발주 물류 리츠 · LH</i></li></ul></div><div class="ug"><span class="ut u-dc">데이터센터</span><ul><li><b>구조·설비 단가 분리 발주형 설계</b> — 건축과 전력·냉각 설비를 나눠 단가 변동 위험을 줄인다. <i class='cl'>발주 통신사 · 운용사</i></li></ul></div><div class="ug"><span class="ut u-care">의료·복지</span><ul><li><b>표준형 공공 돌봄시설 모듈</b> — 어린이집·데이케어를 같은 모듈로 짓는 표준 설계. <i class='cl'>발주 지자체</i></li></ul></div></div></div></div>
+<footer><span class="fs">보도 대조(B): 파이낸셜뉴스·비즈니스포스트·뉴데일리 · 공사비지수는 한국건설기술연구원 12.1. 발표분(참고) · 생산자물가와 공사비지수는 대상이 달라 같은 숫자로 읽으면 안 된다</span><span>데이터 기사 브리핑 2026.12.22 · 2027 라이프스타일 리포트 부속 자료 · 4</span></footer></section><section class="page"><header><div class="num">02<small>Immigrant Workforce</small></div><h2>한국에 사는 외국인이 180만 명을 넘었다.<br>일하는 외국인은 118만 명으로 역대 최대,<br>셋 중 한 명은 월 300만 원 이상을 번다.</h2></header>
+<div class="src">국가데이터처·법무부 「2026년 이민자 체류실태 및 고용조사」 · 공표 2026.12.21.(월) 12:00 <span class="g gB">B</span></div>
+<div class="cols"><div class="col l"><div class="art"><div class="ah"><span class="press">이투데이</span><span class="ad">2026.12.21.</span></div><h3>국내 상주 외국인 180만명 첫 돌파⋯방문취업은 반토막</h3><p class="lnk">기사 원문 → etoday.co.kr/news/view/2663358</p><p class="sub">헤럴드경제 · 뉴데일리 · 매일노동뉴스 · 네이트 12.21~22. · 국가데이터처 사이트는 이 환경에서 열리지 않아 보도 대조</p></div><div class="sum"><h4>기사 요약</h4><p>2026년 5월 기준 <b>상주 외국인 180만 2천 명</b>(+6.5%, 11만 명) — 처음으로 180만 명을 넘었다. <b>외국인 취업자 118만 명</b>으로 역대 최대(+7만 1천 명, +6.4%, 증가율은 전년 9.8%보다 낮음). 고용률 65.5%(전년과 같음), 실업률 5.6%(−0.8%p). 임금근로자 111만 7천 명, <b>월 300만 원 이상 37%</b>. 업종별로 <b>농림어업 12만 5천 명(+24.7%)</b>, 건설업 10만 2천 명(−4.8%). 방문취업 상주인구는 3만 1천 명(−57.9%) — 동포 체류자격 통합 영향, 재외동포 취업자는 2만 명 늘었다. 국적은 한국계 중국 34만 1천 명, 베트남 17만 5천 명 순. 한국생활 만족 83.8%, 차별 경험 16.5%.</p></div><div class="chart"><h4>외국인 취업자 업종별 증감 (전년 대비, %)</h4><div class="bar"><span class="bl">농림어업</span><span class="bt"><i style="width:98.8%;background:#ec3d8c"></i></span><span class="bv" style="color:#ec3d8c">+24.7%</span></div><div class="bar"><span class="bl">취업자 전체</span><span class="bt"><i style="width:25.6%;background:#7b3fd0"></i></span><span class="bv" style="color:#7b3fd0">+6.4%</span></div><div class="bar"><span class="bl">임금근로자</span><span class="bt"><i style="width:26.4%;background:#7b3fd0"></i></span><span class="bv" style="color:#7b3fd0">+6.6%</span></div><div class="bar"><span class="bl">건설업</span><span class="bt"><i style="width:19.2%;background:#1c1f4a"></i></span><span class="bv" style="color:#1c1f4a">−4.8%</span></div></div></div><div class="col r"><div class="kpis"><div class="kpi"><b>180.2만</b><span>상주 외국인(+6.5%)</span></div><div class="kpi"><b>118만</b><span>외국인 취업자(역대 최대)</span></div><div class="kpi"><b>37%</b><span>월 300만 원 이상</span></div><div class="kpi"><b>+24.7%</b><span>농림어업 취업자</span></div></div><div class="kw kc"><div class="kwh"><span class="tag">NEW KEYWORD</span><span class="kwn">레지던트 워커</span><span class="kwe">Resident Worker</span><span class="per">확산 2027~2030</span></div>
+<p class="kwd">외국인이 단기 노동력에서 <b>정주하는 생활인</b>으로 바뀐다. 기숙사가 아니라 가족이 사는 동네가 필요해진다.</p><p class="kev"><b>근거</b> 상주 180.2만 명 · 취업자 118만 명 · 월 300만 원 이상 37%</p><p class="kin"><b>통섭</b> 상주 외국인 180.2만 명(+6.5%, 처음 180만 돌파) × 취업자 118만 명(역대 최대) × 월 300만 원 이상 37% × 농림어업 +24.7% × 만족 83.8% — 소득이 오르고 오래 머문다. 집·학교·의원·장보기가 한 동네에서 해결돼야 한다.</p><p class="pred"><b>수주 대응</b> 지자체·산단·농협에 ‘근로자 숙소 → 가족형 임대’ 전환 단지를, 시행사에 다국어 생활 SOC가 붙은 임대주택을 제안. <span class="str2">근거 강도 <span>●●●○</span></span></p></div><div class="uses brief"><h4>용도별 설계 아이디어 (C) <i class="cl">· 발주 = 먼저 찾아갈 발주처</i></h4><div class="ug"><span class="ut u-res">주거</span><ul><li><b>근로자 숙소 → 가족형 임대 전환</b> <i class='cl'>산단 · 지자체</i></li><li><b>다국어 생활 SOC 결합 임대</b> <i class='cl'>시행사 · 리츠</i></li></ul></div><div class="ug"><span class="ut u-com">상업</span><ul><li><b>에스닉 푸드홀·식료품 거리</b> <i class='cl'>지자체 · 건물주</i></li></ul></div><div class="ug"><span class="ut u-air">공항</span><ul><li><b>공항 배후 근로자 주거</b> <i class='cl'>공항공사 · 지자체</i></li></ul></div><div class="ug"><span class="ut u-log">물류</span><ul><li><b>산지유통센터 + 근로자 숙소 복합</b> <i class='cl'>농협 · 지자체</i></li></ul></div><div class="ug"><span class="ut u-spo">스포츠</span><ul><li><b>다문화 커뮤니티 구장</b> <i class='cl'>지자체</i></li></ul></div><div class="ug"><span class="ut u-care">의료·복지</span><ul><li><b>다국어 보건지소·통역 진료실</b> <i class='cl'>지자체 · 보건소</i></li></ul></div></div></div></div>
+<footer><span class="fs">보도 대조(B): 이투데이·헤럴드경제·뉴데일리·매일노동뉴스 · 조사 기준 시점은 2026년 5월 · 매체마다 증가율 표기가 조금씩 다르다(취업자 +6.4%)</span><span>데이터 기사 브리핑 2026.12.22 · 2027 라이프스타일 리포트 부속 자료 · 5</span></footer></section><section class="page"><header><div class="num">03<small>Seoul Housing, Nov</small></div><h2>서울 아파트 거래가 다시 얼었다.<br>매매 −26.7%, 전세 갱신 50.7%,<br>팔리는 집의 82%는 15억 원 아래다.</h2></header>
+<div class="src">서울시 「11월 주택시장 동향」(12.22.) · 국토교통부 실거래(11.17~12.16, 헤럴드경제 집계) <span class="g gB">B</span></div>
+<div class="cols"><div class="col l"><div class="art"><div class="ah"><span class="press">헤럴드경제</span><span class="ad">2026.12.22.</span></div><h3>매매도 전월세도 줄었다…서울 아파트 주거이동 위축 우려 [부동산360]</h3><p class="lnk">기사 원문 → m.news.nate.com/view/20261222n02334</p><p class="sub">헤럴드경제 ‘얼어붙은 서울 아파트 거래…82%가 15억 이하’ · 아시아타임즈 · 데일리안 · 매일일보 · 천지일보 12.22.</p></div><div class="sum"><h4>기사 요약</h4><p>서울시가 22일 공개한 11월 동향 — <b>아파트 매매 3,287건</b>(전월 대비 −26.7%, 신고기한이 남아 늘 수 있음). <b>전세 7,516건</b>(−16.2%, 전년 대비 −39.9%), 월세 7,948건(−14.7%), 임대차 합계 1만 5,464건(−15.4%). 전세가 9개월째 월세보다 적다. <b>전세 갱신 비중 50.7%</b>(전년보다 +8.2%p), 그중 계약갱신요구권 사용 55.8%. 부동산원 10월 매매 실거래가지수 +1.09%(전년 대비 +13.31%), 동북권 +1.59%·서남권 +1.42%, 전세 실거래가 +0.66%. 헤럴드경제 집계(11.17~12.16, 잠정) 매매 1,684건(전년 −61.2%) 중 <b>82%가 15억 원 이하</b>, 25억 원 초과는 80건(4.8%). 아실 매매 매물 <b>8만 6,571건</b>(+46.6%).</p></div><div class="chart"><h4>11월 서울 아파트 거래 (전월 대비, %)</h4><div class="bar"><span class="bl">매매</span><span class="bt"><i style="width:89.0%;background:#ec3d8c"></i></span><span class="bv" style="color:#ec3d8c">−26.7%</span></div><div class="bar"><span class="bl">전세</span><span class="bt"><i style="width:54.0%;background:#7b3fd0"></i></span><span class="bv" style="color:#7b3fd0">−16.2%</span></div><div class="bar"><span class="bl">임대차 합계</span><span class="bt"><i style="width:51.3%;background:#7b3fd0"></i></span><span class="bv" style="color:#7b3fd0">−15.4%</span></div><div class="bar"><span class="bl">월세</span><span class="bt"><i style="width:49.0%;background:#1c1f4a"></i></span><span class="bv" style="color:#1c1f4a">−14.7%</span></div></div></div><div class="col r"><div class="kpis"><div class="kpi"><b>3,287건</b><span>11월 매매(−26.7%)</span></div><div class="kpi"><b>50.7%</b><span>전세 갱신 비중</span></div><div class="kpi"><b>82%</b><span>거래 중 15억 원 이하</span></div><div class="kpi"><b>+46.6%</b><span>매매 매물 8.66만 건</span></div></div><div class="kw kc"><div class="kwh"><span class="tag">NEW KEYWORD</span><span class="kwn">론 캡 플래닝</span><span class="kwe">Loan-cap Planning</span><span class="per">확산 2027~2028</span></div>
+<p class="kwd">거래가 <b>대출 한도선에서 멈춘다</b>. 상품의 크기와 값을 대출 한도에 맞춰 기획하는 시대다.</p><p class="kev"><b>근거</b> 거래 82%가 15억 이하 · 매매 −26.7% · 매물 +46.6%</p><p class="kin"><b>통섭</b> 서울 매매 3,287건(−26.7%) × 최근 한 달 거래의 82%가 15억 원 이하, 25억 초과는 4.8% × 매매 매물 8.66만 건(+46.6%) × 전세 갱신 50.7% — 대출 한도를 넘는 상품은 팔리지 않고 쌓인다.</p><p class="pred"><b>수주 대응</b> 분양 시행사에 15억 선 아래로 들어가는 평형 구성·전용률 개선안을, 조합에 일반분양 평형 재배분안을 제안. <span class="str2">근거 강도 <span>●●●○</span></span></p></div><div class="uses"><h4>용도별 설계 아이디어 (C) <i class="cl">· 발주 = 먼저 찾아갈 발주처</i></h4><div class="ug"><span class="ut u-res">주거</span><ul><li><b>15억 선 아래 평형 재구성</b> — 전용 59·74㎡ 비중을 늘리고 전용률을 높여 같은 가격에 더 넓게. <i class='cl'>발주 시행사 · 조합</i></li><li><b>알파룸 가변 평면</b> — 방 하나를 나중에 터서 쓰는 가변 벽으로 작은 평형의 한계를 줄인다. <i class='cl'>발주 시행사</i></li></ul></div><div class="ug"><span class="ut u-com">상업</span><ul><li><b>상설 쇼룸 겸 주민 라운지</b> — 모델하우스를 따로 짓지 않고 단지 상가 1층을 분양 후 주민 시설로 넘긴다. <i class='cl'>발주 시행사</i></li></ul></div><div class="ug"><span class="ut u-off">오피스</span><ul><li><b>도심 공실 오피스의 중소형 임대 전환</b> — 15억 이하 수요를 받는 소형 임대 주거로 용도변경. <i class='cl'>발주 자산운용사</i></li></ul></div></div></div></div>
+<footer><span class="fs">보도 대조(B): 헤럴드경제·아시아타임즈·데일리안 · 11월 거래량은 신고기한 전이라 잠정 · 실거래가지수는 10월분 · 82%는 헤럴드경제의 최근 한 달 집계</span><span>데이터 기사 브리핑 2026.12.22 · 2027 라이프스타일 리포트 부속 자료 · 6</span></footer></section><section class="page"><header><div class="num">04<small>Newspaper Data</small></div><h2>경제신문이 오늘 아침 고른 숫자들.<br>거래·전세·외국인·물가를 한 장에 모아<br>용도별 설계로 바로 옮긴다.</h2></header>
+<table class="idx km"><thead><tr><th>매체 · 날짜</th><th>기사 속 데이터</th><th>읽기</th><th>접목 용도</th><th>설계로 옮기면</th></tr></thead><tbody><tr><td class="k">헤럴드경제 12.22</td><td>서울 거래 82%가 15억 원 이하, 25억 초과 4.8%</td><td>대출 한도가 거래를 가른다</td><td class="kk">주거</td><td>15억 선 아래 평형 재배분 · 전용률 개선</td></tr><tr><td class="k">헤럴드경제 12.22</td><td>전세 갱신 50.7%, 갱신요구권 55.8%</td><td>이사 대신 버틴다</td><td class="kk">주거</td><td>거주 중 리모델링 · 갱신 전제 임대 평면</td></tr><tr><td class="k">아시아타임즈 12.22</td><td>매매·전세 실거래가는 오르고 거래량은 감소</td><td>값과 거래가 따로 간다</td><td class="kk">주거 · 상업</td><td>분양 쇼룸 겸 라운지(F43)</td></tr><tr><td class="k">매일일보·천지일보 12.22</td><td>동북권 실거래가 +1.59%로 서울 최고</td><td>외곽 중저가가 버틴다</td><td class="kk">주거</td><td>강북 저층 정비 · 블록 단위 설계</td></tr><tr><td class="k">헤럴드경제 12.21</td><td>외국인 41만 명 월 300만 원 이상</td><td>외국인 소득이 소비가 된다</td><td class="kk">상업 · 스포츠</td><td>에스닉 푸드홀 · 주말 리그 구장(F46)</td></tr><tr><td class="k">이투데이 12.21</td><td>방문취업 −57.9%, 재외동포 취업자 +2만</td><td>체류자격이 바뀌면 주거도 바뀐다</td><td class="kk">주거</td><td>근로자 숙소 → 가족형 임대 전환</td></tr><tr><td class="k">파이낸셜뉴스 12.21</td><td>생산자물가 서비스 −0.4%, 금융서비스 하락</td><td>금리·수수료 부담이 줄기 시작</td><td class="kk">오피스 · 개발</td><td>보류 사업 재견적 · PF 재구조화</td></tr><tr><td class="k">[참고] 한국경제 12.3</td><td>수도권 물류 상온 공실 9.1%, 비수도권 데이터센터 허가 면적 수도권 추월</td><td>물류는 덜 비고 데이터센터는 지방으로</td><td class="kk">물류 · 데이터센터</td><td>창고 → 모듈러 제작장(F45) · 지방 데이터센터</td></tr></tbody></table>
+<div class="three"><div><h4>오늘 경제신문의 공통점</h4><p>여러 매체가 ‘거래 절벽’을 다뤘지만 숫자는 대출 한도·갱신·외곽 강세로 갈렸다. 한 기사만 보면 방향을 잘못 읽는다.</p></div>
+<div><h4>설계 쪽 해석</h4><p>값보다 <b>거래가 되는 크기와 값</b>이 기획의 출발점이다. 외국인 소득 증가는 상업·스포츠 시설의 새 수요다.</p></div>
+<div><h4>확인 범위</h4><p>12.21 09:00~12.22 09:00 기사(B). 매일경제·한국경제는 이 환경에서 기사 검색이 막혀 다른 매체 인용으로 보완했다.</p></div></div>
+<footer><span class="fs">경제신문 데이터 기사(고정 섹션) · 숫자는 보도 기준(B) · 해석은 C</span><span>데이터 기사 브리핑 2026.12.22 · 2027 라이프스타일 리포트 부속 자료 · 7</span></footer></section><section class="page"><header><div class="num">05<small>Development · Tue</small></div><h2>화요일의 개발 주제는 PF·사업성.<br>원가는 내려오고 매출은 한도에 걸렸다 —<br>설계가 사업성을 되살리는 다섯 가지.</h2></header>
+<div class="cols"><div class="col l"><h4>오늘의 개발 주제 — 공사비 고점 이후의 사업성</h4><div class="dv"><h5>원가 — 고점은 지났지만 수준은 높다</h5><p class="d1">자재·공사비가 내리기 시작했다. 보류 사업장의 원가를 다시 산정할 근거가 생겼다.</p><p class="d2"><b>데이터</b> 생산자물가 −0.4% · 1차금속 −1.2% · [참고] 공사비지수 10월 139.16(첫 하락, 전년 +5.45%)</p><p class="d3"><b>설계사의 수</b> 설계 VE로 골조·외피·설비 물량을 줄이고, 재견적 시점을 사업 일정에 박아 넣는다.</p></div><div class="dv"><h5>금융 — 브릿지론은 줄고 본PF 연체는 늘었다</h5><p class="d1">땅을 산 사업보다 착공한 사업이 더 아프다. 공정 지연이 곧 금융비용이다.</p><p class="d2"><b>데이터</b> [참고] 금융권 PF 연체율 2분기 4.56% · 본PF 3.35% → 3.92% · 브릿지론 13.53% → 9.91%</p><p class="d3"><b>설계사의 수</b> 공기를 줄이는 설계 — 공장 제작·반복 평면·인허가 사전 협의로 준공을 당긴다.</p></div><div class="dv"><h5>매출 — 한도선 아래만 팔린다</h5><p class="d1">분양가가 대출 한도를 넘으면 팔리지 않는다. 매출 계획은 한도선에서 거꾸로 짠다.</p><p class="d2"><b>데이터</b> 거래 82%가 15억 원 이하 · 매매 3,287건(−26.7%) · 매물 8.66만 건(+46.6%)</p><p class="d3"><b>설계사의 수</b> 평형 배분을 한도선에 맞추고, 남는 연면적은 임대·상업으로 돌려 매출 구조를 나눈다.</p></div></div>
+<div class="col r"><h4>사업성 체크 — 설계가 바꿀 수 있는 것</h4><table class="idx dvt"><thead><tr><th>항목</th><th>오늘 데이터</th><th>설계로 바꾸는 것</th></tr></thead><tbody><tr><td class="k">공사비</td><td>공사비지수 첫 하락, 전년 +5.45%</td><td>VE·표준 코어로 물량 5~10% 절감 목표</td></tr><tr><td class="k">공기</td><td>본PF 연체율 3.92%로 상승</td><td>공장 제작·반복 평면으로 공기 단축</td></tr><tr><td class="k">분양가</td><td>거래 82%가 15억 원 이하</td><td>평형 재배분 · 전용률 개선</td></tr><tr><td class="k">임대 전환</td><td>전세 갱신 50.7%, 월세가 전세 추월</td><td>일부 동을 기업형 임대로 분리</td></tr><tr><td class="k">인허가</td><td>도심복합 통합공모(12.21판)</td><td>공모 전 사전 협의 · 설계·시공 한 팀</td></tr></tbody></table>
+<h4>요일별 개발 주제 (매일 고정 섹션)</h4><table class="idx dvt"><thead><tr><th>요일</th><th>주제</th></tr></thead><tbody><tr><td class="k">월</td><td>정비사업 · 도심복합</td></tr><tr><td class="k">화</td><td class=kk>PF · 사업성 ← 오늘</td></tr><tr><td class="k">수</td><td>용도변경 · 리모델링</td></tr><tr><td class="k">목</td><td>임대 · 운영형 자산</td></tr><tr><td class="k">금</td><td>지방 · 산단 개발</td></tr><tr><td class="k">토</td><td>해외 개발 사례</td></tr></tbody></table>
+<div class="dvx"><b>수주 대응</b> 보류 사업장 목록을 가진 시행사·대주에 ‘재견적 + VE + 평형 재배분’을 2주짜리 사업성 재검토로 먼저 판다. 설계 계약은 그다음이다.</div></div></div>
+<footer><span class="fs">부동산 개발(고정 섹션, 요일별 주제) · PF 연체율은 금감원 2분기 공개분 보도(참고) · 해석은 C</span><span>데이터 기사 브리핑 2026.12.22 · 2027 라이프스타일 리포트 부속 자료 · 8</span></footer></section><section class="page"><header><div class="num">06<small>Fusion of the Day</small></div><h2>원가·사람·한도의 빈틈을 잇는 여덟 가지 융합.<br>남는 창고가 모듈러 공장이 되고,<br>선별장 옆에 근로자 마을이 선다.</h2></header><div class="fxg"><div class="fx"><div class="fxh"><span class="fxn">F41</span><span class="ut u-res">주거</span><span class="ut u-log">물류</span><span class="fxe">공간</span></div><h5>선별장 옆 근로자 마을</h5><p class="ff">산지유통센터 옆에 농림어업 외국인 근로자의 가족형 숙소를 붙인다. 출퇴근이 사라지고 성수기 인력이 머문다.</p><p class="fm"><b>근거</b>레지던트 워커 · 도매시장 바이패스 · <b>사례</b>농림어업 외국인 취업자 12.5만 명(+24.7%)</p><p class="fm"><b>수주</b>농협·지자체 — 산지유통센터 현대화에 숙소를 함께</p><p class="fm fc"><b>조건</b>농지 전용 · 성수기 외 공실</p></div><div class="fx"><div class="fxh"><span class="fxn">F42</span><span class="ut u-res">주거</span><span class="ut u-care">의료·복지</span><span class="fxe">사람</span></div><h5>다국어 보건지소가 1층인 임대주택</h5><p class="ff">외국인 밀집 지역 임대주택 1층에 통역 진료실·예방접종실을 둔다. 의료 접근이 정주의 조건이 된다.</p><p class="fm"><b>근거</b>레지던트 워커 · 하이브리드 클리닉 · <b>사례</b>상주 외국인 180.2만 명(+6.5%)</p><p class="fm"><b>수주</b>지자체 보건소 + 임대 리츠</p><p class="fm fc"><b>조건</b>운영 인력 · 통역 체계</p></div><div class="fx"><div class="fxh"><span class="fxn">F43</span><span class="ut u-com">상업</span><span class="ut u-res">주거</span><span class="fxe">시간</span></div><h5>분양 땐 쇼룸, 입주 후엔 라운지</h5><p class="ff">모델하우스를 따로 짓지 않고 단지 상가 1층을 분양 쇼룸으로 쓴 뒤 주민 라운지로 넘긴다. 분양비가 공용시설이 된다.</p><p class="fm"><b>근거</b>론 캡 플래닝 · 코스트 리셋 · <b>사례</b>서울 매매 3,287건(−26.7%), 매물 8.66만 건(+46.6%)</p><p class="fm"><b>수주</b>시행사 — 분양 비용을 줄이는 제안으로</p><p class="fm fc"><b>조건</b>준공 전 사용 승인 · 관리 이관</p></div><div class="fx"><div class="fxh"><span class="fxn">F44</span><span class="ut u-off">오피스</span><span class="ut u-res">주거</span><span class="fxe">공간</span></div><h5>빈 도심 오피스의 15억 이하 임대</h5><p class="ff">도심 B급 오피스를 중소형 임대 주거로 바꾼다. 대출 한도 아래의 실수요를 도심에서 받는다.</p><p class="fm"><b>근거</b>론 캡 플래닝 · 프라임 쏠림 · <b>사례</b>거래의 82%가 15억 원 이하, [참고] 도심권 A급 공실 10.6%(JLL 3분기)</p><p class="fm"><b>수주</b>자산운용사 — 공실 자산 용도변경 진단으로</p><p class="fm fc"><b>조건</b>채광·환기 · 주차 기준</p></div><div class="fx"><div class="fxh"><span class="fxn">F45</span><span class="ut u-log">물류</span><span class="ut u-res">주거</span><span class="fxe">공간</span></div><h5>남는 창고가 모듈러 공장이 된다</h5><p class="ff">공실 상온 창고를 공공주택 모듈 제작·적치장으로 쓴다. 공장 제작이 공사비 변동을 줄인다.</p><p class="fm"><b>근거</b>코스트 리셋 · 오프사이트 시프트 · <b>사례</b>[참고] 건설공사비지수 10월 139.16, 첫 하락에도 +5.45%</p><p class="fm"><b>수주</b>물류 리츠 + LH·지방공사</p><p class="fm fc"><b>조건</b>운송 반경 · 층고</p></div><div class="fx"><div class="fxh"><span class="fxn">F46</span><span class="ut u-spo">스포츠</span><span class="ut u-com">상업</span><span class="fxe">사람</span></div><h5>주말 리그 구장과 푸드홀</h5><p class="ff">외국인 커뮤니티의 주말 리그 구장 옆에 에스닉 푸드홀을 붙인다. 경기와 식사가 골목 소비가 된다.</p><p class="fm"><b>근거</b>레지던트 워커 · 골목 인바운드 · <b>사례</b>취업자 118만 명, 월 300만 원 이상 37%</p><p class="fm"><b>수주</b>지자체 체육·상권 부서 + 건물주</p><p class="fm fc"><b>조건</b>소음 · 주차 · 위생</p></div><div class="fx"><div class="fxh"><span class="fxn">F47</span><span class="ut u-dc">데이터센터</span><span class="ut u-res">주거</span><span class="fxe">열</span></div><h5>데이터센터 열로 낮춘 관리비</h5><p class="ff">데이터센터 폐열을 단지 난방에 쓰고 관리비 절감분을 분양가 대신 ‘월 부담’으로 보여 준다. 대출 한도가 아니라 월 비용으로 판다.</p><p class="fm"><b>근거</b>론 캡 플래닝 · 에너지 헤지 하우스 · <b>사례</b>생산자물가 전년 대비 +6.6%, 거래 82%가 15억 이하</p><p class="fm"><b>수주</b>시행사 + 데이터센터 운영사</p><p class="fm fc"><b>조건</b>열 공급 계약 기간 · 배관 거리</p></div><div class="fx"><div class="fxh"><span class="fxn">F48</span><span class="ut u-air">공항</span><span class="ut u-res">주거</span><span class="fxe">사람</span></div><h5>공항 배후 교대 인력 마을</h5><p class="ff">항공·물류 교대 인력의 숙소를 공항 셔틀 노선에 붙인다. 심야 근무와 새벽 출근을 한 동선에 묶는다.</p><p class="fm"><b>근거</b>레지던트 워커 · 리저널 게이트 · <b>사례</b>외국인 임금근로자 111.7만 명(+6.6%)</p><p class="fm"><b>수주</b>공항공사 + 지자체</p><p class="fm fc"><b>조건</b>항공기 소음 · 셔틀 운영</p></div></div><footer><span>용도 융합(고정 섹션) · 번호는 누적(F01~F40은 12.17~21) · 수치는 각 장 참조, 아이디어 자체는 C</span><span>데이터 기사 브리핑 2026.12.22 · 2027 라이프스타일 리포트 부속 자료 · 9</span></footer></section><section class="page"><header><div class="num">07<small>Keyword Map</small></div><h2>오늘 새로 만든 세 개의 단어와<br>기존 단어 여섯 개의 판정. 먼저 수주로 이어질 단어는<br>론 캡 플래닝·코스트 리셋·레지던트 워커.</h2></header>
+<table class="idx km"><thead><tr><th>장</th><th>키워드</th><th>한 줄 정의</th><th>데이터 근거</th><th>근거 강도</th><th>확산</th><th>우선</th></tr></thead><tbody><tr><td class="n">01</td><td class="k">코스트 리셋 ★<small>Cost Reset</small></td><td>공사비가 고점을 지나 원가를 다시 잡는 구간</td><td>생산자물가 −0.4%, 공사비지수 첫 하락(참고)</td><td class="s">●●○○</td><td>2027~2028</td><td class="p p상">상</td></tr><tr><td class="n">02</td><td class="k">레지던트 워커 ★<small>Resident Worker</small></td><td>외국인이 정주하는 생활인이 된다</td><td>상주 180.2만 명, 취업자 118만 명, 300만 원+ 37%</td><td class="s">●●●○</td><td>2027~2030</td><td class="p p상">상</td></tr><tr><td class="n">03</td><td class="k">론 캡 플래닝 ★<small>Loan-cap Planning</small></td><td>상품을 대출 한도선에 맞춰 기획한다</td><td>거래 82%가 15억 이하, 매매 −26.7%</td><td class="s">●●●○</td><td>2027~2028</td><td class="p p상">상</td></tr><tr><td class="n">03</td><td class="k">전세 록인 → 강화<small>Jeonse Lock-in</small></td><td>이사 대신 갱신으로 버틴다</td><td>전세 갱신 50.7%(+8.2%p), 전세 거래 −39.9%</td><td class="s">●●●●</td><td>2027~2028</td><td class="p p상">상</td></tr><tr><td class="n">03</td><td class="k">월세 퍼스트 → 강화<small>Monthly-rent First</small></td><td>월세가 전세를 9개월째 앞선다</td><td>11월 월세 7,948건 &gt; 전세 7,516건</td><td class="s">●●●●</td><td>2027~2029</td><td class="p p상">상</td></tr><tr><td class="n">03</td><td class="k">하이엔드 리프라이싱 → 강화<small>High-end Repricing</small></td><td>고가 거래가 사라진다</td><td>25억 원 초과 거래 4.8%</td><td class="s">●●●○</td><td>2027</td><td class="p p중">중</td></tr><tr><td class="n">01</td><td class="k">자재 헤지 설계 → 보정<small>Material Hedge Design</small></td><td>헤지의 목적이 ‘고점 매입 회피’로 바뀐다</td><td>1차금속 −1.2%, 전년 대비 +6.6%</td><td class="s">●●○○</td><td>2027</td><td class="p p중">중</td></tr><tr><td class="n">02</td><td class="k">리턴 워커 → 연결<small>Return Worker</small></td><td>고령자와 외국인이 함께 노동 공급을 메운다</td><td>외국인 취업자 +7.1만 명</td><td class="s">●●●○</td><td>2027~2030</td><td class="p p중">중</td></tr><tr><td class="n">02</td><td class="k">골목 인바운드 → 연결<small>Alley Inbound</small></td><td>관광객에 더해 정주 외국인이 골목 소비를 만든다</td><td>상주 외국인 180.2만 명</td><td class="s">●●○○</td><td>2027~2029</td><td class="p p중">중</td></tr></tbody></table>
+<p class="mxn">★ 오늘 신규 · ‘→ 강화/보정/연결’은 12.15~21 브리핑 키워드를 오늘 데이터로 다시 판정한 결과다.</p>
+<footer><span></span><span>데이터 기사 브리핑 2026.12.22 · 2027 라이프스타일 리포트 부속 자료 · 10</span></footer></section><section class="page"><header><div class="num">08<small>Sources & Checks</small></div><h2>대조에 쓴 기사와 다음 검증.<br>오늘은 공표 기관 사이트가 열리지 않아<br>세 장 모두 보도 대조(B)다.</h2></header>
+<div class="cols"><div class="col l"><div class="nt"><h4>해석 유의</h4><p>생산자물가는 공산품·서비스 전체 가격이고, 공사비지수는 건설 투입 비용이다 — 대상과 시점(11월 vs 10월)이 다르다. 11월 서울 거래량은 신고기한 전 잠정치다. ‘82%가 15억 이하’는 헤럴드경제의 최근 한 달(11.17~12.16) 집계다. 외국인 조사는 2026년 5월 기준이다.</p></div>
+<div class="nt"><h4>원문 확인 · 미반영</h4><p><b>원문 미대조</b> 정책브리핑·국가데이터처 사이트 접속이 오늘 계속 끊겼고, 한국은행 사이트는 이 환경에서 막혀 있다. 원문을 확인하면 등급을 A로 바꾼다. <b>새 고정 섹션</b> 04 경제신문 데이터 기사, 05 부동산 개발(요일별 주제)을 이번 판부터 싣는다.</p></div>
+<div class="nt"><h4>다음 검증 일정</h4><p>12.23 미국 11월 PCE · 12.24 소비자동향조사·비대면진료 시행 → 골목 디커플링·하이브리드 클리닉 · 12.28 경제총조사 · 12.29 기업경기조사 · 12.31 새 기준 물가동향 · 1월 초 공사비지수 11월분 → 코스트 리셋 · 월말 11월 주택통계 → 론 캡 플래닝·전세 록인.</p></div>
+<div class="nt"><h4>키워드를 고른 기준</h4><p>수치 2개 이상을 근거로 삼았고, 기존 키워드는 오늘 데이터로 강화·보정·연결 판정을 붙였다. 근거 강도 ●는 등급·수치 개수·행태 연결의 직접성으로 매겼다. 키워드와 융합 아이디어는 C.</p></div></div>
+<div class="col r"><h4 class="h4">출처</h4><ul class="src2"><li>생산자물가(12.22. 06:00, B): 파이낸셜뉴스 fnnews.com/news/202612211705456189 · 비즈니스포스트 businesspost.co.kr(num=455006) · 뉴데일리 biz.newdaily.co.kr(2026122150366) · 한국아이닷컴 hankooki.com(idxno=351350) · 네이트 m.news.nate.com/view/20261222n02413</li><li>이민자 체류실태(12.21. 12:00, B): 이투데이 etoday.co.kr/news/view/2663358 · 헤럴드경제 biz.heraldcorp.com/article/10975997 · 뉴데일리 biz.newdaily.co.kr(2026122150256) · 매일노동뉴스 labortoday.co.kr(idxno=238373) · 네이트 m.news.nate.com/view/20261221n14757</li><li>서울 주택시장(12.22., B): 헤럴드경제 biz.heraldcorp.com/article/10973901 · 네이트(헤럴드 부동산360) m.news.nate.com/view/20261222n02334 · 아시아타임즈 asiatime.co.kr/article/20261222500024 · 데일리안 dailian.co.kr/news/view/1730178 · 매일일보 m-i.kr(idxno=2033918) · 천지일보 newscj.com(idxno=3459531)</li><li>참고: 건설공사비지수 10월 — 대한경제 dnews.co.kr(202612011125343640420) · 전북금강일보 gkg.co.kr/196515 · PF 연체율 — 비즈니스플러스 businessplus.kr(idxno=118097) · 상업용 부동산 전망 — 한국경제 hankyung.com/article/2026120380731 · 오피스 공실 — 한국경제 hankyung.com/article/202611119943i</li></ul></div></div>
+<footer><span></span><span>데이터 기사 브리핑 2026.12.22 · 2027 라이프스타일 리포트 부속 자료 · 11</span></footer></section></body></html>
