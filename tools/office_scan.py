@@ -6,7 +6,7 @@
 import json, os, sys, time, urllib.parse, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 KEY = os.environ["DATA_GO_KR_KEY"]; K = KEY if "%" in KEY else urllib.parse.quote(KEY, safe="")
-BASE = "https://apis.data.go.kr/1613000/BldRgstHubService/"
+BASE = os.environ.get("BLD_BASE", "https://apis.data.go.kr") + "/1613000/BldRgstHubService/"
 CACHE = os.environ.get("BLD_CACHE", ".bld_cache"); os.makedirs(CACHE, exist_ok=True)
 MIN = 15000 * 3.3058
 
