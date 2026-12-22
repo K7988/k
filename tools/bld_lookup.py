@@ -13,7 +13,8 @@ OLD = {"12170": ["46170"]}
 
 def call(sg, bj, page):
     q = urllib.parse.urlencode({"sigunguCd": sg, "bjdongCd": bj, "numOfRows": 100, "pageNo": page, "_type": "json"})
-    req = urllib.request.Request(f"{URL}?serviceKey={KEY}&{q}")
+    k = KEY if "%" in KEY else urllib.parse.quote(KEY, safe="")
+    req = urllib.request.Request(f"{URL}?serviceKey={k}&{q}")
     for i in range(4):
         try:
             with urllib.request.urlopen(req, timeout=60) as r:
