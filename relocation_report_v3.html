@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>1기 공공기관 지방이전 현황 보고 v3</title>
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" onerror="this.onerror=null;this.href='https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css'">
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<script>if(!window.maplibregl)document.write('<script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"><\/script>')</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Pretendard","Malgun Gothic",sans-serif;background:#f4f6f9;color:#1f2937;height:100vh;display:flex;flex-direction:column}
+header{background:#0f2a4a;color:#fff;padding:14px 22px;display:flex;justify-content:space-between;align-items:center}
+header h1{font-size:19px}
+header .sub{font-size:12px;opacity:.8}
+.kpi{display:flex;gap:10px;padding:10px 22px;background:#fff;border-bottom:1px solid #e5e7eb}
+.kpi div{flex:1;background:#f8fafc;border:1px solid #e5e7eb;border-radius:8px;padding:8px 12px}
+.kpi b{display:block;font-size:18px;color:#0f2a4a}
+.kpi span{font-size:11px;color:#6b7280}
+main{flex:1;display:flex;min-height:0}
+aside{width:380px;background:#fff;border-right:1px solid #e5e7eb;display:flex;flex-direction:column}
+aside input{margin:10px;padding:8px 10px;border:1px solid #d1d5db;border-radius:6px;font-size:13px}
+#list{overflow-y:auto;flex:1;padding:0 10px 10px}
+.grp{margin-top:8px}
+.grp h3{font-size:13px;background:#0f2a4a;color:#fff;padding:6px 10px;border-radius:5px;display:flex;justify-content:space-between}
+.item{padding:7px 10px;border-bottom:1px solid #f1f5f9;cursor:pointer;font-size:13px;display:flex;justify-content:space-between}
+.item:hover,.item.on{background:#e0ecff}
+.item small{color:#6b7280}
+#mapwrap{flex:1;position:relative;display:flex;flex-direction:column;padding:12px;gap:8px;min-width:0}
+.legend{display:flex;flex-wrap:wrap;gap:6px}
+.legend button{display:inline-flex;align-items:center;gap:6px;border:1px solid #e7e7e4;background:#fff;border-radius:99px;padding:0 12px;min-height:30px;font-size:12px;cursor:pointer}
+.legend button.off{opacity:.45}.legend .dot{width:10px;height:10px;border-radius:50%}
+.mapbox{position:relative;flex:1;border-radius:16px;overflow:hidden;border:1px solid #e7e7e4;background:#dfe3e8}
+#map{position:absolute;inset:0}
+.mapctl{position:absolute;left:12px;top:12px;z-index:5;display:flex;flex-wrap:wrap;gap:6px}
+.seg{display:inline-flex;background:#fff;border-radius:10px;box-shadow:0 2px 10px #0002;overflow:hidden}
+.seg button{border:0;background:transparent;color:#5b5c63;font:600 13px/1 inherit;padding:0 12px;min-height:34px;cursor:pointer}
+.seg button.on{background:#17181c;color:#fff}
+.mapmsg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;color:#555;font-size:14px;line-height:1.7;padding:40px}
+.rm{display:flex;align-items:center;gap:5px;cursor:pointer}
+.rm i{flex:none;border-radius:50%;border:2px solid #fff;box-shadow:0 1px 4px #0005}
+.rm b{font:600 12px/1.25 "Pretendard Variable",Pretendard,sans-serif;color:#17181c;background:#fffffff0;padding:3px 7px;border-radius:6px;box-shadow:0 1px 4px #0003;white-space:nowrap}
+.rm b small{display:block;font-weight:500;color:#5b5c63;font-size:11px}
+.rm.on i{box-shadow:0 0 0 6px #e0313155;border-color:#111}
+.rm.on b{background:#17181c;color:#fff}.rm.on b small{color:#ddd}
+.lblhide .rm:not(.on):not(.city) b{display:none}
+.rm.city b{background:#0f2a4a;color:#fff;font-size:13px}
+.maplibregl-popup-content{font:13px/1.5 "Pretendard Variable",Pretendard,sans-serif;border-radius:10px;padding:10px 12px;color:#17181c}
+#detail{position:absolute;right:66px;top:60px;width:330px;background:#fff;border-radius:10px;box-shadow:0 6px 24px rgba(0,0,0,.18);z-index:1000;padding:16px;display:none}
+#detail h2{font-size:17px;color:#0f2a4a;margin-bottom:2px}
+#detail .loc{font-size:12px;color:#6b7280;margin-bottom:10px}
+#detail p{font-size:13px;line-height:1.5;margin-bottom:10px}
+#detail table{width:100%;border-collapse:collapse;font-size:13px}
+#detail td{padding:6px 4px;border-bottom:1px solid #f1f5f9}
+#detail td:first-child{color:#6b7280;width:46%}
+#detail td:last-child{text-align:right;font-weight:600}
+#detail .x{position:absolute;right:10px;top:8px;cursor:pointer;border:none;background:none;font-size:18px;color:#9ca3af}
+.note{font-size:11px;color:#9ca3af;margin-top:8px}
+footer{font-size:11px;color:#6b7280;padding:6px 22px;background:#fff;border-top:1px solid #e5e7eb}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>1기 공공기관 지방이전 현황 보고 <span style="font-size:12px;background:#fff;color:#0f2a4a;padding:2px 8px;border-radius:99px;vertical-align:middle">v3</span></h1><div class="sub">2005년 이전계획 수립 → 2019년 이전 완료 · 10개 혁신도시 + 개별이전</div></div>
+  <div class="sub">v3 · 2026.12.22</div>
+</header>
+<div class="kpi">
+  <div><b>153개</b><span>이전 대상 기관(1기 전체)</span></div>
+  <div><b>10개</b><span>혁신도시</span></div>
+  <div><b>약 5.2만명</b><span>이전 인원(전체)</span></div>
+  <div><b id="kCnt"></b><span>본 자료 수록 주요기관</span></div>
+  <div><b id="kStaff"></b><span>수록기관 국민연금 가입자 합계</span></div>
+</div>
+<main>
+  <aside>
+    <input id="q" placeholder="기관명·혁신도시 검색">
+    <div id="list"></div>
+  </aside>
+  <div id="mapwrap">
+    <div class="legend" id="legend"></div>
+    <div class="mapbox">
+      <div id="map"></div>
+      <div class="mapctl">
+        <div class="seg" id="segBase"><button data-b="map">지도</button><button data-b="sat" class="on">위성</button><button data-b="hyb">위성+지명</button></div>
+        <div class="seg" id="segView"><button data-v="2d" class="on">2D</button><button data-v="3d">3D 버드아이</button></div>
+        <div class="seg"><button id="btnAll">전국 보기</button></div>
+      </div>
+    </div>
+    <div id="detail"><button class="x" onclick="closeD()">×</button><div id="dbody"></div></div>
+  </div>
+</main>
+<footer>※ 인원: 국민연금공단 「국민연금 가입 사업장 내역」(공공데이터포털, 2026년 10월 자료, 2026.11.23 갱신) 본사 사업장 가입자 수. 지사 인원이 본사 사업장에 일괄 가입된 기관은 실제 본사 근무인원보다 큼. 연면적: 국토교통부 건축HUB 건축물대장정보 서비스 표제부, 본사 대지 내 주·부속 건축물 연면적 합계(2026.12.22 조회). 대장에서 찾지 못한 기관과 BIFC 공용 입주 기관은 연면적 미표기.</footer>
+
+<script>
+const D = [
+ // 도시, 기관, 위도, 경도, 개요, 연면적(㎡), 인력(명), 이전연도
+ ["부산","한국자산관리공사",35.1466,129.0663,"부실채권 정리·국유재산 관리, 온비드 운영",null,1983,2014],
+ ["부산","한국주택금융공사",35.1468,129.0668,"보금자리론·주택보증·주택연금 공급",null,1164,2014],
+ ["부산","한국예탁결제원",35.1462,129.0658,"증권 예탁·결제, 전자증권 관리",null,678,2014],
+ ["부산","한국남부발전",35.1470,129.0650,"화력·복합발전 전력생산",null,2782,2014],
+ ["부산","한국해양과학기술원",35.0782,129.0806,"해양 과학기술 연구개발",53323,918,2017],
+ ["대구","한국가스공사",35.8790,128.7395,"천연가스 도입·공급·배관망 운영",null,4324,2014],
+ ["대구","한국부동산원",35.8775,128.7360,"부동산 가격공시·통계·청약 관리",null,1264,2013],
+ ["대구","신용보증기금",35.8800,128.7420,"중소기업 신용보증 지원",null,3112,2014],
+ ["대구","한국산업단지공단",35.8765,128.7340,"산업단지 조성·관리",null,667,2014],
+ ["광주·전남","한국전력공사",35.0221,126.7870,"전력 송배전·판매",null,22594,2014],
+ ["광주·전남","한전KDN",35.0185,126.7835,"전력 ICT 서비스",54405,3736,2014],
+ ["광주·전남","한국농어촌공사",35.0160,126.7925,"농업기반시설·농지은행",43942,6304,2014],
+ ["광주·전남","한국인터넷진흥원",35.0200,126.7900,"정보보호·인터넷 정책 지원",24715,781,2014],
+ ["울산","한국석유공사",35.5513,129.3250,"석유 개발·비축",66755,1240,2014],
+ ["울산","근로복지공단",35.5535,129.3205,"산재보험·근로자 복지",22816,6163,2014],
+ ["울산","한국동서발전",35.5490,129.3230,"화력발전 전력생산",26318,2646,2014],
+ ["강원","국민건강보험공단",37.3195,127.9750,"건강보험 운영·장기요양보험",99066,16920,2015],
+ ["강원","건강보험심사평가원",37.3160,127.9710,"진료비 심사·적정성 평가",114721,3881,2015],
+ ["강원","한국관광공사",37.3180,127.9785,"관광 진흥·해외 마케팅",31180,749,2014],
+ ["강원","한국광해광업공단",37.3210,127.9690,"광해 방지·광물자원 관리",33828,718,2015],
+ ["충북","한국가스안전공사",36.9240,127.4560,"가스 안전관리·검사",26967,1889,2014],
+ ["충북","한국소비자원",36.9215,127.4590,"소비자 피해구제·조사",30687,539,2015],
+ ["충북","정보통신산업진흥원",36.9195,127.4520,"SW·ICT 산업 진흥",16664,426,2015],
+ ["전북","국민연금공단",35.8330,127.0590,"국민연금 운영·기금운용",57888,7255,2015],
+ ["전북","한국국토정보공사",35.8350,127.0640,"지적측량·공간정보",13925,402,2015],
+ ["전북","한국전기안전공사",35.8310,127.0620,"전기설비 안전점검",26066,3113,2014],
+ ["경북","한국도로공사",36.1105,128.1830,"고속도로 건설·유지관리",110718,8708,2014],
+ ["경북","한국전력기술",36.1080,128.1780,"원전·발전소 설계 엔지니어링",145864,2303,2015],
+ ["경북","한국교통안전공단",36.1130,128.1870,"교통안전·자동차 검사",19340,2230,2014],
+ ["경남","한국토지주택공사(LH)",35.1700,128.1350,"택지·주택 공급, 도시재생",136353,8270,2015],
+ ["경남","한국남동발전",35.1680,128.1310,"화력·신재생 발전",23955,2921,2014],
+ ["경남","주택관리공단",35.1715,128.1395,"공공임대주택 관리",4864,2661,2015],
+ ["제주","국토교통인재개발원",33.2530,126.5100,"국토교통 공무원 교육",18200,0,2013],
+ ["제주","한국국제교류재단",33.2550,126.5140,"공공외교·해외 한국학 지원",null,133,2015],
+ ["제주","국립기상과학원",33.2510,126.5060,"기상·기후 연구",7997,137,2013]
+];
+const toPy = m => m/3.3058;
+const BLD={"한국해양과학기술원": {"area": 53323, "addr": "부산 영도구 동삼동 1166 (해양로 385)", "note": "", "bldCnt": 16, "apr": "20171215"}, "한국전력기술": {"area": 145864, "addr": "김천 율곡동 932", "note": "", "bldCnt": 5, "apr": "20150528"}, "한국도로공사": {"area": 110718, "addr": "김천 율곡동 941", "note": "", "bldCnt": 12, "apr": "20141017"}, "한국교통안전공단": {"area": 19340, "addr": "김천 율곡동 923", "note": "", "bldCnt": 4, "apr": "20131224"}, "한국전력공사": {"area": null, "addr": "나주 빛가람동 120", "note": "건축물대장 공개자료에 표제부 없음(국가보안시설 등 비공개 추정)"}, "한전KDN": {"area": 54405, "addr": "나주 빛가람동 188", "note": "", "bldCnt": 7, "apr": "20151230"}, "한국농어촌공사": {"area": 43942, "addr": "나주 빛가람동 358", "note": "", "bldCnt": 9, "apr": "20140926"}, "한국인터넷진흥원": {"area": 24715, "addr": "나주 빛가람동 301-2", "note": "", "bldCnt": 1, "apr": "20170323"}, "한국석유공사": {"area": 66755, "addr": "울산 중구 우정동 526", "note": "", "bldCnt": 5, "apr": "20170116"}, "근로복지공단": {"area": 22816, "addr": "울산 중구 종가로 340", "note": "", "bldCnt": 4, "apr": "20140305"}, "한국동서발전": {"area": 26318, "addr": "울산 중구 성안동 239", "note": "", "bldCnt": 3, "apr": "20140528"}, "국민건강보험공단": {"area": 99066, "addr": "원주 반곡동 1894-6(본부) + 2042-8(제2사옥)", "note": "본부·제2사옥 합계", "bldCnt": 6, "apr": "20151224"}, "건강보험심사평가원": {"area": 114721, "addr": "원주 반곡동 2047-10(본관) + 2047-14(2사옥)", "note": "본관·2사옥 합계", "bldCnt": 6, "apr": "20151116"}, "한국관광공사": {"area": 31180, "addr": "원주 반곡동 1914-6", "note": "", "bldCnt": 2, "apr": "20141219"}, "한국광해광업공단": {"area": 33828, "addr": "원주 반곡동 1914-8 (혁신로 199)", "note": "옛 광물자원공사 사옥. 옛 광해관리공단 사옥(1914-1, 13,834㎡) 제외", "bldCnt": 2, "apr": "20150518"}, "한국가스안전공사": {"area": 26967, "addr": "음성 맹동면 두성리 1347", "note": "", "bldCnt": 12, "apr": "20131217"}, "한국소비자원": {"area": 30687, "addr": "음성 맹동면 두성리 1409", "note": "", "bldCnt": 2, "apr": "20141021"}, "정보통신산업진흥원": {"area": 16664, "addr": "진천 덕산읍 두촌리 2603", "note": "", "bldCnt": 4, "apr": "20150605"}, "국민연금공단": {"area": 57888, "addr": "전주 만성동 1165(본부회관) + 1256(제2사옥)", "note": "본부회관·제2사옥 합계", "bldCnt": 9, "apr": "20150429"}, "한국국토정보공사": {"area": 13925, "addr": "전주 덕진구 중동 800", "note": "", "bldCnt": 2, "apr": "20131021"}, "한국전기안전공사": {"area": 26066, "addr": "완주 이서면 갈산리 666 (안전로 111)", "note": "대장에 건물명 없음 — 도로명·사용승인일로 본사로 판단", "bldCnt": 2, "apr": "20140429"}, "한국토지주택공사(LH)": {"area": 136353, "addr": "진주 충무공동 227-2", "note": "", "bldCnt": 7, "apr": "20150325"}, "한국남동발전": {"area": 23955, "addr": "진주 충무공동 225-5", "note": "협력회사 작업동(9,831㎡) 제외", "bldCnt": 3, "apr": "20140312"}, "주택관리공단": {"area": 4864, "addr": "진주 충무공동 225-8", "note": "", "bldCnt": 1, "apr": "20200528"}, "국토교통인재개발원": {"area": 18200, "addr": "서귀포 서호동 1527", "note": "", "bldCnt": 2, "apr": "20121127"}, "국립기상과학원": {"area": 7997, "addr": "서귀포 서호동 1508", "note": "", "bldCnt": 1, "apr": "20130802"}, "한국자산관리공사": {"area": null, "addr": "부산 남구 문현동 1227-2 (BIFC)", "note": "BIFC(부산국제금융센터) 공용 입주 — 대장 연면적은 건물 전체(문현동 1227-2 복합시설 183,921㎡)라 기관 단독 면적 산출 불가", "bldCnt": 1, "apr": "20181129"}, "한국주택금융공사": {"area": null, "addr": "부산 남구 문현동 1227-2 (BIFC)", "note": "BIFC(부산국제금융센터) 공용 입주 — 대장 연면적은 건물 전체(문현동 1227-2 복합시설 183,921㎡)라 기관 단독 면적 산출 불가", "bldCnt": 1, "apr": "20181129"}, "한국예탁결제원": {"area": null, "addr": "부산 남구 문현동 1227-2 (BIFC)", "note": "BIFC(부산국제금융센터) 공용 입주 — 대장 연면적은 건물 전체(문현동 1227-2 복합시설 183,921㎡)라 기관 단독 면적 산출 불가", "bldCnt": 1, "apr": "20181129"}, "한국남부발전": {"area": null, "addr": "부산 남구 문현동 1227-2 (BIFC)", "note": "BIFC(부산국제금융센터) 공용 입주 — 대장 연면적은 건물 전체(문현동 1227-2 복합시설 183,921㎡)라 기관 단독 면적 산출 불가", "bldCnt": 1, "apr": "20181129"}, "한국가스공사": {"area": null, "addr": "대구 첨단로 120", "note": "건축물대장 공개자료(신서동)에서 본사 건물을 찾지 못함"}, "한국부동산원": {"area": null, "addr": "대구 이노밸리로 291", "note": "건축물대장 공개자료(신서동)에서 본사 건물을 찾지 못함"}, "신용보증기금": {"area": null, "addr": "대구 첨단로 7", "note": "건축물대장 공개자료(신서동)에서 본사 건물을 찾지 못함"}, "한국산업단지공단": {"area": null, "addr": "대구 동구", "note": "건축물대장 공개자료(신서동)에서 본사 건물을 찾지 못함"}, "한국국제교류재단": {"area": null, "addr": "서귀포", "note": "임차 사무실로 보여 단독 건물 대장 없음"}};
+const NOTE={
+ "한국전력공사":"본사 사업장에 전국 사업소 인원이 함께 가입되어 있어 본사 근무인원보다 큼",
+ "국민건강보험공단":"본사 사업장에 전국 지사 인원이 함께 가입되어 있어 본사 근무인원보다 큼",
+ "근로복지공단":"본사 사업장에 전국 지사 인원이 함께 가입된 것으로 보임",
+ "한국농어촌공사":"본사 사업장에 전국 지역본부 인원이 함께 가입된 것으로 보임",
+ "한국도로공사":"본사 사업장에 전국 지사 인원이 함께 가입된 것으로 보임",
+ "한국토지주택공사(LH)":"본사 사업장에 일부 지역본부 인원이 함께 가입된 것으로 보임",
+ "국민연금공단":"전주 소재 동일 명칭 사업장 2곳 합계(6,053+1,202)",
+ "한국국토정보공사":"지역본부는 별도 사업장 — 본사 사업장만 반영",
+ "국토교통인재개발원":"정부 소속기관(공무원연금 적용) — 국민연금 가입자 없음",
+ "국립기상과학원":"정부 소속기관 — 공무원은 국민연금 미적용, 공무직 등 일부만 집계"};
+const items = D.map((r,i)=>({i,city:r[0],name:r[1],lat:r[2],lng:r[3],desc:r[4],area:r[5],staff:r[6],year:r[7],
+  pp: (r[6]&&r[5])?toPy(r[5])/r[6]:null}));
+
+document.getElementById('kCnt').textContent = items.length+'개';
+const tot = items.reduce((a,b)=>({a:a.a+(b.area||0),s:a.s+b.staff}),{a:0,s:0});
+document.getElementById('kStaff').textContent = tot.s.toLocaleString()+'명';
+
+const CITYC={"부산":"#c4122f","대구":"#1d4fa8","광주·전남":"#17784b","울산":"#b4500c","강원":"#6a4ce2","충북":"#0e7c86","전북":"#a8327d","경북":"#4b5866","경남":"#c79a00","제주":"#2b8a3e"};
+const KR=[[124.6,33.0],[131.0,38.7]];
+let map=null,mk=[],hidden=new Set();
+if(window.maplibregl){
+ map=new maplibregl.Map({container:'map',bounds:KR,fitBoundsOptions:{padding:30},maxPitch:75,attributionControl:{compact:true},
+  style:{version:8,sources:{
+   osm:{type:'raster',tileSize:256,maxzoom:19,tiles:['https://tile.openstreetmap.org/{z}/{x}/{y}.png'],attribution:'© OpenStreetMap contributors'},
+   sat:{type:'raster',tileSize:256,maxzoom:19,tiles:['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'],attribution:'Imagery © Esri'},
+   hyb:{type:'raster',tileSize:256,maxzoom:19,tiles:['https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}']},
+   omt:{type:'vector',url:'https://tiles.openfreemap.org/planet'}},
+  layers:[{id:'bg',type:'background',paint:{'background-color':'#dfe3e8'}},
+   {id:'osm',type:'raster',source:'osm',layout:{visibility:'none'},paint:{'raster-saturation':-.35}},
+   {id:'sat',type:'raster',source:'sat'},
+   {id:'hyb',type:'raster',source:'hyb',layout:{visibility:'none'}},
+   {id:'bldg3d',type:'fill-extrusion',source:'omt','source-layer':'building',minzoom:13,layout:{visibility:'none'},paint:{'fill-extrusion-color':['interpolate',['linear'],['coalesce',['get','render_height'],10],0,'#e9edf2',60,'#c9d3df',200,'#9fb0c6'],'fill-extrusion-height':['coalesce',['get','render_height'],10],'fill-extrusion-base':['coalesce',['get','render_min_height'],0],'fill-extrusion-opacity':.6}}]}});
+ map.addControl(new maplibregl.NavigationControl({visualizePitch:true}),'top-right');
+ map.addControl(new maplibregl.ScaleControl({unit:'metric'}),'bottom-right');
+ // 기관 마커 (원 크기 = 근무인력)
+ mk=items.map(it=>{const e=document.createElement('div');e.className='rm';const r=Math.round(10+Math.sqrt(it.staff)/4);
+  e.innerHTML=`<i style="width:${r}px;height:${r}px;background:${CITYC[it.city]}"></i><b>${it.name}<small>${it.staff?it.staff.toLocaleString()+'명':'가입자 없음'}${it.pp?' · '+it.pp.toFixed(1)+'평/인':''}</small></b>`;
+  e.onclick=ev=>{ev.stopPropagation();show(it.i)};
+  return {el:e,m:new maplibregl.Marker({element:e,anchor:'left',offset:[-r/2,0]}).setLngLat([it.lng,it.lat]).addTo(map),it}});
+ // 혁신도시 라벨 (전국 축척용)
+ const cityMk=Object.keys(CITYC).map(c=>{const a=items.filter(x=>x.city===c),lat=a.reduce((s,x)=>s+x.lat,0)/a.length,lng=a.reduce((s,x)=>s+x.lng,0)/a.length,st=a.reduce((s,x)=>s+x.staff,0);
+  const e=document.createElement('div');e.className='rm city';e.innerHTML=`<i style="width:14px;height:14px;background:${CITYC[c]}"></i><b>${c} 혁신도시<small style="color:#cbd5e1">${a.length}개 기관 · ${st.toLocaleString()}명</small></b>`;
+  e.onclick=()=>{map.fitBounds(a.reduce((b,x)=>[[Math.min(b[0][0],x.lng),Math.min(b[0][1],x.lat)],[Math.max(b[1][0],x.lng),Math.max(b[1][1],x.lat)]],[[lng,lat],[lng,lat]]),{padding:120,maxZoom:14})};
+  return {el:e,c,m:new maplibregl.Marker({element:e,anchor:'left',offset:[-7,0]}).setLngLat([lng,lat]).addTo(map)}});
+ const zoomUI=()=>{const z=map.getZoom(),far=z<9.5;
+  mk.forEach(o=>o.el.style.display=(far||hidden.has(o.it.city))?'none':'');
+  cityMk.forEach(o=>o.el.style.display=(!far||hidden.has(o.c))?'none':'');
+  document.getElementById('map').classList.toggle('lblhide',z<12.5)};
+ map.on('zoom',zoomUI);map.on('load',zoomUI);window.zoomUI=zoomUI;
+ // 배경지도 전환
+ document.querySelectorAll('#segBase button').forEach(b=>b.onclick=()=>{const v=b.dataset.b;
+  document.querySelectorAll('#segBase button').forEach(x=>x.classList.toggle('on',x===b));
+  map.setLayoutProperty('osm','visibility',v==='map'?'visible':'none');
+  map.setLayoutProperty('sat','visibility',v==='map'?'none':'visible');
+  map.setLayoutProperty('hyb','visibility',v==='hyb'?'visible':'none')});
+ // 2D / 3D 버드아이
+ document.querySelectorAll('#segView button').forEach(b=>b.onclick=()=>{const d3=b.dataset.v==='3d';
+  document.querySelectorAll('#segView button').forEach(x=>x.classList.toggle('on',x===b));
+  map.setLayoutProperty('bldg3d','visibility',d3?'visible':'none');
+  map.easeTo({pitch:d3?60:0,bearing:d3?-20:0,duration:700})});
+ document.getElementById('btnAll').onclick=closeD;
+}else document.getElementById('map').innerHTML='<div class="mapmsg">지도 라이브러리(MapLibre)를 불러오지 못했습니다.<br>인터넷 연결 또는 unpkg.com · cdn.jsdelivr.net 차단 여부를 확인하세요.<br>좌측 목록에서 기관을 선택하면 상세정보는 표시됩니다.</div>';
+// 범례(혁신도시 on/off)
+document.getElementById('legend').innerHTML=Object.entries(CITYC).map(([c,col])=>`<button data-c="${c}"><span class="dot" style="background:${col}"></span>${c}</button>`).join('');
+document.querySelectorAll('#legend button').forEach(b=>b.onclick=()=>{const c=b.dataset.c;hidden.has(c)?hidden.delete(c):hidden.add(c);b.classList.toggle('off');window.zoomUI&&zoomUI()});
+
+function show(i){
+  const it = items[i];
+  const have = it.area?toPy(it.area):null, bd=BLD[it.name]||{};
+  document.getElementById('dbody').innerHTML = `
+   <h2>${it.name}</h2><div class="loc">${it.city} 혁신도시 · ${it.year}년 이전</div>
+   <p>${it.desc}</p>
+   <table>
+    <tr><td>연면적 <span style="font-size:11px;color:${it.area?'#16a34a':'#dc2626'}">${it.area?'건축물대장':'대장 미확인'}</span></td><td>${it.area?it.area.toLocaleString()+'㎡ ('+Math.round(have).toLocaleString()+'평)':'-'}</td></tr>
+    <tr><td>대장 소재지</td><td style="font-weight:500;font-size:12px">${bd.addr||'-'}</td></tr>
+    ${bd.bldCnt?`<tr><td>대장 동수 · 사용승인</td><td>${bd.bldCnt}동 · ${bd.apr.slice(0,4)}.${bd.apr.slice(4,6)}</td></tr>`:''}
+    <tr><td>국민연금 가입자</td><td>${it.staff?it.staff.toLocaleString()+'명':'해당 없음'}</td></tr>
+    <tr><td>1인당 연면적</td><td>${it.pp?it.pp.toFixed(1)+'평':'-'}</td></tr>
+   </table>
+   ${bd.note?`<div class="note" style="color:#1d4fa8">건축물: ${bd.note}</div>`:''}
+   ${NOTE[it.name]?`<div class="note" style="color:#b45309">인원: ${NOTE[it.name]}</div>`:''}
+   <div class="note">연면적: 건축HUB 건축물대장 표제부(본사 대지 내 전체 동 합계, 2026.12.22 조회) · 가입자: 국민연금 가입사업장 내역(2026.10)</div>`;
+  document.getElementById('detail').style.display='block';
+  document.querySelectorAll('.item').forEach(e=>e.classList.toggle('on',+e.dataset.i===i));
+  mk.forEach(o=>o.el.classList.toggle('on',o.it.i===i));
+  if(map)map.flyTo({center:[it.lng,it.lat],zoom:15,duration:900,pitch:map.getPitch()});
+}
+function closeD(){document.getElementById('detail').style.display='none';mk.forEach(o=>o.el.classList.remove('on'));document.querySelectorAll('.item').forEach(e=>e.classList.remove('on'));if(map)map.fitBounds(KR,{padding:30,pitch:map.getPitch()})}
+
+function render(q=''){
+  const g = {};
+  items.filter(it=>!q||it.name.includes(q)||it.city.includes(q)).forEach(it=>(g[it.city]=g[it.city]||[]).push(it));
+  document.getElementById('list').innerHTML = Object.entries(g).map(([c,arr])=>
+    `<div class="grp"><h3><span>${c}</span><span>${arr.length}개</span></h3>`+
+    arr.map(it=>`<div class="item" data-i="${it.i}" onclick="show(${it.i})"><span>${it.name}</span><small>${it.staff?it.staff.toLocaleString()+'명':'-'}</small></div>`).join('')+'</div>').join('');
+}
+document.getElementById('q').oninput=e=>render(e.target.value.trim());
+render();
+</script>
+</body>
+</html>
