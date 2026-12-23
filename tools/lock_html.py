@@ -13,7 +13,7 @@ salt, iv = os.urandom(16), os.urandom(12)
 key = PBKDF2HMAC(algorithm=hashes.SHA256(), length=32, salt=salt, iterations=ITER).derive(pw)
 ct = AESGCM(key).encrypt(iv, open(src, 'rb').read(), None)
 b = lambda x: base64.b64encode(x).decode()
-title = "1기 공공기관 지방이전 현황 보고"
+title = os.environ.get("LOCK_TITLE", "지방이전 공공기관 DB")
 logo_tag = f'<img class="logo" src="data:image/png;base64,{b(open(logo,"rb").read())}" alt="heerim Architects &amp; Planners">' if logo else ""
 P = json.dumps({"s": b(salt), "i": b(iv), "n": ITER, "c": b(ct)})
 html = f"""<!DOCTYPE html>
