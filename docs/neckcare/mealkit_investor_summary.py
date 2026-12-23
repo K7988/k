@@ -76,7 +76,7 @@ td{{border-bottom:1px solid #DAD9D2;padding:3px 5px;color:#3A4648;vertical-align
 
 <div class="pg">
  <div class="top"><div><div class="kick">INVESTOR SUMMARY · CONFIDENTIAL DRAFT</div><h1>안주랩<small>고르고, 굽고, 찍고, 가져가는 셀프 안주 바</small></h1></div>
- <div class="meta">투자자용 요약 v0.1 · 2026. 12. 22<br>상세: 밀키트 술집 사업기획 초안 v0.7</div></div>
+ <div class="meta">투자자용 요약 v0.2 · 2026. 12. 23<br>상세: 밀키트 술집 사업기획서 v1.0</div></div>
  <div class="hero"><div class="t">밀키트를 고르고 테이블에서 10분 만에 직접 만드는 술집.<br><b>셰프 없는 주방</b>으로 가성비 주점 가격에, 먹어 본 키트는 <b>집으로 판매</b>합니다.</div>
  <div class="kp"><div><div class="v">1.85억</div><div class="l">1호점 총 소요 자금</div></div><div><div class="v m">1.5억</div><div class="l">출자 모집액</div></div><div><div class="v m">약 36개월</div><div class="l">원금 회수 (기본)</div></div></div></div>
  <div class="g3">
@@ -104,11 +104,11 @@ td{{border-bottom:1px solid #DAD9D2;padding:3px 5px;color:#3A4648;vertical-align
    <div class="box" style="margin-top:5px">가장 큰 변수는 <b class="m">손님 수</b>입니다. 손님이 15% 줄면 손익분기 아래로 떨어지므로, 오픈 전 팝업으로 수요를 먼저 검증합니다.</div>
   </div>
  </div>
- <div class="foot"><span>모든 사업 수치는 기획 단계의 가정이며 실적이 아닙니다. 원금과 수익은 보장되지 않습니다.</span><span>1 / 2</span></div>
+ <div class="foot"><span>모든 사업 수치는 기획 단계의 가정이며 실적이 아닙니다. 원금과 수익은 보장되지 않습니다.</span><span>1 / 3</span></div>
 </div>
 
 <div class="pg p2">
- <div class="top"><div><div class="kick">INVESTMENT TERMS</div><h1 style="font-size:17pt">투자 조건과 회수 계획</h1></div><div class="meta">안주랩 투자자용 요약 v0.1</div></div>
+ <div class="top"><div><div class="kick">INVESTMENT TERMS</div><h1 style="font-size:17pt">투자 조건과 회수 계획</h1></div><div class="meta">안주랩 투자자용 요약 v0.2</div></div>
  <div class="g2">
   <div>
    <h3><i>05</i>투자 구조 — 출자만, 원금 우선 회수</h3>
@@ -147,7 +147,10 @@ td{{border-bottom:1px solid #DAD9D2;padding:3px 5px;color:#3A4648;vertical-align
    <div class="box" style="margin-top:7px"><b>투자 유의사항</b> — 이 자료는 투자 권유가 아닌 사업 검토용 초안입니다. <b class="m">원금과 수익은 보장되지 않으며</b>, 보수 시나리오처럼 원금을 잃을 수 있습니다. 배분은 실제 발생한 이익에서만 이루어집니다. 출자 계약은 주식회사 지분 투자와 주주 간 계약을 기본으로 하며, 체결 전 변호사 · 세무사 검토를 거칩니다.</div>
   </div>
  </div>
- <div class="foot"><span>출처: 국가데이터처 소비자물가동향(2026.10~11) · 2025 인구주택총조사 · aT 가공식품 세분시장 보고서 · 농식품부 외식업체 경영실태조사 보도 · 언론 보도(주류 · 무인점포). 사업 수치는 가정.</span><span>2 / 2</span></div>
+ <div class="foot"><span>출처: 국가데이터처 소비자물가동향(2026.10~11) · 2025 인구주택총조사 · aT 가공식품 세분시장 보고서 · 농식품부 외식업체 경영실태조사 보도 · 언론 보도(주류 · 무인점포). 사업 수치는 가정.</span><span>2 / 3</span></div>
 </div>
 </body></html>'''
+seoul=open('map_seoul.svg').read(); gw=open('map_gwanak.svg').read()
+P3='\n<div class="pg p2">\n <div class="top"><div><div class="kick">LOCATION PLAN</div><h1 style="font-size:17pt">출점 계획 — 어디에 여나</h1></div><div class="meta">안주랩 투자자용 요약 v0.2</div></div>\n <div class="g2" style="grid-template-columns:1.25fr 1fr">\n  <div><h3><i>10</i>서울 추천 출점 지도</h3><div style="border:1px solid #DAD9D2">{SEOUL}</div>\n   <table style="margin-top:6px"><tr><th style="width:26px">순위</th><th style="width:150px">상권</th><th>이유</th><th style="width:90px">역할</th></tr>\n   <tr><td class="k"><b class="m">1</b></td><td><b class="m">관악 · 서울대입구 · 샤로수길</b></td><td>1인 가구 비율 서울 최고 수준(보도 약 63~64%), 대학생 · 사회초년생, 골목 음식 상권</td><td><b class="m">1호점</b></td></tr>\n   <tr><td class="k"><b class="m">2</b></td><td><b class="m">마포 · 망원 · 합정</b></td><td>2030 소모임 · SNS 노출, 홍대 메인보다 낮은 임대료</td><td>1호점 대안 · 2호점</td></tr>\n   <tr><td class="k">3</td><td>광진 · 건대입구</td><td>대학가 + 환승역, 주점 수요 큼 (경쟁도 큼)</td><td>2호점</td></tr>\n   <tr><td class="k">4</td><td>영등포 · 문래</td><td>직장인 + 감성 골목, 임대료 중간</td><td>3호점</td></tr>\n   <tr><td class="k">5</td><td>성동 · 성수</td><td>화제성 최고, 임대료 높음 → 홍보용</td><td>확장기 플래그십</td></tr>\n   <tr><td class="k">✕</td><td>강남역 · 홍대 메인</td><td>임대료 · 권리금 과다, 대형 주점 밀집</td><td>비추천</td></tr></table>\n  </div>\n  <div><h3><i>11</i>1호점 후보: 서울대입구역 · 샤로수길</h3><div style="border:1px solid #DAD9D2">{GWANAK}</div>\n   <h3 style="margin-top:8px"><i>12</i>왜 생활권 골목 1층인가</h3>\n   <ul><li><b>임대료가 가장 민감한 비용</b> — 임차료가 50% 오르면 기본 시나리오 월 영업이익이 436만 → 약 211만 원으로 절반 이하</li>\n   <li>역 도보 5~7분 골목 1층: 큰길보다 임대료는 낮고, 샤로수길 2030 유동 인구는 그대로</li>\n   <li>원룸 · 오피스텔 주거지와 가까워 <b class="m">포장 키트 수요</b> 기대</li>\n   <li>점포 조건: 25~35평 · 배기 덕트 · 전기 용량 · 권리금 최소</li></ul>\n   <div class="box" style="margin-top:6px">계약 전 <b class="m">현장 실사</b>(평일 · 주말 저녁 유동 인구, 반경 300m 주점 수 · 객단가, 1층 임대 시세 3곳 이상)를 거쳐 최종 점포를 정합니다.</div>\n  </div>\n </div>\n <div class="foot"><span>지도 © OpenStreetMap contributors (ODbL). 표시 위치는 상권의 대략 위치이며 특정 점포가 아닙니다. 1인 가구 비율은 언론 보도 수치, 상권 평가는 정성 판단.</span><span>3 / 3</span></div>\n</div>\n</body></html>'
+html=html.replace('</body></html>','')+P3.replace('{SEOUL}',seoul).replace('{GWANAK}',gw)
 open('ir.html','w').write(html)
