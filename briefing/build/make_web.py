@@ -34,22 +34,22 @@ screen = """
  .kwp .df{margin:0 0 10px;color:#3a3f52}
  .kwp .x{position:absolute;right:10px;top:10px;width:36px;height:36px;border:0;border-radius:8px;background:transparent;color:inherit;font-size:20px;cursor:pointer}
  .kwp .x:hover,.kwp .x:focus-visible{background:#f1eefa}
- .kwp h4{font-size:12px;color:#ec3d8c;margin:12px 0 6px;font-weight:700}
+ .kwp h4{font-size:12px;color:#7b3fd0;margin:12px 0 6px;font-weight:700}
  .kwp ul{list-style:none;margin:0;padding:0}
  .kwp li button{all:unset;box-sizing:border-box;display:block;width:100%;padding:8px 10px;border-radius:8px;cursor:pointer;font-size:13px;line-height:1.45}
  .kwp li button:hover,.kwp li button:focus-visible{background:#f4f0fc;outline:2px solid #c9b6ef}
- .kwp li b{color:#ec3d8c;font-family:Inter,sans-serif;margin-right:6px}
+ .kwp li b{color:#7b3fd0;font-family:Inter,sans-serif;margin-right:6px}
  .kwp .all{display:flex;flex-wrap:wrap;gap:6px}
  .kwp .all button{all:unset;padding:7px 10px;border-radius:16px;background:#f1eefa;font-size:13px;cursor:pointer}
  .kwp .all button:hover,.kwp .all button:focus-visible{background:#7b3fd0;color:#fff}
  .nav .kb{all:unset;flex:none;padding:9px 12px;border-radius:6px;background:#7b3fd0;color:#fff;cursor:pointer;min-height:18px}
- .nav .kb:focus-visible{outline:2px solid #ec3d8c}
+ .nav .kb:focus-visible{outline:2px solid #1c1f4a}
  mark.kwm{background:none;color:inherit;border-bottom:1.5px dotted #a47be6;cursor:pointer;transition:background .2s}
  mark.kwm:hover{background:#efe6fd}
  .kwn{cursor:pointer;transition:color .2s}
- .kwn:hover{color:#ec3d8c}
- body.kon mark.kwm.on{background:#ffe1ef;border-bottom-color:#ec3d8c}
- body.kon .kw.kc.on{box-shadow:0 0 0 2px #ec3d8c}
+ .kwn:hover{color:#5a2aa8}
+ body.kon mark.kwm.on{background:#efe6fd;border-bottom-color:#7b3fd0}
+ body.kon .kw.kc.on{box-shadow:0 0 0 2px #7b3fd0}
  .kw.kc,.fx,.dv,.kpi,.ug,.three>div{transition:transform .25s,box-shadow .25s}
  .kw.kc:hover,.fx:hover{transform:translateY(-2px);box-shadow:0 6px 18px rgba(123,63,208,.16)}
  .fxm td a{color:inherit;text-decoration:none;display:inline-block;padding:1px 2px;border-radius:3px}
@@ -57,7 +57,7 @@ screen = """
  .idx.km tbody tr{cursor:pointer}
  .idx.km tbody tr:hover td{background:#f7f3fe}
  .flash{animation:fl 1.6s ease}
- @keyframes fl{0%,40%{box-shadow:0 0 0 3px #ec3d8c;background-color:#fff0f7}100%{box-shadow:0 0 0 0 transparent}}
+ @keyframes fl{0%,40%{box-shadow:0 0 0 3px #7b3fd0;background-color:#f7f3fe}100%{box-shadow:0 0 0 0 transparent}}
  /* motion */
  .bt i{transition:width 1.1s cubic-bezier(.2,.8,.2,1)}
  .js .page:not(.in) .bt i{width:0!important}
