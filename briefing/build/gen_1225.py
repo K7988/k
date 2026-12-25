@@ -27,7 +27,7 @@ P = []
 P.append(f'''<section class="page cover"><div class="cv">
 <p class="eyebrow">DATA NEWS BRIEFING · 2026.12.25 (금)</p>
 <h1>오늘의 경제 데이터 기사로 읽는<br>뉴 트렌드와 설계 아이디어</h1>
-<p class="lead">성탄 전날 나온 숫자 셋 — <b>가맹점은 늘었는데 매장은 작아졌고</b>, <b>1인 가구는 열에 한 명꼴로 최저주거기준 아래</b>에 살며, <b>서울 집값은 사는 값과 빌리는 값이 갈라졌다</b>. 본문 01~03은 뉴스와 설계 아이디어, 04는 경제신문, 이어 시사점·부동산 개발·용도 융합. 근거 자료는 맨 뒤 부록에 있다.</p>
+<p class="lead">성탄 전날 나온 숫자 셋 — <b>가맹점은 늘었는데 매장은 작아졌고</b>, <b>1인 가구는 열에 한 명꼴로 최저주거기준 아래</b>에 살며, <b>서울 집값은 사는 값과 빌리는 값이 갈라졌다</b>. <b>오늘의 일감은 작아진 단위를 받는 유연한 구획</b> — 나누고 합치는 상가, 하한선을 넘는 1인 주거, 임대로 먼저 여는 단지. 01~03은 뉴스·키워드·설계 아이디어, 04는 용도 융합.</p>
 <div class="cvk"><div><b>35.9만</b><span>01 프랜차이즈 가맹점 +3.3%<br>점포당 매출은 5년 만에 감소</span></div>
 <div><b>7.5%</b><span>02 1인 가구 최저주거기준 미달<br>전체 가구의 약 2배</span></div>
 <div><b>−0.11%</b><span>03 서울 아파트 매매 4주 연속 하락<br>전세는 98주 연속 상승</span></div>
@@ -191,7 +191,7 @@ P.append(f'''<section class="page"><header><div class="num">08<small>Sources & C
 <div class="col r"><h4 class="h4">출처</h4><ul class="src2">{src_}</ul></div></div>
 <footer><span></span><span>{FOOT} · §P§</span></footer></section>''')
 exec(pathlib.Path(__file__).with_name("layout.py").read_text(encoding="utf-8"))
-P = reorder(P)
+P = compact(reorder(P))
 P = [pg.replace("§P§", str(i + 1)) for i, pg in enumerate(P)]
 CSS = pathlib.Path(__file__).with_name("style.css").read_text(encoding="utf-8")
 OUT.write_text(f'<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>오늘의 경제 데이터 기사로 읽는 뉴 트렌드와 설계 아이디어 · 2026.12.25</title><style>{CSS}</style></head><body>{"".join(P)}</body></html>', encoding="utf-8")

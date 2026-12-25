@@ -16,6 +16,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%;-webkit-tap-highlight-c
  html.m .num{width:auto}
  html.m header h2{max-width:none;font-size:12pt;line-height:1.5}
  html.m .cols,html.m .three,html.m .fxg,html.m .ucards{grid-template-columns:minmax(0,1fr)!important;gap:14px!important}
+ html.m .cols>.col.r{order:-1}
  html.m .three{padding:0;margin-top:14px}
  html.m .bar{grid-template-columns:34% minmax(0,1fr) 44px;height:auto;min-height:19pt}
  html.m footer{position:static;margin-top:16px;flex-direction:column;align-items:flex-start;gap:4px}

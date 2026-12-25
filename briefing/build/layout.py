@@ -24,3 +24,28 @@ def reorder(P):
         p = re.sub(r'<div class="num">[^<]*<small>Sources[^<]*</small>', '<div class="num">B<small>부록 · 출처</small>', p)
         out.append(p)
     return [cover] + rest + out
+
+
+def compact(P):
+    """모바일 데일리(2026.12.25~): 표지 + 뉴스 기사 장 + 용도 융합만 남긴다.
+
+    - 경제신문 표·Σ 시사점·부동산 개발·부록(키워드 지도·출처)은 싣지 않는다.
+      (경제신문 기사는 계속 찾아서 기사 장의 근거로 쓰고, 출처는 기사 장 각주에 남는다.)
+    - 기사 장: 긴 '기사 요약' 문단과 키워드 카드의 '통섭' 줄을 지운다 → 제목·숫자·차트·키워드·설계 아이디어만.
+    - 융합 카드: '근거·사례'와 '조건' 줄을 지우고 설명과 '수주'만 남긴다.
+    """
+    cover, rest = P[0], P[1:]
+    arts = [p for p in rest if '<div class="sum">' in p]
+    fus = [p for p in rest if "<small>Fusion" in p]
+    out = [cover]
+    for p in arts:
+        p = re.sub(r'<div class="sum">.*?</p></div>', "", p, flags=re.S)
+        p = re.sub(r'<p class="kin">.*?</p>', "", p, flags=re.S)
+        out.append(p)
+    n = len(arts) + 1
+    for p in fus:
+        p = re.sub(r'<p class="fm"><b>근거</b>.*?</p>', "", p, flags=re.S)
+        p = re.sub(r'<p class="fm fc">.*?</p>', "", p, flags=re.S)
+        p = re.sub(r'<div class="num">[^<]*<small>', f'<div class="num">{n:02d}<small>', p, count=1)
+        out.append(p)
+    return out
