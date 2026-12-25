@@ -17,35 +17,35 @@ h2{font-size:14px;margin:22px 0 10px;padding-left:10px;border-left:4px solid #ec
 .note{font-size:11.5px;color:#4a4f63;margin-top:8px}
 </style></head><body><div class="wrap">
 <h1>데이터 기사 브리핑 · 색상 팔레트</h1>
-<p class="lead">12.25 개선판 기준. 원칙: <b>네이비 = 구조·숫자, 퍼플 = 유일한 강조색, 핑크(마젠타)는 차트의 '감소·하락' 값에만.</b></p>
+<p class="lead">현재 PDF·HTML에 쓰는 색(style.css · web_device.css · make_web.py 기준). 핵심 3색(네이비·퍼플·핑크) + 용도 8색 + 등급 색 + 회색 단계.</p>
 
-<h2>① 핵심 색과 역할</h2>
+<h2>① 핵심 브랜드 3색</h2>
 <div class="row">
-<div class="sw big"><i style="background:#1c1f4a"></i><div><b>딥 네이비 (구조)</b><code>#1C1F4A</code><br>장 번호·핵심 숫자(KPI)·매체명·표 머리선·막대(기본)·우선순위 상</div></div>
-<div class="sw big"><i style="background:#7b3fd0"></i><div><b>퍼플 (유일한 강조색)</b><code>#7B3FD0</code><br>제목 세로선·소제목 ■·키워드 카드·증가 막대·융합 번호·B등급·키워드 강조(웹)</div></div>
-<div class="sw big"><i style="background:#ec3d8c"></i><div><b>핑크 (감소 전용)</b><code>#EC3D8C</code><br>차트에서 음수(감소·하락) 값의 막대와 수치에만</div></div>
-<div class="sw big"><i style="background:#b9a2f5"></i><div><b>라벤더 (표지 전용)</b><code>#B9A2F5</code><br>표지 상단 문구. 표지 숫자는 흰색</div></div>
+<div class="sw big"><i style="background:#1c1f4a"></i><div><b>딥 네이비</b><code>#1C1F4A</code><br>장 번호·표 머리선·막대(기본)·오피스 태그</div></div>
+<div class="sw big"><i style="background:#7b3fd0"></i><div><b>퍼플 (주색)</b><code>#7B3FD0</code><br>키워드 카드 테두리·키워드명·B등급·우선순위 중·[키워드] 버튼</div></div>
+<div class="sw big"><i style="background:#ec3d8c"></i><div><b>핑크 (강조색)</b><code>#EC3D8C</code><br>핵심 숫자·감소 막대·제목 세로선·매체명·우선순위 상·상업 태그</div></div>
+<div class="sw big"><i style="background:#ff4fa0"></i><div><b>밝은 핑크</b><code>#FF4FA0</code><br>표지 전용(어두운 배경 위 숫자·상단 문구)</div></div>
 </div>
 
 <h2>② 표지 배경 그라데이션</h2>
-<div class="grad"><b style="color:#fff">35.9만</b><span>#0E1433 → #141A45 → #3A1F78 (135°) · 상단 문구 #B9A2F5 · 작성 부서 흰색 72%</span></div>
+<div class="grad"><b>35.9만</b><span>#0E1433 → #141A45 → #3A1F78 (135°) · 작성 부서 글자 흰색 72% · 푸터 #7F84A8</span></div>
 
-<h2>③ 용도 8색 (브랜드색과 겹치지 않게)</h2>
+<h2>③ 용도 8색 (용도별 설계 아이디어·융합 태그)</h2>
 <div class="tags">
-<span style="background:#3c6df0">주거 #3C6DF0</span><span style="background:#e0573a">상업 #E0573A</span><span style="background:#5a6aa8">오피스 #5A6AA8</span><span style="background:#0f9bb5">공항 #0F9BB5</span><span style="background:#8a5a2b">물류 #8A5A2B</span><span style="background:#5b6170">데이터센터 #5B6170</span><span style="background:#2aa15a">스포츠 #2AA15A</span><span style="background:#c77a12">의료·복지 #C77A12</span>
+<span style="background:#3c6df0">주거 #3C6DF0</span><span style="background:#ec3d8c">상업 #EC3D8C</span><span style="background:#1c1f4a">오피스 #1C1F4A</span><span style="background:#0f9bb5">공항 #0F9BB5</span><span style="background:#8a5a2b">물류 #8A5A2B</span><span style="background:#5b6170">데이터센터 #5B6170</span><span style="background:#2aa15a">스포츠 #2AA15A</span><span style="background:#c77a12">의료·복지 #C77A12</span>
 </div>
-<p class="note">변경: 상업 핑크 → 레드오렌지 #E0573A, 오피스 네이비 → 스틸블루 #5A6AA8.</p>
+<p class="note">주의: 상업=핑크, 오피스=네이비가 브랜드색과 같다. 강조 숫자와 태그가 섞여 보일 수 있음.</p>
 
 <h2>④ 등급·우선순위</h2>
 <div class="tags">
-<span style="background:#3c6df0">A 원문 확인</span><span style="background:#7b3fd0">B 보도 대조</span><span style="background:#9aa3b5">C 해석·계산 / 참고</span><span style="background:#f0a800">추가(9시 이후)</span>
-<span style="background:#1c1f4a">우선 상</span><span style="background:#7b3fd0">우선 중</span><span style="background:#9aa3b5">우선 하</span>
+<span style="background:#3c6df0">A 원문 확인</span><span style="background:#7b3fd0">B 보도 대조</span><span style="background:#9aa3b5">C 해석·계산 / 참고</span><span style="background:#ec3d8c">추가(9시 이후)</span>
+<span style="background:#ec3d8c">우선 상</span><span style="background:#7b3fd0">우선 중</span><span style="background:#9aa3b5">우선 하</span>
 </div>
 
 <h2>⑤ 면·배경 (연한 색)</h2>
 <div class="row">
 <div class="sw"><i style="background:#fbf9ff"></i><div><b>키워드 카드 바탕</b><code>#FBF9FF</code></div></div>
-<div class="sw"><i style="background:#f7f8fb"></i><div><b>설계 아이디어 바탕</b><code>#F7F8FB</code> · 테두리 <code>#E3E5EC</code> (핑크 바탕 폐지)</div></div>
+<div class="sw"><i style="background:#fff6fa"></i><div><b>설계 아이디어 바탕</b><code>#FFF6FA</code> · 테두리 <code>#F3C2DA</code></div></div>
 <div class="sw"><i style="background:#f4f5f9"></i><div><b>공표 기관 줄 바탕</b><code>#F4F5F9</code></div></div>
 <div class="sw"><i style="background:#f3edfc"></i><div><b>융합 지도 칸</b><code>#F3EDFC</code></div></div>
 <div class="sw"><i style="background:#e9eaef"></i><div><b>웹 바깥 배경·상단 바</b><code>#E9EAEF</code></div></div>

@@ -48,18 +48,4 @@ def compact(P):
         p = re.sub(r'<p class="fm fc">.*?</p>', "", p, flags=re.S)
         p = re.sub(r'<div class="num">[^<]*<small>', f'<div class="num">{n:02d}<small>', p, count=1)
         out.append(p)
-    return recolor(out)
-
-
-def recolor(P):
-    """마젠타 절제(2026.12.25~): 차트에서 핑크는 '감소·하락(음수)' 값에만 쓴다. 나머지 핑크 막대는 퍼플로."""
-    def fix(m):
-        bar = m.group(0)
-        neg = re.search(r'class="bv"[^>]*>−', bar)
-        col = "#ec3d8c" if neg else None
-        if not neg:
-            bar = bar.replace("#ec3d8c", "#7b3fd0")
-        else:
-            bar = re.sub(r"#[0-9a-fA-F]{6}", col, bar)
-        return bar
-    return [re.sub(r'<div class="bar">.*?</span></div>', fix, p, flags=re.S) for p in P]
+    return out
