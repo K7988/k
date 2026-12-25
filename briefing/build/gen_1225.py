@@ -27,11 +27,11 @@ P = []
 P.append(f'''<section class="page cover"><div class="cv">
 <p class="eyebrow">DATA NEWS BRIEFING · 2026.12.25 (금)</p>
 <h1>오늘의 경제 데이터 기사로 읽는<br>뉴 트렌드와 설계 아이디어</h1>
-<p class="lead">어제 오전 9시 이후부터 오늘(성탄절) 오전 9시까지 나온 통계와 보도를 묶었다. 어제 12:00 국가데이터처 <b>2025년 프랜차이즈 통계</b>와 <b>한국의 사회동향 2026</b>, 한국부동산원 <b>12월 셋째 주 아파트 가격</b>을 읽었다. 경제신문 데이터 기사, 금요일 부동산 개발 주제 <b>지방·산단 개발</b>, 용도 융합을 붙였다.</p>
-<div class="cvk"><div><b>3+8</b><span>정리한 통계 · 기사<br>공표 통계 3 + 경제신문 데이터 기사 8</span></div>
-<div><b>3+6</b><span>트렌드 키워드<br>신규 3 + 기존 키워드 판정 6</span></div>
-<div><b>{sum(len(v) for v in IDEAS.values())}</b><span>용도별 설계 아이디어<br>발주처 명시</span></div>
-<div><b>8</b><span>오늘의 용도 융합<br>F73 ~ F80</span></div></div>
+<p class="lead">성탄 전날 나온 숫자 셋 — <b>가맹점은 늘었는데 매장은 작아졌고</b>, <b>1인 가구는 열에 한 명꼴로 최저주거기준 아래</b>에 살며, <b>서울 집값은 사는 값과 빌리는 값이 갈라졌다</b>. 본문 01~03은 뉴스와 설계 아이디어, 04는 경제신문, 이어 시사점·부동산 개발·용도 융합. 근거 자료는 맨 뒤 부록에 있다.</p>
+<div class="cvk"><div><b>35.9만</b><span>01 프랜차이즈 가맹점 +3.3%<br>점포당 매출은 5년 만에 감소</span></div>
+<div><b>7.5%</b><span>02 1인 가구 최저주거기준 미달<br>전체 가구의 약 2배</span></div>
+<div><b>−0.11%</b><span>03 서울 아파트 매매 4주 연속 하락<br>전세는 98주 연속 상승</span></div>
+<div><b>F73~80</b><span>오늘의 용도 융합 8개<br>신규 키워드 3 · 설계 아이디어 {sum(len(v) for v in IDEAS.values())}</span></div></div>
 <p class="author">작성 · 희림종합건축사사무소 개발사업본부</p>
 <p class="note">작성 기준: 2026년 12월 24일(목) 오전 9시 이후 ~ 12월 25일(금) 오전 9시(한국 시각)에 공표된 통계와 그 보도. 성탄절이라 오늘 아침 공표 통계는 없다. 키워드는 작성자가 데이터에서 만든 예측 용어다(C).<br>
 등급: <b>A</b> 공표 원문 직접 확인 · <b>B</b> 언론 보도로 확인(원문 미대조) · <b>C</b> 작성자 해석·계산 · <b>참고</b> 이전 공표·경제신문 기사</p>
@@ -190,6 +190,8 @@ P.append(f'''<section class="page"><header><div class="num">08<small>Sources & C
 <div class="nt"><h4>키워드를 고른 기준</h4><p>수치 2개 이상을 근거로 삼았고, 기존 키워드는 오늘 데이터로 강화·연결 판정을 붙였다. 근거 강도 ●는 등급·수치 개수·행태 연결의 직접성으로 매겼다. 키워드와 융합 아이디어는 C.</p></div></div>
 <div class="col r"><h4 class="h4">출처</h4><ul class="src2">{src_}</ul></div></div>
 <footer><span></span><span>{FOOT} · §P§</span></footer></section>''')
+exec(pathlib.Path(__file__).with_name("layout.py").read_text(encoding="utf-8"))
+P = reorder(P)
 P = [pg.replace("§P§", str(i + 1)) for i, pg in enumerate(P)]
 CSS = pathlib.Path(__file__).with_name("style.css").read_text(encoding="utf-8")
 OUT.write_text(f'<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>오늘의 경제 데이터 기사로 읽는 뉴 트렌드와 설계 아이디어 · 2026.12.25</title><style>{CSS}</style></head><body>{"".join(P)}</body></html>', encoding="utf-8")
