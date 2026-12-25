@@ -26,9 +26,9 @@ CSS = '''
 #news .nwrap{background:#E9EAEF;border-radius:14px;max-width:1220px;width:96%;max-height:92vh;overflow:auto;color:#14172E;font-size:13px}
 #news .nhead{position:sticky;top:0;z-index:2;background:linear-gradient(135deg,#0E1433,#141A45 55%,#3A1F78);color:#fff;padding:16px 22px;display:flex;justify-content:space-between;align-items:center;border-radius:14px 14px 0 0}
 #news .nhead h2{font-size:19px;letter-spacing:-.3px}#news .nhead small{color:rgba(255,255,255,.72);font-size:12px}
-#news .nhead .nkpi{display:flex;gap:18px;margin-left:24px}#news .nhead .nkpi b{display:block;color:#FF4FA0;font-size:22px;line-height:1.1}#news .nhead .nkpi span{font-size:11px;color:#7F84A8}
+#news .nhead .nkpi{display:flex;gap:18px;margin-left:24px}#news .nhead .nkpi b{display:block;color:#fff;font-size:22px;line-height:1.1}#news .nhead .nkpi span{font-size:11px;color:#7F84A8}
 #news .nbody{padding:16px 22px 20px}
-#news .sec{display:flex;align-items:baseline;gap:8px;margin:20px 0 10px;border-left:4px solid #EC3D8C;padding-left:8px}
+#news .sec{display:flex;align-items:baseline;gap:8px;margin:20px 0 10px;border-left:4px solid #1C1F4A;padding-left:8px}
 #news .sec b{font-size:15px;color:#1C1F4A}#news .sec span{font-size:12px;color:#8A90A2}
 #news .sec i{font-style:normal;background:#1C1F4A;color:#fff;border-radius:6px;padding:1px 7px;font-size:12px;font-weight:700}
 #news .tonebox{background:#fff;border:1px solid #E3E5EC;border-radius:12px;padding:10px 14px}
@@ -41,12 +41,12 @@ CSS = '''
 #news .ic .pill{background:#fff;border-radius:99px;padding:2px 10px;font-size:12px;font-weight:800}
 #news .ic .hl{padding:10px 14px 4px;font-size:14px;font-weight:700;line-height:1.45;color:#2F2A55}
 #news .ic .figs{display:flex;gap:8px;padding:6px 14px}
-#news .ic .fig{flex:1;background:#fff;border:1px solid #ECEEF3;border-radius:8px;padding:6px 8px}#news .ic .fig b{display:block;font-size:22px;letter-spacing:-.5px;color:#EC3D8C}#news .ic .fig span{font-size:11px;color:#8A90A2}
+#news .ic .fig{flex:1;background:#fff;border:1px solid #ECEEF3;border-radius:8px;padding:6px 8px}#news .ic .fig b{display:block;font-size:22px;letter-spacing:-.5px;color:#1C1F4A}#news .ic .fig span{font-size:11px;color:#8A90A2}
 #news .tags{padding:6px 14px;display:flex;flex-wrap:wrap;gap:5px}
 #news .tag{border-radius:99px;padding:2px 9px;font-size:12px;font-weight:700;cursor:pointer;border:1px solid transparent}
 #news .tag em{font-style:normal;font-weight:800;margin-left:4px;opacity:.7}
-#news .tag.neg{background:#FFF6FA;color:#EC3D8C;border-color:#F3C2DA}#news .tag.pos{background:#F3EDFC;color:#7B3FD0;border-color:#DCCBF5}#news .tag.neu{background:#ECEEF3;color:#4A4F63}
-#news .tag.on{box-shadow:0 0 0 2px currentColor}
+#news .tag.neg{background:#fff;color:#14172E;border-color:#E3E5EC}#news .tag.neg:before{content:'';display:inline-block;width:6px;height:6px;border-radius:50%;background:#EC3D8C;margin-right:5px;vertical-align:middle}#news .tag.pos{background:#F3EDFC;color:#7B3FD0;border-color:#DCCBF5}#news .tag.neu{background:#ECEEF3;color:#4A4F63}
+#news .tag.on{box-shadow:0 0 0 2px #1C1F4A}
 #news .ic .foot{margin-top:auto;padding:8px 14px 12px;font-size:12px;color:#4A4F63;border-top:1px solid #E3E5EC;background:#fff}
 #news .ic .foot a{color:#3C6DF0;font-weight:600;text-decoration:none}#news .ic .foot button{float:right;border:0;background:#7B3FD0;color:#fff;border-radius:6px;padding:3px 9px;font-size:11.5px;cursor:pointer}
 #news .quiet{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:12px}
@@ -60,10 +60,10 @@ CSS = '''
 #news .tl{background:#fff;border-radius:12px;border:1px solid #E3E5EC;padding:6px 14px}
 #news .day{font-weight:800;color:#1C1F4A;font-size:12px;margin:12px 0 2px}
 #news .nv{display:flex;gap:10px;padding:8px 2px;border-bottom:1px solid #ECEEF3}
-#news .nv .c{flex:none;font-size:10.5px;font-weight:700;border-radius:4px;padding:2px 6px;height:fit-content;color:#fff;width:92px;text-align:center;white-space:nowrap}
+#news .nv .c{flex:none;font-size:10.5px;font-weight:700;border-radius:4px;padding:1px 6px;height:fit-content;background:#fff;border:1px solid currentColor;width:92px;text-align:center;white-space:nowrap}
 #news .nv a{color:#14172E;font-weight:700;text-decoration:none}#news .nv a:hover{color:#3C6DF0;text-decoration:underline}
-#news .nv .m{font-size:11.5px;color:#4A4F63;margin-top:2px}#news .nv .m b{color:#EC3D8C}#news .nv .s{font-size:12px;color:#3A3F52;margin-top:2px;line-height:1.5}
-#news mark{background:#FFE3F0;color:#14172E;padding:0 1px;border-radius:2px}
+#news .nv .m{font-size:11.5px;color:#4A4F63;margin-top:2px}#news .nv .m b{color:#14172E}#news .nv .s{font-size:12px;color:#3A3F52;margin-top:2px;line-height:1.5}
+#news mark{background:#F3EDFC;color:#14172E;padding:0 1px;border-radius:2px}
 #news .memo{background:#FFF8E6;border-top:3px solid #F0A800;border-radius:8px;padding:8px 12px;font-size:11.5px;color:#4A4F63;margin-top:12px}
 '''
 
@@ -74,7 +74,7 @@ MODAL = '''<div id="news" style="display:none;position:fixed;inset:0;background:
   <div class="tonebox" id="nTone"></div>
   <div class="sec"><i>1</i><b>기관별 동향</b><span>핵심 쟁점 · 주요 수치 · 키워드(기사 수) — 키워드나 ‘기사 보기’를 누르면 아래 기사만 표시</span></div>
   <div class="hot3" id="nHot"></div><div class="quiet" id="nQuiet"></div>
-  <div class="sec"><i>2</i><b>키워드로 본 이슈</b><span>핑크=반발·우려 · 퍼플=기대·지원 · 회색=중립 / 크기=언급 기사 수</span></div>
+  <div class="sec"><i>2</i><b>키워드로 본 이슈</b><span>● 핑크 점=반발·우려 · 퍼플=기대·지원 · 회색=중립 / 크기=언급 기사 수</span></div>
   <div class="cloud" id="nCloud"></div>
   <div class="sec"><i>3</i><b>한 줄 요약</b></div><ul class="brief" id="nBrief"></ul>
   <div class="sec"><i>4</i><b>기사 타임라인</b><span id="nFilt"></span></div>
@@ -85,19 +85,19 @@ MODAL = '''<div id="news" style="display:none;position:fixed;inset:0;background:
 
 JS = r'''
 (function(){
- const N=NEWS,CAT={react:['기관·노조 반응','#EC3D8C'],local:['전북도·지자체','#7B3FD0'],gov:['정부 발표','#1C1F4A'],issue:['쟁점·분석','#8A90A2']};
- const TC={neg:'#EC3D8C',pos:'#7B3FD0',neu:'#4A4F63'};
+ const N=NEWS,CAT={react:['기관·노조 반응','#1C1F4A'],local:['전북도·지자체','#7B3FD0'],gov:['정부 발표','#4A4F63'],issue:['쟁점·분석','#8A90A2']};
+ const TC={neg:'#1C1F4A',pos:'#7B3FD0',neu:'#4A4F63'};
  const txt=i=>i.title+' '+i.sum, hit=(i,q)=>q.some(w=>txt(i).includes(w));
  let fc='all',fk=null,fw=null;
  const ofInst=k=>N.items.filter(i=>i.insts.includes(k));
- document.getElementById('nKpi').innerHTML=`<div><b>${N.items.length}</b><span>수집 기사</span></div><div><b>${N.items.filter(i=>i.cat==='react').length}</b><span>반발 보도</span></div><div><b>15</b><span>전북 이전 기관</span></div>`;
+ document.getElementById('nKpi').innerHTML=`<div><b>${N.items.length}</b><span>수집 기사</span></div><div><b style="color:#FF4FA0">${N.items.filter(i=>i.cat==='react').length}</b><span>반발 보도</span></div><div><b>15</b><span>전북 이전 기관</span></div>`;
  document.getElementById('nMeta').textContent=`최종 갱신 ${N.updated} · 기사 ${N.items.length}건 · 매일 자동 검색`;
  // 전체 논조 바
  const tot=N.items.length,cc=Object.keys(CAT).map(k=>[k,N.items.filter(i=>i.cat===k).length]);
  document.getElementById('nTone').innerHTML=`<div style="font-size:12px;color:#1C1F4A;font-weight:700">보도 지형 (${tot}건)</div><div class="tone">${cc.map(([k,n])=>n?`<div style="width:${n/tot*100}%;background:${CAT[k][1]}">${CAT[k][0]} ${n}</div>`:'').join('')}</div>`;
  const tagH=(t,tone,scope)=>{const n=(scope||N.items).filter(i=>hit(i,t.q)).length;if(!n)return '';return `<span class="tag ${tone}" data-w="${encodeURIComponent(JSON.stringify(t.q))}" data-l="${t.k}" title="${t.q.join(', ')}">#${t.k}<em>${n}</em></span>`};
  const card=i=>{const a=ofInst(i.key),last=[...a].sort((x,y)=>y.date.localeCompare(x.date))[0],neg=a.filter(x=>x.cat==='react').length;
-  return `<div class="ic"><div class="top" style="background:${TC[i.tone]}"><div><small>${i.g}</small><b>${i.name}</b></div><span class="pill" style="color:${TC[i.tone]}">${i.status}</span></div>
+  return `<div class="ic"><div class="top" style="background:${TC[i.tone]}"><div><small>${i.g}</small><b>${i.name}</b></div><span class="pill" style="color:${i.tone==='neg'?'#EC3D8C':TC[i.tone]}">${i.status}</span></div>
    <div class="hl">${i.headline}</div>
    ${i.figs.length?`<div class="figs">${i.figs.map(f=>`<div class="fig"><b>${f[0]}</b><span>${f[1]}</span></div>`).join('')}</div>`:''}
    <div class="tags">${i.kw.map(t=>tagH(t,i.tone==='neg'?'neg':'neu',a)).join('')}</div>
@@ -112,12 +112,12 @@ JS = r'''
  const draw=()=>{
   const a=N.items.filter(i=>(fc==='all'||i.cat===fc)&&(!fk||i.insts.includes(fk))&&(!fw||hit(i,fw.q))).sort((x,y)=>y.date.localeCompare(x.date));
   document.getElementById('nCat').innerHTML=[['all','전체'],...Object.entries(CAT).map(([k,v])=>[k,v[0]])].map(([k,l])=>`<button data-c="${k}" class="${fc===k?'on':''}">${l} ${k==='all'?N.items.length:N.items.filter(i=>i.cat===k).length}</button>`).join('');
-  document.getElementById('nFilt').innerHTML=(fk||fw)?`필터: ${fk?'<b>'+fk+'</b> ':''}${fw?'<b>#'+fw.l+'</b> ':''}· ${a.length}건 <a href="#" id="nClr" style="color:#EC3D8C;font-weight:700">해제</a>`:`${a.length}건`;
+  document.getElementById('nFilt').innerHTML=(fk||fw)?`필터: ${fk?'<b>'+fk+'</b> ':''}${fw?'<b>#'+fw.l+'</b> ':''}· ${a.length}건 <a href="#" id="nClr" style="color:#3C6DF0;font-weight:700">해제</a>`:`${a.length}건`;
   const re=fw?new RegExp('('+fw.q.map(esc).join('|')+')','g'):null,hl=s=>re?s.replace(re,'<mark>$1</mark>'):s;
   let last='',h='';
   a.forEach(i=>{const d=i.date.length===10?i.date.replace(/^(\d+)-(\d+)-(\d+)$/,'$1.$2.$3'):i.date.replace('-','.')+' (일자 미확인)';
    if(d!==last){h+=`<div class="day">${d}</div>`;last=d}
-   h+=`<div class="nv"><span class="c" style="background:${CAT[i.cat][1]}">${CAT[i.cat][0]}</span><div><a href="${i.url}" target="_blank" rel="noopener">${hl(i.title)}</a><div class="m"><b>${i.src}</b> · ${i.insts.join(', ')}</div><div class="s">${hl(i.sum)}</div></div></div>`});
+   h+=`<div class="nv"><span class="c" style="color:${CAT[i.cat][1]}">${CAT[i.cat][0]}</span><div><a href="${i.url}" target="_blank" rel="noopener">${hl(i.title)}</a><div class="m"><b>${i.src}</b> · ${i.insts.join(', ')}</div><div class="s">${hl(i.sum)}</div></div></div>`});
   document.getElementById('nList').innerHTML=h||'<div style="color:#6b7280;padding:10px">해당 기사 없음</div>';
   document.querySelectorAll('#nCat button').forEach(b=>b.onclick=()=>{fc=b.dataset.c;draw()});
   const c=document.getElementById('nClr');if(c)c.onclick=e=>{e.preventDefault();fk=null;fw=null;fc='all';mark();draw()};
