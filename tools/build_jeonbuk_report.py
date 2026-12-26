@@ -29,7 +29,17 @@ def build(ver):
     mx=max(r[3][2] for r in rows)
     def bar(v,c):
         return ''.join(f'<div class="b" style="width:{v[k]/mx*100 if k==0 else (v[k]-v[k-1])/mx*100}%;background:{c[k]}"></div>' for k in range(3))
-    attr_rows=''.join(f'<tr><td><b>{E(n)}</b><div class="sm">{"투자·운용 전문직 중심" if t=="invest" else "일반 사무직 중심"} · 적용 {int(R[t][0]*100)}/{int(R[t][1]*100)}/{int(R[t][2]*100)}%</div></td><td class="r">{s:,}</td><td class="r">{v[0]:,}</td><td class="r"><b>{v[1]:,}</b></td><td class="r">{v[2]:,}</td><td style="width:34%"><div class="sb">{bar(v,["#1C1F4A","#7B3FD0","#C9CCD8"])}</div></td></tr>' for n,t,s,v in rows)
+    attr_rows=''.join(f'<tr><td><b>{E(n)}</b><div class="sm">{"투자·운용 전문직 중심" if t=="invest" else "일반 사무직 중심"} · 적용 {int(R[t][0]*100)}/{int(R[t][1]*100)}/{int(R[t][2]*100)}%</div></td><td class="r">{s:,}</td><td class="r">{v[0]:,}</td><td class="r"><b>{v[1]:,}</b></td><td class="r">{v[2]:,}</td><td style="width:30%"><div class="sb">{bar(v,["#1C1F4A","#7B3FD0","#C9CCD8"])}</div></td></tr>' for n,t,s,v in rows)
+    def rk(s,v): return f'<td class="r">{s-v[2]:,}</td><td class="r"><b>{s-v[1]:,}</b></td><td class="r">{s-v[0]:,}</td><td class="r">{(s-v[1])/s*100:.0f}%</td>'
+    def rbar(s,v):
+        a=(s-v[2])/s*100;b=(v[2]-v[1])/s*100;c=(v[1]-v[0])/s*100;d=v[0]/s*100
+        return f'<div class="sb"><div class="b" style="width:{a}%;background:#1C1F4A"></div><div class="b" style="width:{b}%;background:#7B3FD0"></div><div class="b" style="width:{c}%;background:#C9CCD8"></div><div class="b" style="width:{d}%;background:repeating-linear-gradient(45deg,#F3C2DA 0 3px,#fff 3px 6px)"></div></div>'
+    rem_rows=''.join(f'<tr><td><b>{E(n)}</b></td><td class="r">{s:,}</td>{rk(s,v)}<td style="width:30%">{rbar(s,v)}</td></tr>' for n,t,s,v in rows)
+    rem_tot=f'<tr class="tot"><td>합계(인원 확인분)</td><td class="r">{known:,}</td><td class="r">{known-tot[2]:,}</td><td class="r">{known-tot[1]:,}</td><td class="r">{known-tot[0]:,}</td><td class="r">{(known-tot[1])/known*100:.1f}%</td><td></td></tr>'
+    inv=[r for r in rows if r[1]=='invest'];gen=[r for r in rows if r[1]=='general']
+    def grp(g):
+        st=sum(r[2] for r in g);lo=sum(r[3][0] for r in g);md=sum(r[3][1] for r in g);hi=sum(r[3][2] for r in g);return st,lo,md,hi
+    gi,gg=grp(inv),grp(gen)
     # 리스크 매트릭스
     F=A['factors']
     def cell(i,k):
@@ -86,42 +96,51 @@ ul.l li{{margin:5px 0 5px 18px}}.d{{font-size:11.5px;color:#4A4F63;font-weight:7
 @media print{{body{{background:#fff}}.card{{break-inside:avoid}}}}
 </style></head><body>
 <div class="cover"><h1>{E(A["title"])}<span class="ver">v{ver}</span></h1><div class="sub">제2차 공공기관 지방이전 계획(2026.12.23) 중 전북 배치 15개 기관 · 기준일 {A["asof"]} · 언론 보도 {n}건·알리오 공시·정부 발표 분석</div>
-<div class="kp"><div><b>15</b><span>전북 이전 기관</span></div><div><b>{known:,}명</b><span>인원 확인분(공제회 8곳 제외)</span></div><div><b style="color:#FF4FA0">{tot[0]:,}~{tot[2]:,}명</b><span>3년 내 이탈 추정 범위</span></div><div><b>{hi}곳</b><span>이전 위험 '높음' 기관군</span></div></div></div>
+<div class="kp"><div><b>15</b><span>전북 이전 기관</span></div><div><b>{known:,}명</b><span>인원 확인분(공제회 8곳 제외)</span></div><div><b style="color:#FF4FA0">{tot[0]:,}~{tot[2]:,}명</b><span>3년 내 이탈 추정 범위</span></div><div><b>{known-tot[1]:,}명</b><span>3년 후 잔여 인력(기준)</span></div><div><b>{hi}곳</b><span>이전 위험 '높음' 기관군</span></div></div></div>
 <main>
 <div class="card"><h2><i>00</i>핵심 답변</h2><div class="ans">
-<div><div class="q">Q1. 전주로 옮기는 기관들은 아무 문제 없이 이동할 수 있는가?</div><div class="a">아니오 — 기관별로 다르며, 3개 기관군은 큰 장애가 있음</div><ul>
-<li><b>농협중앙회</b>: 농협법 제114조(주사무소 서울)를 개정하지 않으면 이전 자체가 불가능. 노조·농업계 반발, 2,520억원대 비용.</li>
-<li><b>KIC·9대 공제회</b>: 법적 장애는 상대적으로 작지만, 운용 인력 이탈이 최대 위험. 국민연금 기금운용본부에서 같은 일이 있었음.</li>
-<li><b>소규모 4곳</b>(농금원·공간정보 2곳·번역원): LX 등 기존 이전기관과 연계되고 반발 보도도 적어 비교적 순조로울 전망.</li></ul></div>
-<div><div class="q">Q2. 퇴직·이직으로 이탈할 인구를 예측할 수 있는가?</div><div class="a">선례 기반 범위 추정은 가능: 3년 내 약 {tot[0]:,}~{tot[2]:,}명(기준 {tot[1]:,}명)</div><ul>
-<li>인원이 확인된 {known:,}명 기준이며, 공시가 없는 공제회 8곳은 제외. 농협을 노조 주장(이전 가능 460명) 기준으로 잡으면 농협 몫이 {nong[0]}~{nong[2]}명으로 줄어듦.</li>
-<li>투자·운용 기관은 국민연금 선례로 15~35%, 일반 사무 기관은 1기 정착 실태로 5~15%를 가정.</li>
-<li>노조 설문의 '이직 의향 86.9%'는 의향일 뿐이라 그대로 쓰지 않음. 확정 수치는 2027년 상반기 기관별 이전계획과 퇴사 공시로 확인해야 함.</li></ul></div>
+<div><div class="q">Q1. 전주로 옮기는 기관들은 아무 문제 없이 이동할 수 있는가?</div><div class="a">원활한 이전은 어려울 것으로 판단됨 — 3개 기관군에 중대한 장애 요인 존재</div><ul>
+<li><b>농협중앙회</b>: 농협법 제114조(주된 사무소 서울 규정)의 개정이 선결 요건으로, 입법이 지연될 경우 이전 일정 전체가 순연될 수밖에 없음. 노조·농업계의 조직적 반대와 2,500억원대 비용 부담이 중첩됨.</li>
+<li><b>KIC·9대 공제회</b>: 법적 제약은 상대적으로 경미하나, 운용 전문인력 유출이 최대 위험 요인임. 국민연금 기금운용본부의 전주 이전 과정에서 동일한 양상이 이미 관측된 바 있음.</li>
+<li><b>소규모 4개 기관</b>(농금원·공간정보 2곳·번역원): LX 등 기존 이전기관과의 기능적 연계가 가능하고 반대 여론도 미약하여, 비교적 순조로운 이전이 예상됨.</li></ul></div>
+<div><div class="q">Q2. 퇴직·이직으로 이탈할 인구를 예측할 수 있는가?</div><div class="a">선례에 근거한 범위 추정은 가능 — 3년 내 {tot[0]:,}~{tot[2]:,}명 이탈, 잔여 {known-tot[2]:,}~{known-tot[0]:,}명</div><ul>
+<li>인원이 확인된 {known:,}명을 모집단으로 하며, 기준 시나리오상 {tot[1]:,}명이 이탈하고 {known-tot[1]:,}명(잔류율 {(known-tot[1])/known*100:.1f}%)이 잔류할 것으로 추산됨. 인원 공시가 없는 공제회 8곳은 제외됨.</li>
+<li>투자·운용 기관에는 국민연금 기금운용본부 선례를 근거로 15~35%, 일반 사무 기관에는 1차 이전기관 정착 실태를 근거로 5~15%의 이탈률을 가정함.</li>
+<li>노조 설문의 이직 의향(86.9%)은 실제 이탈을 상회하는 경향이 있어 직접 반영하지 않았으며, 확정치는 2027년 상반기 기관별 이전계획과 퇴사 공시를 통해 검증되어야 함.</li></ul></div>
 </div></div>
 
-<div class="card"><h2><i>01</i>이전 장애 요인 매트릭스 <span class="sm" style="font-weight:400">— ● 표시 칸에 마우스를 올리면 근거가 보입니다</span></h2>
+<div class="card"><h2><i>01</i>이전 장애 요인 매트릭스 <span class="sm" style="font-weight:400">— ● 표시 칸에 커서를 올리면 판단 근거가 표시됨</span></h2>
 <table><tr><th style="width:22%">기관</th>{"".join(f"<th style='text-align:center'>{E(l)}</th>" for _,l in F)}<th style="text-align:center">종합</th></tr>{matrix}</table>
 <div class="lg"><span style="--c:#EC3D8C">높음</span><span style="--c:#7B3FD0">중간</span><span style="--c:#8A90A2">낮음</span></div>
 <h3>기관별 판정</h3><ul class="l">{notes}</ul>
-<div class="memo">평가 기준: 법·제도(소재지 법정 여부), 반발(노조·이해관계자 공식 반대 표명), 전문인력(시장 이직이 쉬운 전문직 비중), 업무 특성(서울·해외 대면 필요성), 비용(보도된 추산), 입주 공간(전북도 102곳 확보 기준). 보도와 공시를 바탕으로 한 정성 평가입니다.</div></div>
+<div class="memo">평가 기준: 법·제도(소재지의 법정 여부), 반발(노조·이해관계자의 공식 반대 표명), 전문인력(외부 노동시장 이동성이 높은 전문직 비중), 업무 특성(서울·해외 대면 수요), 비용(보도된 추산치), 입주 공간(전북도 확보 공간 102곳 기준). 언론 보도와 공시 자료에 기초한 정성 평가임.</div></div>
 
-<div class="card"><h2><i>02</i>이탈 인구 추정 (이전 후 3년, 정상 이직 제외)</h2>
+<div class="card"><h2><i>02</i>이탈 인력 추정 <span class="sm" style="font-weight:400">— 이전 후 3년, 통상 이직 제외</span></h2>
 <table><tr><th>기관</th><th class="r">인원</th><th class="r">저</th><th class="r">기준</th><th class="r">고</th><th>범위</th></tr>{attr_rows}
 <tr class="tot"><td>합계(인원 확인분)</td><td class="r">{known:,}</td><td class="r">{tot[0]:,}</td><td class="r">{tot[1]:,}</td><td class="r">{tot[2]:,}</td><td></td></tr></table>
 <div class="lg"><span style="--c:#1C1F4A">저 시나리오</span><span style="--c:#7B3FD0">기준까지</span><span style="--c:#C9CCD8">고까지</span></div>
 <h3>추정 근거</h3><div class="bsw">{basis}</div>
-<div class="memo">{E(A["attr"]["note"])} 농협은 중앙본부 1,167명 전원 이전을 전제로 했고, 노조 주장(460명)대로라면 농협 몫은 {nong[0]}~{nong[2]}명입니다.</div></div>
+<div class="memo">{E(A["attr"]["note"])} 농협은 중앙본부 1,167명 전원 이전을 전제로 하였으며, 노조 주장(460명)을 적용할 경우 농협의 이탈 규모는 {nong[0]}~{nong[2]}명으로 축소됨.</div></div>
 
-<div class="card"><h2><i>03</i>이해관계자 입장 지도</h2><div class="stk">{stake}</div></div>
+<div class="card"><h2><i>03</i>이탈 후 잔여 인력 <span class="sm" style="font-weight:400">— 결원 보충이 없다는 전제의 이전 3년 후 재직 인원</span></h2>
+<table><tr><th>기관</th><th class="r">현원</th><th class="r">잔여(고 이탈)</th><th class="r">잔여(기준)</th><th class="r">잔여(저 이탈)</th><th class="r">기준 잔류율</th><th>구성</th></tr>{rem_rows}{rem_tot}</table>
+<div class="lg"><span style="--c:#1C1F4A">최소 잔여(고 이탈)</span><span style="--c:#7B3FD0">기준 잔여까지</span><span style="--c:#C9CCD8">최대 잔여(저 이탈)까지</span><span style="--c:#F3C2DA">저 이탈 시에도 유출되는 인원</span></div>
+<h3>시사점</h3><ul class="l">
+<li><b>투자·운용 기관군</b>(현원 {gi[0]:,}명): 기준 시나리오상 {gi[0]-gi[2]:,}명(범위 {gi[0]-gi[3]:,}~{gi[0]-gi[1]:,}명)이 잔류하여 잔류율은 {(gi[0]-gi[3])/gi[0]*100:.0f}~{(gi[0]-gi[1])/gi[0]*100:.0f}% 수준으로 추산됨. 유출이 시니어 운용역에 편중될 경우 인원 감소율 이상의 운용 역량 저하가 우려되며, 국민연금 기금운용본부에서 이전 후 결원이 장기화된 전례가 있음.</li>
+<li><b>일반 사무 기관군</b>(현원 {gg[0]:,}명): 기준 {gg[0]-gg[2]:,}명이 잔류하여 잔류율 {(gg[0]-gg[3])/gg[0]*100:.0f}~{(gg[0]-gg[1])/gg[0]*100:.0f}%로 조직 기능 유지에는 지장이 크지 않을 것으로 판단됨. 다만 단신부임 비중 확대에 따른 정주 효과 약화가 예상됨.</li>
+<li><b>결원 보충 여력</b>: 지역인재 의무채용(30% 이상)과 경력직 채용으로 결원을 메울 수 있으나, 운용역 등 전문직은 지역 내 인력 풀이 얕아 충원에 상당한 시차가 발생할 것으로 보임.</li>
+<li><b>농협 범위 변수</b>: 실이전 인원이 노조 주장대로 460명에 그칠 경우 잔여 인력은 기준 {460-nong[1]:,}명(범위 {460-nong[2]:,}~{460-nong[0]:,}명)으로, 이전 효과 자체가 크게 축소됨.</li></ul></div>
 
-<div class="card"><h2><i>04</i>언론 보도 분석 <span class="sm" style="font-weight:400">— 기사 {n}건, 최종 갱신 {E(N["updated"])}</span></h2>
+<div class="card"><h2><i>04</i>이해관계자 입장 지도</h2><div class="stk">{stake}</div></div>
+
+<div class="card"><h2><i>05</i>언론 보도 분석 <span class="sm" style="font-weight:400">— 기사 {n}건, 최종 갱신 {E(N["updated"])}</span></h2>
 <div class="tone">{tone}</div><div class="cloud">{cloud}</div>
 <h3>기관별 보도량</h3><table><tr><th>기관</th><th class="r">기사</th><th class="r">반발 보도</th><th>상태</th><th>쟁점</th></tr>{inst_news}</table>
 <h3>최근 기사</h3><ul class="l">{lat}</ul></div>
 
-<div class="card"><h2><i>05</i>향후 모니터링 지표</h2><ul class="l">{watch}</ul></div>
-<div class="card"><h2><i>06</i>출처</h2><ul class="l" style="columns:2;font-size:12px">{srcs}</ul>
-<div class="memo">노조·기관 수치는 각 주체의 자체 추산이며, 이탈 추정은 가정을 둔 시나리오로 확정 예측이 아닙니다. 인원은 알리오 2026 임직원 수(임원·정규직·무기계약·기간제 현원 합) 기준입니다.</div></div>
+<div class="card"><h2><i>06</i>향후 모니터링 지표</h2><ul class="l">{watch}</ul></div>
+<div class="card"><h2><i>07</i>출처</h2><ul class="l" style="columns:2;font-size:12px">{srcs}</ul>
+<div class="memo">노조·기관이 제시한 수치는 각 주체의 자체 추산이며, 이탈 및 잔여 인력 추정은 명시된 가정에 따른 시나리오로서 확정 예측이 아님. 인원은 알리오 2026년 임직원 수(임원·정규직·무기계약직·기간제 현원 합계) 기준임.</div></div>
 </main></body></html>'''
     plain=os.environ.get('PLAIN_OUT') or os.path.join(tempfile.gettempdir(),f'jeonbuk_v{ver}_plain.html')
     open(plain,'w',encoding='utf-8').write(doc)
