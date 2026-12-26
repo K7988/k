@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Site & Socio-Cultural Environment Analysis</title>
+<meta name="app-version" content="1.0.0">
+<title>Site & Socio-Cultural Environment Analysis v1.0.0</title>
 <meta name="claude:search" content="지번을 지정하면 주변 반경의 시설, 토지, 인구·사업체 통계, 상가 점포·주요 상권, 서울시 추정매출·유동인구를 불러와 입지환경과 인문사회환경을 장·절 구조의 보고서 양식으로 채우는 분석서 도구. 대상지 개요, 입지환경 4개 절, 인문사회환경 5개 절, 종합 진단과 SWOT으로 구성되며 인쇄해 제출할 수 있다. 부지 분석서, 대상지 분석 보고서, 시장환경분석 양식과 비슷하다.">
 <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" onerror="this.onerror=null;this.href='https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css'">
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
@@ -43,6 +44,8 @@ input,select,textarea,button{font:inherit;font-size:16px;color:inherit;letter-sp
 .keys{display:flex;gap:6px;flex-wrap:wrap}
 .keys i{font-style:normal;font-size:12px;padding:3px 10px;border-radius:99px;background:var(--Wt);color:var(--W)}
 .keys i.on{background:var(--St);color:var(--S)}.keys i.bad{background:var(--Lt);color:var(--L)}
+small.ver{font-size:.55em;font-weight:600;color:var(--mut);letter-spacing:0;margin-left:6px;vertical-align:middle}
+.chbtn{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:4px 0 14px}dialog.wide{max-width:760px}dialog .g2{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:0 16px}dialog .g2 label{margin:12px 0 4px;font-size:13px}dialog .drop{border:2px dashed var(--line);border-radius:12px;padding:16px;text-align:center;margin:12px 0;font-size:14px;color:var(--mut)}dialog .drop.on{border-color:var(--ink);color:var(--ink)}dialog textarea{width:100%;min-height:70px;font-size:13px}dialog .row{display:flex;gap:8px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap}dialog small.auto{display:block;font-weight:400;color:var(--mut);font-size:12px;margin-top:2px}
 dialog{border:1px solid var(--line);border-radius:16px;background:var(--paper);color:var(--ink);max-width:520px;width:calc(100% - 32px);padding:28px;box-shadow:0 20px 60px #0003}
 dialog::backdrop{background:#0006}
 dialog h3{margin:0 0 4px;border:0;padding:0;font-size:20px}
@@ -212,7 +215,7 @@ details.ap summary{cursor:pointer;font-weight:600;min-height:48px;display:flex;a
 <body>
 <div class="bar">
  <div class="in">
-  <span class="brand">Site <i>&amp;</i> Socio-Cultural Analysis</span>
+  <span class="brand">Site <i>&amp;</i> Socio-Cultural Analysis <small class="ver">v1.0.0</small></span>
   <input id="addr" class="fld" placeholder="지번 주소 또는 좌표 (예: 서울특별시 종로구 관철동 1-1)" aria-label="지번 주소 또는 좌표" autocomplete="off">
   <button id="btnGeo" class="btn" type="button">위치 찾기</button>
   <select id="radius" class="fld" aria-label="분석 반경"><option value="300">반경 300m</option><option value="500">반경 500m</option><option value="1000" selected>반경 1km</option><option value="2000">반경 2km</option></select>
@@ -222,6 +225,21 @@ details.ap summary{cursor:pointer;font-weight:600;min-height:48px;display:flex;a
  <div class="in" style="padding-top:0"><div class="pg" id="pg" hidden><div class="pgbar" role="progressbar" aria-label="진행률" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="pgFill"></i></div><b id="pgPct">0%</b><span id="pgTxt"></span></div><div class="st" id="status" role="status" aria-live="polite">지번을 검색하거나 지도를 클릭해 대상지를 정한 뒤 분석을 실행하세요.</div><div class="keys" id="keyState"></div></div>
 </div>
 
+<dialog id="dlgBA" class="wide" aria-labelledby="baT">
+ <h3 id="baT">건축개요 (계획안)</h3>
+ <p class="src">설계안이 있으면 여기 값을 넣으세요. 넣은 값이 Ⅵ장 개발규모와 Ⅶ장 사업성 검토에 바로 반영됩니다. 비운 칸은 용도지역 · 조례 기준 자동 계산값을 씁니다.</p>
+ <div class="drop" id="baDrop">건축개요 파일을 여기에 끌어다 놓거나 <label style="display:inline;margin:0;font-weight:700;text-decoration:underline;cursor:pointer">파일 선택<input type="file" id="baFile" accept=".pdf,.xlsx,.xls,.csv,.txt" hidden></label><br><span style="font-size:12px">PDF(글자가 있는 문서) · 엑셀 · CSV · 텍스트. 스캔 이미지는 읽지 못합니다.</span></div>
+ <label for="baPaste">또는 건축개요 표를 복사해 붙여 넣기</label><textarea id="baPaste" placeholder="예) 대지면적 1,234.5㎡ / 건축면적 740.1㎡ / 연면적 12,345㎡ / 용적률산정용 연면적 9,870㎡ / 규모 지하 4층, 지상 15층 / 주용도 업무시설"></textarea>
+ <div class="row" style="justify-content:flex-start;margin-top:6px"><button type="button" class="btn" id="baParse">붙여 넣은 내용 읽기</button><span class="src" id="baMsg" role="status"></span></div>
+ <div class="g2"><label>주용도<select id="ba_use" class="fld"><option value="">자동 (개발 용도 제안)</option></select></label><label for="ba_site">대지면적 (㎡)<input id="ba_site" class="fld" inputmode="decimal" placeholder="자동"><small class="auto" id="ba_site_a"></small></label><label for="ba_barea">건축면적 (㎡)<input id="ba_barea" class="fld" inputmode="decimal" placeholder="자동"><small class="auto" id="ba_barea_a"></small></label><label for="ba_gfaUp">지상 연면적 · 용적률 산정용 (㎡)<input id="ba_gfaUp" class="fld" inputmode="decimal" placeholder="자동"><small class="auto" id="ba_gfaUp_a"></small></label><label for="ba_gfaDn">지하 연면적 (㎡)<input id="ba_gfaDn" class="fld" inputmode="decimal" placeholder="자동"><small class="auto" id="ba_gfaDn_a"></small></label><label for="ba_fUp">지상 층수<input id="ba_fUp" class="fld" inputmode="decimal" placeholder="자동"><small class="auto" id="ba_fUp_a"></small></label><label for="ba_fDn">지하 층수<input id="ba_fDn" class="fld" inputmode="decimal" placeholder="자동"><small class="auto" id="ba_fDn_a"></small></label><label for="ba_h">최고 높이 (m)<input id="ba_h" class="fld" inputmode="decimal" placeholder="자동"><small class="auto" id="ba_h_a"></small></label><label for="ba_hh">세대 · 실 수<input id="ba_hh" class="fld" inputmode="decimal" placeholder="자동"><small class="auto" id="ba_hh_a"></small></label><label for="ba_park">주차 대수<input id="ba_park" class="fld" inputmode="decimal" placeholder="자동"><small class="auto" id="ba_park_a"></small></label></div>
+ <div class="row"><button type="button" class="btn" id="baClear">모두 비우기</button><button type="button" class="btn pri" id="baClose">적용하고 닫기</button></div>
+</dialog>
+<dialog id="dlgFA" class="wide" aria-labelledby="faT">
+ <h3 id="faT">사업성 주요 가정</h3>
+ <p class="src">비워 둔 칸은 아래 회색 글씨의 자동값(실거래 · 기준 단가)을 씁니다. 값을 넣으면 Ⅶ장 수지 · 민감도 · 판단, 부지 비교, 시사점, 보고서가 함께 바뀝니다. 단가는 만 원/3.3㎡입니다.</p>
+ <div class="g2"><label for="fs_mode">사업 방식<select id="fs_mode" class="fld"><option value="sale">분양형</option><option value="rent">임대형 (보유 후 매각가치)</option></select></label><label for="fs_land">토지비 (만 원/3.3㎡ 대지)<input id="fs_land" class="fld" inputmode="decimal" placeholder="자동"><small class="auto" id="fs_land_a"></small></label><label for="fs_cost">직접공사비 (만 원/3.3㎡ 연면적)<input id="fs_cost" class="fld" inputmode="decimal" placeholder="자동"><small class="auto" id="fs_cost_a"></small></label><label for="fs_indir">간접공사비 (만 원/3.3㎡ 연면적)<input id="fs_indir" class="fld" inputmode="decimal" placeholder="자동"><small class="auto" id="fs_indir_a"></small></label><label for="fs_price">분양가 (만 원/3.3㎡ 연면적)<input id="fs_price" class="fld" inputmode="decimal" placeholder="자동"><small class="auto" id="fs_price_a"></small></label><label for="fs_sale">분양률 (%)<input id="fs_sale" class="fld" inputmode="decimal" placeholder="자동"><small class="auto" id="fs_sale_a"></small></label><label for="fs_sga">판매관리비 (매출 대비 %)<input id="fs_sga" class="fld" inputmode="decimal" placeholder="자동"><small class="auto" id="fs_sga_a"></small></label><label for="fs_rent">임대료 (원/㎡·월)<input id="fs_rent" class="fld" inputmode="decimal" placeholder="자동"><small class="auto" id="fs_rent_a"></small></label><label for="fs_cap">매각 환원율 (%)<input id="fs_cap" class="fld" inputmode="decimal" placeholder="자동"><small class="auto" id="fs_cap_a"></small></label><label for="fs_rate">PF 금리 (%)<input id="fs_rate" class="fld" inputmode="decimal" placeholder="자동"><small class="auto" id="fs_rate_a"></small></label><label for="fs_term">사업 기간 (년)<input id="fs_term" class="fld" inputmode="decimal" placeholder="자동"><small class="auto" id="fs_term_a"></small></label></div>
+ <div class="row"><button type="button" class="btn" id="faClear">모두 자동값으로</button><button type="button" class="btn pri" id="faClose">적용하고 닫기</button></div>
+</dialog>
 <dialog id="dlgKeys">
  <h3>인증키</h3>
  <p class="src" id="cfgNote"></p>
@@ -238,7 +256,7 @@ details.ap summary{cursor:pointer;font-weight:600;min-height:48px;display:flex;a
 <main class="paper">
  <header class="cover">
   <p class="kind">Site Analysis Report</p>
-  <h1>Site &amp; Socio-Cultural Environment Analysis</h1>
+  <h1>Site &amp; Socio-Cultural Environment Analysis <small class="ver">v1.0.0</small></h1>
   <p class="sub0">물리적 입지 여건과 사람·문화·제도의 맥락을 한 지번 기준으로 함께 읽습니다.</p>
   <div class="meta">
    <div><span>대상지</span><b id="cv_addr">미지정</b></div>
@@ -308,10 +326,12 @@ details.ap summary{cursor:pointer;font-weight:600;min-height:48px;display:flex;a
 
  <h2 id="chP" class="P"><span class="no">Ⅵ</span>법규·개발규모</h2>
  <p class="lead">도시계획(국토계획법·도시개발 관련 법)부터 건축법, 주차장법, 건축행위를 제한하는 개별 법률, 지방 조례까지 대상지에 걸리는 법규를 정리하고 지을 수 있는 규모를 개략 산정합니다. 토지이용계획·건축물대장·입력값에 따른 1차 검토이므로 최종 판단은 관계 법령·조례와 인허가 협의로 확인해야 합니다.</p>
+ <div class="tools noprint chbtn"><button type="button" class="btn" id="btnBA">건축개요 입력 · 파일 불러오기</button><span class="src" id="baState"></span></div>
  <div class="P"><div class="card" id="sum_P"><p class="ph">분석 실행 후 법규 검토 요약이 표시됩니다.</p></div><div id="secs_P"></div></div>
 
  <h2 id="chF" class="F"><span class="no">Ⅶ</span>사업성 검토</h2>
  <p class="lead">Ⅵ장의 개략 개발규모와 Ⅴ장의 실거래 단가로 분양형 또는 임대형 개략 사업수지를 계산합니다. 토지비 · 공사비 · 분양가 · 금융 조건은 모두 고칠 수 있는 가정이며, 투자 판단 전에는 설계 · 시공 견적과 감정평가로 확인해야 합니다.</p>
+ <div class="tools noprint chbtn"><button type="button" class="btn" id="btnFA">주요 가정 입력 (토지비 · 공사비 · 분양가 등)</button><span class="src" id="faState"></span></div>
  <div class="F"><div class="card" id="sum_F"><p class="ph">분석 실행 후 사업성 핵심 지표가 표시됩니다.</p></div><div id="secs_F"></div></div>
  <h2 id="ch4"><span class="no">Ⅷ</span>종합 분석</h2>
  <div id="kpis"></div>
@@ -353,7 +373,7 @@ details.ap summary{cursor:pointer;font-weight:600;min-height:48px;display:flex;a
 {
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const KEY='lsa-v2',CFG=window.APP_CONFIG||{};
+const KEY='lsa-v2',CFG=window.APP_CONFIG||{},APP_VER=document.querySelector('meta[name=app-version]')?.content||'';
 const vwKey=()=>($('vwkey').value.trim()||CFG.vworldKey||'').trim();
 const nvKey=()=>($('nvkey').value.trim()||CFG.naverKeyId||'').trim();
 const sgKey=()=>($('sgkey').value.trim()||CFG.sgisKey||'').trim();
@@ -396,18 +416,25 @@ const region=()=>{const a=(S.land?.addr||S.addrText||$('addr').value||'')+'',p=S
 const histGuess=c=>c&&((c.lat-37.5735)/0.021)**2+((c.lng-126.9855)/0.027)**2<=1;
 const useNames=()=>(S.land?.uses||[]).map(u=>(u.n||'')+(u.c?`(${u.c})`:''));
 const hasUse=re=>(S.land?.uses||[]).filter(u=>re.test(u.n||''));
+const flr=o=>o.nA===o.nB?String(o.nA):`${o.nA}~${o.nB}`;
 function pvCalc(r){const zk=zoneKey($('f_zone').value),zt=zk?ZT[zk]:null,rg=region(),A=num('f_area')||0;if(!S.histUser)$('pv_hist').checked=!!(rg.seoul&&histGuess(S.pt));const hist=$('pv_hist').checked;
  const ord=rg.seoul&&zt&&zt[3]!=null?{bcr:zt[3],far:hist&&zt[5]?zt[5]:zt[4],src:hist&&zt[5]?'서울시 도시계획조례(역사도심)':'서울시 도시계획조례'}:null;
  const bcr=num('pv_bcr')??ord?.bcr??zt?.[0]??null,far0=num('pv_far')??ord?.far??zt?.[2]??null,bonus=num('pv_bonus')||0,far=far0!=null?far0+bonus:null;
  if(!S.pvUser){const ur=r?useRec(r):[];const k=ur[0]&&USE2PV[ur[0].name];if(k&&$('pv_use').value!==k)$('pv_use').value=k}
- const uk=$('pv_use').value||'work',U=PVU[uk],fh=num('pv_fh')||U.fh;
+ const uk=$('ba_use')?.value||$('pv_use').value||'work',U=PVU[uk],fh=num('pv_fh')||U.fh;
  const o={zk,zt,rg,A,bcr,far,far0,bonus,ord,uk,U,fh,src:num('pv_far')!=null?'직접 입력':ord?ord.src:zt?'국토계획법 시행령 상한(조례 확인 필요)':'—'};
- if(!A||!bcr||!far)return o;
+ if((!A||!bcr||!far)&&!(num('ba_gfaUp')&&(num('ba_site')||A)))return o;if(!bcr||!far){o.foot=o.gfa=0}else{
  o.foot=A*bcr/100;o.gfa=A*far/100;o.nA=Math.max(1,Math.ceil(o.gfa/o.foot-1e-9));o.footB=o.foot*.55;o.nB=Math.max(1,Math.ceil(o.gfa/o.footB-1e-9));
- o.hA=o.nA*fh+1;o.hB=o.nB*fh+1;
+ o.hA=o.nA*fh+1;o.hB=o.nB*fh+1;}
+ const P_=k=>num('ba_'+k);o.plan=BAF.slice(1).some(k=>$(k)&&$(k).value.trim()!=='');
+ if(o.plan){const A2=P_('site')||A;o.A=A2;if(P_('barea'))o.foot=P_('barea');if(P_('gfaUp'))o.gfa=P_('gfaUp');if(o.foot&&o.gfa){o.bcr=Math.round(o.foot/A2*1000)/10;o.far=Math.round(o.gfa/A2*1000)/10}
+  if(P_('fUp'))o.nA=o.nB=P_('fUp');else if(o.foot&&o.gfa)o.nA=o.nB=Math.max(1,Math.ceil(o.gfa/o.foot-1e-9));if(!o.foot&&o.gfa&&o.nA)o.foot=o.gfa/o.nA;o.footB=o.foot;o.hA=o.hB=P_('h')||(o.nA*fh+1);o.src='건축개요 입력';o.planSrc=S.baSrc||'직접 입력'}
+ if(!o.gfa)return o;
  if(uk==='house'){const unit=112,ex=84;o.hh=Math.floor(o.gfa/unit);const per={sp:75,mt:85,si:110}[rg.lv];o.park=Math.ceil(Math.max(o.hh,o.hh*ex/per));o.parkNote=`세대수 약 ${fmt(o.hh)}세대(평균 전용 84㎡, 공급 112㎡ 가정) · 세대당 1대 이상, 전용 ${per}㎡당 1대 중 큰 값`}
  else{o.park=Math.ceil(o.gfa/U.pk);o.parkNote=`${U.n} 시설면적 ${U.pk}㎡당 1대 (법정 최소${rg.seoul?', 서울시 주차장 조례로 강화될 수 있음':''})`}
- const ug=A*.85,need=o.park*35+o.gfa*.05;o.ugN=Math.max(1,Math.ceil(need/ug));o.ugA=o.ugN*ug;o.tot=o.gfa+o.ugA;
+ const ug=(o.A||A)*.85,need=o.park*35+o.gfa*.05;o.ugN=Math.max(1,Math.ceil(need/ug));o.ugA=o.ugN*ug;
+ if(o.plan){if(P_('hh'))o.hh=P_('hh');if(P_('park')){o.park=P_('park');o.parkNote='건축개요 입력값'}if(P_('fDn'))o.ugN=P_('fDn');if(P_('gfaDn'))o.ugA=P_('gfaDn');else if(P_('fDn'))o.ugA=o.ugN*ug}
+ o.tot=o.gfa+o.ugA;
  const fl=(n,h)=>({multi:n>=16||(U.pub&&o.tot>=5000),high:n>=30||h>=120,super:n>=50||h>=200,cityPermit:rg.lv!=='si'&&(n>=21||o.tot>=100000)});o.flags=fl(o.nA,o.hA);o.flagsB=fl(o.nB,o.hB);
  return o}
 function bldParse(pnu){if(!pnu||pnu.length<19)return null;return{sigunguCd:pnu.slice(0,5),bjdongCd:pnu.slice(5,10),platGbCd:pnu[10]==='2'?'1':'0',bun:pnu.slice(11,15),ji:pnu.slice(15,19)}}
@@ -464,30 +491,31 @@ function lawRows(r){const l=S.land,o=pvCalc(r),zone=$('f_zone').value||'',zk=o.z
  return rows}
 const LST={해당:'hi',불리:'bad',초고층:'bad',고층:'hi',다중이용:'hi',검토:'mid','확인 필요':'mid',충족:'ok',일반:'ok','해당 없음':'no','해당 없음 예상':'no'};
 /* ---------- 사업성 검토 ---------- */
-const FSF=[['fs_mode','사업 방식',''],['fs_land','토지비 (만 원/3.3㎡ 대지)','자동'],['fs_cost','공사비 (만 원/3.3㎡ 연면적)','자동'],['fs_price','분양가 (만 원/3.3㎡)','자동'],['fs_sale','분양률 (%)','95'],['fs_rent','임대료 (원/㎡·월, 임대면적)','자동'],['fs_cap','매각 환원율 (%)','5.0'],['fs_rate','PF 금리 (%)','7.0'],['fs_term','사업 기간 (년)','3']];
+const FSF=['fs_mode','fs_land','fs_cost','fs_indir','fs_price','fs_sale','fs_sga','fs_rent','fs_cap','fs_rate','fs_term'].map(x=>[x]);const BAF=['ba_use','ba_site','ba_barea','ba_gfaUp','ba_gfaDn','ba_fUp','ba_fDn','ba_h','ba_hh','ba_park'];
 const FS_COST={house:950,work:1050,retail:980,nbhd:850,hotel:1150,culture:1150,edu:900,med:1150};
 const FS_EFF={house:.75,work:.6,retail:.55,nbhd:.65,hotel:.6,culture:.55,edu:.6,med:.6};
 function fsCalc(r){const o=pvCalc(r);if(!o.gfa)return{o,err:'Ⅵ장 개략 개발규모(대지면적 · 용도지역)가 있어야 계산합니다.'};const X=mktData()||{},uk=o.uk,mode=$('fs_mode').value||'sale',A=o.A,gfaP=o.gfa/PY,totP=o.tot/PY,src={};
  const L=X.nrgL,lm=L?.zone?.n>=3?[L.zone.m,`같은 용도지역 대지 실거래 중위 ${L.zone.n}건`]:L?.loc?.n>=3?[L.loc.m,`${S.mkt?.umd||'동'} 대지 실거래 중위`]:L?.all?.m?[L.all.m,`${S.mkt?.sgg||'시군구'} 대지 실거래 중위`]:null;
- const pub=num('f_price');let land=num('fs_land');if(land!=null)src.land='직접 입력';else if(lm){land=lm[0]*PY;src.land=lm[1]}else if(pub){land=pub*PY/1e4*1.8;src.land='공시지가 × 1.8 (시세 반영률 가정)'}
- let cost=num('fs_cost');src.cost=cost!=null?'직접 입력':'용도별 표준 공사비 가정 (지하 포함 총 연면적 기준)';if(cost==null)cost=FS_COST[uk]||1000;
- const eff=FS_EFF[uk]||.6;let price=num('fs_price');
- if(price!=null)src.price='직접 입력';else if(uk==='house'&&X.apt?.all?.m){price=X.apt.all.m*PY*eff;src.price=`아파트 전용 단가 중위 × 전용률 ${eff*100}% (공급면적 환산)`}else if(uk!=='house'&&X.nrg?.all?.m){price=X.nrg.all.m*PY*1.1;src.price='상업업무용 건물 연면적 단가 중위 × 1.1 (신축 가정)'}else if(uk==='house'&&X.offi?.all?.m){price=X.offi.all.m*PY*eff;src.price='오피스텔 전용 단가 × 전용률'}
+ const pub=num('f_price'),auto={};if(lm)auto.land=[lm[0]*PY,lm[1]];else if(pub)auto.land=[pub*PY/1e4*1.8,'공시지가 × 1.8 (시세 반영률 가정)'];let land=num('fs_land');if(land!=null)src.land='직접 입력';else if(auto.land){[land,src.land]=auto.land}
+ auto.cost=[FS_COST[uk]||1000,'용도별 표준 공사비 가정 (지하 포함 총 연면적 기준)'];let cost=num('fs_cost');src.cost=cost!=null?'직접 입력':auto.cost[1];if(cost==null)cost=auto.cost[0];
+ const eff=FS_EFF[uk]||.6;if(uk==='house'&&X.apt?.all?.m)auto.price=[X.apt.all.m*PY*eff,`아파트 전용 단가 중위 × 전용률 ${eff*100}% (공급면적 환산)`];else if(uk!=='house'&&X.nrg?.all?.m)auto.price=[X.nrg.all.m*PY*1.1,'상업업무용 건물 연면적 단가 중위 × 1.1 (신축 가정)'];else if(uk==='house'&&X.offi?.all?.m)auto.price=[X.offi.all.m*PY*eff,'오피스텔 전용 단가 × 전용률'];
+ let price=num('fs_price');if(price!=null)src.price='직접 입력';else if(auto.price){[price,src.price]=auto.price}
  const sale=(num('fs_sale')??95)/100,cap=(num('fs_cap')??5)/100,rate=(num('fs_rate')??7)/100,term=num('fs_term')??3;
- let rent=num('fs_rent');src.rent=rent!=null?'직접 입력':'';if(rent==null){const t=uk==='work'?num('mk_ofR'):num('mk_stR');if(t){rent=t;src.rent='Ⅴ장 임대료 입력값'}}
+ {const t=uk==='work'?num('mk_ofR'):num('mk_stR');if(t)auto.rent=[t,'Ⅴ장 임대료 입력값']}let rent=num('fs_rent');src.rent=rent!=null?'직접 입력':'';if(rent==null&&auto.rent){[rent,src.rent]=auto.rent}
+ const indir=num('fs_indir')??65,sgaR=(num('fs_sga')??(uk==='house'?3.5:6.5))/100;auto.indir=[65,'설계 35 · 감리 25 · 인입 5'];auto.sga=[uk==='house'?3.5:6.5,'광고 · 분양대행 · 기타'];auto.sale=[95,''];auto.cap=[5,''];auto.rate=[7,''];auto.term=[3,''];
  const vac=(uk==='work'?num('mk_ofV'):num('mk_stV'))??(uk==='work'?8:10);
- const f={o,mode,uk,A,gfaP,totP,land,cost,price,sale,cap,rate,term,rent,vac,eff,src};
- const need=[];if(land==null)need.push('토지비');if(mode==='sale'&&price==null)need.push('분양가');if(mode==='rent'&&rent==null)need.push('임대료');if(need.length)return{...f,err:need.join(' · ')+' 값이 없어 계산할 수 없습니다. F1에 입력하세요.'};
+ const f={o,mode,uk,A,gfaP,totP,land,cost,price,sale,cap,rate,term,rent,vac,eff,src,indir,sgaR,auto};
+ const need=[];if(land==null)need.push('토지비');if(mode==='sale'&&price==null)need.push('분양가');if(mode==='rent'&&rent==null)need.push('임대료');if(need.length)return{...f,err:need.join(' · ')+' 값이 없어 계산할 수 없습니다. [주요 가정 입력]에서 넣으세요.'};
  return{...f,...fsRun(f,1,1)}}
 const CORP_T=[[2e4,10],[2e6,20],[3e7,22],[Infinity,25]];/* 법인세 과세표준 구간(만 원)·세율, 지방소득세 10% 별도 */
 const corpTax=x=>{if(x<=0)return 0;let t=0,prev=0;for(const[b,r]of CORP_T){const top=Math.min(x,b);if(top>prev)t+=(top-prev)*r/100;prev=b;if(x<=b)break}return t*1.1};
 function irrM(cf){const npv=r=>cf.reduce((a,v,i)=>a+v/Math.pow(1+r,i),0);let lo=-.9,hi=1;if(!(npv(lo)*npv(hi)<0))return null;for(let k=0;k<90;k++){const m=(lo+hi)/2;npv(lo)*npv(m)<=0?hi=m:lo=m}return(Math.pow(1+(lo+hi)/2,12)-1)*100}
 function fsRun(f,pk=1,ck=1){const sale=f.mode==='sale',house=f.uk==='house',hh=f.o.hh||0,T=Math.max(6,Math.round(f.term*12)),gfa=f.o.gfa;
- const landC=f.A/PY*f.land,landTax=landC*.046,landEtc=landC*.013,build=f.totP*f.cost*ck,indir=f.totP*65,svc=build*.01;
+ const landC=f.A/PY*f.land,landTax=landC*.046,landEtc=landC*.013,build=f.totP*f.cost*ck,indir=f.totP*(f.indir??65),svc=build*.01;
  let gross=0,vat=0,rev,noi=null;
  if(sale){gross=f.gfaP*f.price*pk*f.sale;vat=house?0:Math.max(0,gross-landC*f.sale)/11;rev=gross-vat}
  else{const ra=gfa*f.eff;noi=ra*f.rent*pk*12*(1-f.vac/100)*(1-.15)/1e4;rev=noi/f.cap}
- const sga=sale?rev*(house?.035:.065):rev*.01;
+ const sga=sale?rev*(f.sgaR??(house?.035:.065)):rev*.01;
  const mr=f.o.rg?.seoul||/^(11|28|41)/.test(S.land?.pnu||'')?4:/^(26|27|29|30|31)/.test(S.land?.pnu||'')?2:0;
  const bldTax=(build+indir)*.0316,bond=(build+indir)*.001,prop=landC*.7*.7*.004*f.term,school=sale&&house&&hh>=100?rev*.008:0,metro=house&&hh>=20&&mr?215*mr/100*gfa:0,statT=bldTax+bond+prop+school+metro;
  const vatNon=house?build*.1:0,etc=(sale?rev:0)*.013+1000*T,noInt=sale&&house?gross*.6*.045*f.term*.4:0;
@@ -499,14 +527,14 @@ function fsRun(f,pk=1,ck=1){const sale=f.mode==='sale',house=f.uk==='house',hh=f
  const other=svc+sga+statT+vatNon+etc+noInt;for(let t=0;t<=T;t++)cf[t]-=other/(T+1);
  if(sale){cf[P]+=rev*.1;for(let k=0;k<C;k++)cf[P+k]+=rev*.6/C;cf[T]+=rev*.3}else cf[T]+=rev;
  const tgt=.10,rest=m=>m*1.059+build+indir+svc+sga+statT-prop+m*.7*.7*.004*f.term+vatNon+etc+noInt+(m*.6+(build+indir)*.5)*f.rate*f.term+(m*.6+(build+indir)*.7)*.025;let lo=0,hi=rev;for(let k=0;k<40;k++){const m=(lo+hi)/2;rev-rest(m)>=rev*tgt?lo=m:hi=m}
- return{landC,landTax,landEtc,build,indir,svc,sga,bldTax,bond,prop,school,metro,statT,vatNon,etc,noInt,fin,fee,tc:cost,gross,vat,rev,noi,prof,ctax,post,irr:irrM(cf),mr,mOnRev:rev?prof/rev*100:null,mOnCost:cost?prof/cost*100:null,landMax:lo>0?lo/(f.A/PY):null}}
+ return{landC,landTax,landEtc,build,indirC:indir,svc,sga,bldTax,bond,prop,school,metro,statT,vatNon,etc,noInt,fin,fee,tc:cost,gross,vat,rev,noi,prof,ctax,post,irr:irrM(cf),mr,mOnRev:rev?prof/rev*100:null,mOnCost:cost?prof/cost*100:null,landMax:lo>0?lo/(f.A/PY):null}}
 const eok=v=>v==null||!isFinite(v)?'—':(Math.abs(v)>=1e4?fmt(v/1e4,1)+'억':fmt(Math.round(v))+'만')+' 원';
 const fsGrade=m=>m==null?['—','']:m>=15?['양호','g']:m>=8?['보통','y']:['불리','r'];
 function fsSec(k,r){const f=fsCalc(r);if(f.err)return `<p class="ph">${esc(f.err)}</p>`;const o=f.o;
- if(k==='F1')return kv([['계획 용도 · 규모',`${o.U.n} · 지상 ${fmt(Math.round(o.gfa))}㎡ (${fmt(f.gfaP,0)}평) · 지하 포함 ${fmt(Math.round(o.tot))}㎡ · ${o.nA}~${o.nB}층`],['사업 방식',f.mode==='sale'?`분양형 · 분양률 ${fmt(f.sale*100)}%`:`임대형 · 임대면적 비율 ${fmt(f.eff*100)}% · 공실률 ${fmt(f.vac,1)}% · 운영비 15% · 환원율 ${fmt(f.cap*100,1)}%`],['토지비 단가',`${fmt(Math.round(f.land))} 만 원/3.3㎡ — ${f.src.land}`],['공사비 단가',`${fmt(Math.round(f.cost))} 만 원/3.3㎡ — ${f.src.cost}`],
-  f.mode==='sale'?['분양가',`${fmt(Math.round(f.price))} 만 원/3.3㎡ (연면적 기준) — ${f.src.price}`]:['임대료',`${fmt(Math.round(f.rent))} 원/㎡·월 — ${f.src.rent||'직접 입력'}`],['금융 · 기간',`PF 금리 ${fmt(f.rate*100,1)}% · 사업 기간 ${f.term}년 · 토지비 60% · 공사비 50% 차입 가정`],['비용 구성 (사업성분석 양식 기준)','토지 취득세 4.6% · 중개 · 법무 1.3% · 간접공사비(설계 · 감리 · 인입) 65만 원/3.3㎡ · 용역 공사비의 1% · 판매관리비 매출의 '+(f.uk==='house'?'3.5%':'6.5%')+' · 보존등기 3.16% · 채권 · 재산세 · 학교용지(공동주택 100세대 이상 0.8%) · 광역교통(대도시권 공동주택) · 부가세 불공제(면세 주택 공사비 10%) · 신탁 · 예비비 등 1.3% · 운영비 월 1,000만 원 · PF 수수료 2.5% · 법인세(지방소득세 포함)']])+
+ if(k==='F1')return kv([['계획 용도 · 규모',`${o.U.n} · 지상 ${fmt(Math.round(o.gfa))}㎡ (${fmt(f.gfaP,0)}평) · 지하 포함 ${fmt(Math.round(o.tot))}㎡ · ${flr(o)}층`],['사업 방식',f.mode==='sale'?`분양형 · 분양률 ${fmt(f.sale*100)}%`:`임대형 · 임대면적 비율 ${fmt(f.eff*100)}% · 공실률 ${fmt(f.vac,1)}% · 운영비 15% · 환원율 ${fmt(f.cap*100,1)}%`],['토지비 단가',`${fmt(Math.round(f.land))} 만 원/3.3㎡ — ${f.src.land}`],['공사비 단가',`${fmt(Math.round(f.cost))} 만 원/3.3㎡ — ${f.src.cost}`],
+  f.mode==='sale'?['분양가',`${fmt(Math.round(f.price))} 만 원/3.3㎡ (연면적 기준) — ${f.src.price}`]:['임대료',`${fmt(Math.round(f.rent))} 원/㎡·월 — ${f.src.rent||'직접 입력'}`],['금융 · 기간',`PF 금리 ${fmt(f.rate*100,1)}% · 사업 기간 ${f.term}년 · 토지비 60% · 공사비 50% 차입 가정`],['비용 구성 (사업성분석 양식 기준)','토지 취득세 4.6% · 중개 · 법무 1.3% · 간접공사비(설계 · 감리 · 인입) '+fmt(f.indir)+'만 원/3.3㎡ · 용역 공사비의 1% · 판매관리비 매출의 '+fmt(f.sgaR*100,1)+'% · 보존등기 3.16% · 채권 · 재산세 · 학교용지(공동주택 100세대 이상 0.8%) · 광역교통(대도시권 공동주택) · 부가세 불공제(면세 주택 공사비 10%) · 신탁 · 예비비 등 1.3% · 운영비 월 1,000만 원 · PF 수수료 2.5% · 법인세(지방소득세 포함)']])+
   `<p class="src">단가 자동값은 Ⅴ장 실거래 중위값에서 가져옵니다. 실거래가 없으면 칸에 직접 넣어야 계산됩니다.</p>`;
- if(k==='F2'){const rows=[['토지비',f.landC],['취득세 · 중개 · 법무',f.landTax+f.landEtc],['직접공사비',f.build],['간접공사비 (설계 · 감리 · 인입)',f.indir],['용역비',f.svc],['판매관리비',f.sga],['법정 세금 · 부담금',f.statT],...(f.vatNon?[['부가세 불공제',f.vatNon]]:[]),['기타 (신탁 · 운영 · 예비)',f.etc],...(f.noInt?[['중도금 무이자',f.noInt]]:[]),['금융비 (이자 · 수수료)',f.fin+f.fee]];const[gn,gc]=fsGrade(f.mOnRev);
+ if(k==='F2'){const rows=[['토지비',f.landC],['취득세 · 중개 · 법무',f.landTax+f.landEtc],['직접공사비',f.build],['간접공사비 (설계 · 감리 · 인입)',f.indirC],['용역비',f.svc],['판매관리비',f.sga],['법정 세금 · 부담금',f.statT],...(f.vatNon?[['부가세 불공제',f.vatNon]]:[]),['기타 (신탁 · 운영 · 예비)',f.etc],...(f.noInt?[['중도금 무이자',f.noInt]]:[]),['금융비 (이자 · 수수료)',f.fin+f.fee]];const[gn,gc]=fsGrade(f.mOnRev);
   return `<div class="tscroll"><table><thead><tr><th>구분</th><th class="n">금액</th><th class="n">비중</th></tr></thead><tbody><tr><td><b>${f.mode==='sale'?'분양 수입':'매각가치 (NOI ÷ 환원율)'}</b></td><td class="n"><b>${eok(f.rev)}</b></td><td class="n">100%</td></tr>${rows.map(([a,v])=>`<tr><td>${a}</td><td class="n">${eok(v)}</td><td class="n">${fmt(v/f.rev*100,1)}%</td></tr>`).join('')}<tr><td><b>총사업비</b></td><td class="n"><b>${eok(f.tc)}</b></td><td class="n">${fmt(f.tc/f.rev*100,1)}%</td></tr><tr><td><b>세전 이익</b></td><td class="n"><b style="${gc==='r'?'color:#b3261e':''}">${eok(f.prof)}</b></td><td class="n"><b>${fmt(f.mOnRev,1)}%</b></td></tr><tr><td>법인세 · 지방소득세</td><td class="n">${eok(f.ctax)}</td><td class="n">${fmt(f.ctax/f.rev*100,1)}%</td></tr><tr><td><b>세후 이익</b></td><td class="n"><b>${eok(f.post)}</b></td><td class="n">${fmt(f.post/f.rev*100,1)}%</td></tr></tbody></table></div><p class="src">${f.mode==='sale'?`분양 수입은 부가세 제외 공급가액입니다${f.vat?` (부가세 ${eok(f.vat)} 제외, 건물분 과세)`:' (국민주택규모 주택 면세 가정)'}`:''} · 법정 세금 · 부담금 내역: 보존등기 ${eok(f.bldTax)} · 채권 ${eok(f.bond)} · 재산세 ${eok(f.prop)} · 학교용지 ${eok(f.school)} · 광역교통 ${eok(f.metro)} · 사업 IRR(무차입) ${f.irr==null?'—':fmt(f.irr,1)+'%'}</p>`+
    `<div class="charts pv">${fig('총사업비 구성',hbar1(rows.map(([a,v])=>[a,v/1e4]),v=>fmt(v,1)+'억','#a45a0a',520))}${fig('수입 · 비용 · 이익 (억 원)',hbar1([[f.mode==='sale'?'분양 수입':'매각가치',f.rev/1e4],['총사업비',f.tc/1e4],['세전 이익',Math.max(0,f.prof/1e4)]],v=>fmt(v,1)+'억','#4b5866',520))}</div>`+
    (f.noi!=null?`<p class="src">연 순운영수익(NOI) ${eok(f.noi)} · 매각가치는 NOI를 환원율로 나눈 값입니다.</p>`:'')}
@@ -514,18 +542,51 @@ function fsSec(k,r){const f=fsCalc(r);if(f.err)return `<p class="ph">${esc(f.err
   return `<div class="tscroll"><table class="sens"><thead><tr><th>${lab} → / 공사비 ↓</th>${ps.map(p=>`<th class="n">${p===1?'기준':(p>1?'+':'')+Math.round((p-1)*100)+'%'}</th>`).join('')}</tr></thead><tbody>${cs.map(c=>`<tr><th>${c===1?'기준':(c>1?'+':'')+Math.round((c-1)*100)+'%'}</th>${ps.map(p=>{const x=fsRun(f,p,c),g=fsGrade(x.mOnRev)[1];return `<td class="n ${g}${p===1&&c===1?' c':''}">${fmt(x.mOnRev,1)}%</td>`}).join('')}</tr>`).join('')}</tbody></table></div>
    <p class="src">값은 매출 대비 사업이익률. 초록 15% 이상 · 노랑 8~15% · 빨강 8% 미만. 테두리가 기준안입니다.</p>`+
    kv([['금리 +2%p',`${fmt(fsRun({...f,rate:f.rate+.02}).mOnRev,1)}%`],['사업 기간 +1년',`${fmt(fsRun({...f,term:f.term+1}).mOnRev,1)}%`],[f.mode==='sale'?'분양률 80%':'환원율 +0.5%p',`${fmt(fsRun(f.mode==='sale'?{...f,sale:.8}:{...f,cap:f.cap+.005}).mOnRev,1)}%`]])}
- if(k==='F4'){const[gn]=fsGrade(f.mOnRev),lm=f.landMax*1;return kv([['판정',`${gn} — 매출 대비 이익률 ${fmt(f.mOnRev,1)}%, 총사업비 대비 ${fmt(f.mOnCost,1)}%`],['감당 가능한 토지비',lm?`이익률 10%를 지키는 토지비 상한 ${fmt(Math.round(lm))} 만 원/3.3㎡ (가정 단가 ${fmt(Math.round(f.land))}의 ${fmt(lm/f.land*100)}%)`:'이익률 10%를 확보할 수 없음'],['손익분기 '+(f.mode==='sale'?'분양가':'임대료'),(()=>{let lo=.3,hi=3;for(let i=0;i<40;i++){const m=(lo+hi)/2;fsRun(f,m,1).prof>=0?hi=m:lo=m}return f.mode==='sale'?`${fmt(Math.round(f.price*hi))} 만 원/3.3㎡ (기준 대비 ${fmt((hi-1)*100,1)}%)`:`${fmt(Math.round(f.rent*hi))} 원/㎡·월 (기준 대비 ${fmt((hi-1)*100,1)}%)`})()],['수익성',`세후 이익 ${eok(f.post)} · 사업 IRR(무차입) ${f.irr==null?'—':fmt(f.irr,1)+'%'}`],['다음 단계','설계사무소 기획설계로 면적 확정 → 시공사 개략 견적 → 감정평가 · 분양가 조사 → PF 주선기관 조건 확인']])+`<div class="tools noprint" style="margin:10px 0"><button type="button" class="btn" id="fsOpen">상세 사업성분석 양식으로 열기</button> <button type="button" class="linkbtn" id="fsJson">양식용 JSON 복사</button></div><p class="src">개략 수지는 사업 초기 판단용입니다. 상품별 면적표 · 분양 일정 · 월별 PF 트렌치 · 브릿지론 · 세후 IRR은 상세 양식(Feasibility-Study.html, 같은 폴더)에서 이어서 검토합니다. 기부채납 · 공공기여, 일조 · 높이 제한에 따른 면적 감소는 반영하지 않았습니다.</p>`}
+ if(k==='F4'){const[gn]=fsGrade(f.mOnRev),lm=f.landMax*1;return kv([['판정',`${gn} — 매출 대비 이익률 ${fmt(f.mOnRev,1)}%, 총사업비 대비 ${fmt(f.mOnCost,1)}%`],['감당 가능한 토지비',lm?`이익률 10%를 지키는 토지비 상한 ${fmt(Math.round(lm))} 만 원/3.3㎡ (가정 단가 ${fmt(Math.round(f.land))}의 ${fmt(lm/f.land*100)}%)`:'이익률 10%를 확보할 수 없음'],['손익분기 '+(f.mode==='sale'?'분양가':'임대료'),(()=>{let lo=.3,hi=3;for(let i=0;i<40;i++){const m=(lo+hi)/2;fsRun(f,m,1).prof>=0?hi=m:lo=m}return f.mode==='sale'?`${fmt(Math.round(f.price*hi))} 만 원/3.3㎡ (기준 대비 ${fmt((hi-1)*100,1)}%)`:`${fmt(Math.round(f.rent*hi))} 원/㎡·월 (기준 대비 ${fmt((hi-1)*100,1)}%)`})()],['수익성',`세후 이익 ${eok(f.post)} · 사업 IRR(무차입) ${f.irr==null?'—':fmt(f.irr,1)+'%'}`],['다음 단계','설계사무소 기획설계로 면적 확정 → 시공사 개략 견적 → 감정평가 · 분양가 조사 → PF 주선기관 조건 확인']])+`<p class="src">개략 수지는 사업 초기 판단용입니다. 분양 일정 · PF 트렌치별 월 이자 · 기부채납 · 공공기여, 일조 · 높이 제한에 따른 면적 감소는 반영하지 않았습니다. 가정은 [주요 가정 입력]에서 고칠 수 있습니다.</p>`}
  return ''}
-function fsExport(r){const f=fsCalc(r);if(f.err)return null;const o=f.o,pnu=S.land?.pnu||'',reg=/^(11|28|41)/.test(pnu)||o.rg?.seoul?'cap':/^(26|27|29|30|31)/.test(pnu)?'big':'etc';
- const GMAP={work:'of',retail:'nb',nbhd:'nb',hotel:'ht',culture:'cu',edu:'et',med:'et'},park=o.ugA,d=new Date();
- let prods;if(o.uk==='house'){const n=Math.max(1,o.hh||Math.floor(o.gfa/112));prods=[{grp:'apt',kind:'sale',name:'공동주택 84',fl:'',units:n,excl:84,com:28,oth:6,park:Math.round(park/n*100)/100,basis:'공급',lo:0,hi:0,price:Math.round(f.price||0),cost:Math.round(f.cost),area:null}]}
- else{const ex=Math.round(o.gfa*f.eff*100)/100,cm=Math.round((o.gfa-ex)*100)/100;prods=[{grp:GMAP[o.uk]||'et',kind:'sale',name:o.U.n,fl:`지상 1~${o.nA}층`,units:1,excl:ex,com:cm,oth:0,park:Math.round(park*100)/100,basis:'계약',lo:0,hi:0,price:Math.round((f.price||0)*o.gfa/(o.gfa+park)),cost:Math.round(f.cost),area:null}]}
- return{ov:{name:(S.addrText||'대상지')+' 개발사업',use:o.U.n,addr:S.addrText||'',zone:o.zk||'',district:hasUse(/지구단위|정비|재개발|재건축/).map(u=>u.n).join(', '),region:reg,struct:'철근콘크리트구조(RC)',siteBuy:Math.round(o.A*10)/10,siteExcl:0,fUp:o.nA,fDown:o.ugN,fRoof:1,height:Math.round(o.hA*10)/10,bArea:Math.floor(o.foot*10)/10,gfaUp:Math.floor(o.gfa*10)/10,gfaDown:Math.round(o.ugA*10)/10,bcrMax:o.bcr,farMax:o.far},
-  sch:{start:`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`},land:{mode:'unit',unit:Math.round(f.land*o.A/o.A),total:Math.round(f.landC/1e4)},prods,fin:{pfAuto:1}}}
-const b64u=t=>btoa(unescape(encodeURIComponent(t))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
-document.addEventListener('click',e=>{if(e.target.id!=='fsOpen'&&e.target.id!=='fsJson')return;const x=S.res&&fsExport(S.res);if(!x){status('사업성 검토를 계산할 수 없어 내보낼 값이 없습니다.',true);return}const js=JSON.stringify(x);
- if(e.target.id==='fsJson'){navigator.clipboard?.writeText(js).then(()=>status('양식용 JSON을 복사했습니다. 상세 양식의 9 저장 · 불러오기 탭에 붙여 넣고 불러오세요.'),()=>status('복사하지 못했습니다.',true));return}
- window.open('Feasibility-Study.html#import='+b64u(js),'_blank','noopener')});
+/* ---------- 입력 창: 건축개요 · 주요 가정 ---------- */
+function baFill(){const sel=$('ba_use');if(sel&&sel.options.length<2)sel.insertAdjacentHTML('beforeend',Object.entries(PVU).map(([k,u])=>`<option value="${k}">${u.n}</option>`).join(''));
+ const sv={};BAF.forEach(k=>{sv[k]=$(k).value;$(k).value=''});const o=S.res?pvCalc(S.res):null;BAF.forEach(k=>$(k).value=sv[k]);
+ const av={ba_site:o?.A,ba_barea:o?.foot,ba_gfaUp:o?.gfa,ba_gfaDn:o?.ugA,ba_fUp:o?.nA,ba_fDn:o?.ugN,ba_h:o?.hA,ba_hh:o?.hh,ba_park:o?.park};
+ for(const k in av){const e=$(k+'_a');if(e)e.textContent=av[k]?'자동 '+fmt(Math.round(av[k]*10)/10):'';}}
+function faFill(){const sv={};FSF.forEach(([k])=>{if(k!=='fs_mode'){sv[k]=$(k).value;$(k).value=''}});const f=S.res?fsCalc(S.res):null;FSF.forEach(([k])=>{if(k!=='fs_mode')$(k).value=sv[k]});const A=f?.auto||{};
+ for(const k of['land','cost','indir','price','sale','sga','rent','cap','rate','term']){const e=$('fs_'+k+'_a');if(!e)continue;const v=A[k];e.textContent=v?`자동 ${fmt(Math.round(v[0]*10)/10,Number.isInteger(Math.round(v[0]*10)/10)?0:1)}${v[1]?' · '+v[1]:''}`:(k==='price'||k==='land'||k==='rent'?'자동값 없음 — 직접 입력 필요':'')}}
+function inState(){const nb=BAF.slice(1).filter(k=>$(k).value.trim()).length+($('ba_use').value?1:0),nf=FSF.filter(([k])=>k!=='fs_mode'&&$(k).value.trim()).length;
+ if($('baState'))$('baState').textContent=nb?`건축개요 ${nb}개 항목 적용 중${S.baSrc?' · '+S.baSrc:''}`:'건축개요 미입력 — 용도지역 · 조례 기준 자동 산정';
+ if($('faState'))$('faState').textContent=(nf?`직접 입력 ${nf}개 항목 적용 중`:'모든 가정 자동값 사용')+($('fs_mode').value==='rent'?' · 임대형':' · 분양형')}
+/* 건축개요 텍스트 읽기 */
+function baParse(text){const t=String(text).replace(/\u00a0/g,' ').replace(/[ \t]+/g,' '),o={},n=v=>+String(v).replace(/,/g,'');
+ const grab=(re,unitPy)=>{const m=t.match(re);if(!m)return null;let v=n(m[1]);if(unitPy&&m[2]&&/평/.test(m[2])&&!/㎡|m2|제곱/.test(m[2]))v*=PY;return v};
+ const NUM='([\\d,]+(?:\\.\\d+)?)\\s*(㎡|m2|m²|평)?';const L=s=>new RegExp(s+'[^\\d\\n]{0,14}'+NUM,'i');
+ o.ba_site=grab(L('대지\\s*면적'),1);o.ba_barea=grab(L('건축\\s*면적'),1);
+ o.ba_gfaUp=grab(L('(?:용적률\\s*산정(?:용)?\\s*(?:연\\s*)?면적|지상\\s*(?:층\\s*)?연\\s*면적)'),1);o.ba_gfaDn=grab(L('지하\\s*(?:층\\s*)?연\\s*면적'),1);
+ const tot=grab(L('(?:^|[^용지상하])연\\s*면적'),1);if(!o.ba_gfaUp&&tot&&o.ba_gfaDn)o.ba_gfaUp=tot-o.ba_gfaDn;if(o.ba_gfaUp&&tot&&!o.ba_gfaDn&&tot>o.ba_gfaUp)o.ba_gfaDn=Math.round((tot-o.ba_gfaUp)*100)/100;
+ const fu=t.match(/지상\s*(\d+)\s*층/),fd=t.match(/지하\s*(\d+)\s*층/);if(fu)o.ba_fUp=+fu[1];if(fd)o.ba_fDn=+fd[1];
+ const h=t.match(/(?:최고\s*)?높이[^\d\n]{0,8}([\d,]+(?:\.\d+)?)\s*m/i);if(h)o.ba_h=n(h[1]);
+ const hh=t.match(/([\d,]+)\s*(?:세대|호실|실)(?![가-힣])/);if(hh)o.ba_hh=n(hh[1]);const pk=t.match(/주차[^\d\n]{0,12}([\d,]+)\s*대/);if(pk)o.ba_park=n(pk[1]);
+ const bcr=grab(/건폐율[^\d\n]{0,8}([\d.]+)\s*(%)/),far=grab(/용적률[^\d\n]{0,8}([\d.]+)\s*(%)/);
+ if(!o.ba_barea&&bcr&&o.ba_site)o.ba_barea=Math.round(o.ba_site*bcr)/100;if(!o.ba_gfaUp&&far&&o.ba_site)o.ba_gfaUp=Math.round(o.ba_site*far)/100;
+ const um=t.match(/주\s*용도[^\n]{0,4}?[:：|]?\s*([^\n/|,·]{2,20})/);if(um){const u=um[1];const k=/공동주택|아파트/.test(u)?'house':/업무/.test(u)?'work':/판매/.test(u)?'retail':/근린/.test(u)?'nbhd':/숙박|호텔/.test(u)?'hotel':/문화|집회/.test(u)?'culture':/교육|연구/.test(u)?'edu':/의료|병원/.test(u)?'med':/오피스텔/.test(u)?'work':'';if(k)o.ba_use=k}
+ for(const k in o)if(o[k]==null||!isFinite(o[k])&&k!=='ba_use')delete o[k];return o}
+function baApply(o,src){const ks=Object.keys(o);if(!ks.length){$('baMsg').textContent='건축개요 항목을 찾지 못했습니다. 칸에 직접 넣어 주세요.';return}
+ for(const k of ks)$(k).value=k==='ba_use'?o[k]:String(Math.round(o[k]*100)/100);S.baSrc=src;$('baMsg').textContent=`${src}: ${ks.length}개 항목을 채웠습니다. 값을 확인하고 [적용하고 닫기]를 누르세요.`}
+const libLoad=(u)=>new Promise((ok,no)=>{const sc=document.createElement('script');sc.src=u;sc.onload=ok;sc.onerror=()=>no(new Error('라이브러리를 불러오지 못했습니다(인터넷 연결 필요)'));document.head.appendChild(sc)});
+async function baRead(file){const st=$('baMsg');st.textContent=`${file.name} 읽는 중…`;const ext=file.name.split('.').pop().toLowerCase();let text='';
+ try{if(ext==='pdf'){const pdf=await import('https://unpkg.com/pdfjs-dist@4.10.38/build/pdf.min.mjs');pdf.GlobalWorkerOptions.workerSrc='https://unpkg.com/pdfjs-dist@4.10.38/build/pdf.worker.min.mjs';
+   const doc=await pdf.getDocument({data:new Uint8Array(await file.arrayBuffer())}).promise;for(let i=1;i<=Math.min(doc.numPages,30);i++){const c=await(await doc.getPage(i)).getTextContent();let y=null,line=[];const lines=[];for(const it of c.items){const yy=Math.round(it.transform[5]);if(y!==null&&Math.abs(yy-y)>3){lines.push(line.join(' '));line=[]}y=yy;line.push(it.str)}lines.push(line.join(' '));text+=lines.join('\n')+'\n'}
+   if(!text.replace(/\s/g,'').length)throw new Error('글자가 없는 PDF(스캔 이미지)입니다. 값을 직접 넣어 주세요')}
+  else if(ext==='xlsx'||ext==='xls'){if(!window.XLSX)await libLoad('https://unpkg.com/xlsx@0.18.5/dist/xlsx.full.min.js');const wb=XLSX.read(await file.arrayBuffer(),{type:'array'});text=wb.SheetNames.map(n=>XLSX.utils.sheet_to_csv(wb.Sheets[n],{FS:' ',blankrows:false})).join('\n')}
+  else text=await file.text();
+  $('baPaste').value=text.slice(0,4000);baApply(baParse(text),file.name)}catch(e){st.textContent='읽지 못했습니다: '+e.message}}
+document.addEventListener('click',e=>{const id=e.target.id;
+ if(id==='btnBA'){baFill();$('dlgBA').showModal()}else if(id==='btnFA'){faFill();$('dlgFA').showModal()}
+ else if(id==='baClose'||id==='faClose'){e.target.closest('dialog').close();inState();if(S.res)renderAll();save()}
+ else if(id==='baClear'){BAF.forEach(k=>$(k).value='');S.baSrc='';$('baMsg').textContent='모두 비웠습니다. 자동 산정값을 씁니다.';baFill()}
+ else if(id==='faClear'){FSF.forEach(([k])=>{if(k!=='fs_mode')$(k).value=''});faFill()}
+ else if(id==='baParse'){baApply(baParse($('baPaste').value),'붙여 넣은 표')}});
+document.addEventListener('change',e=>{if(e.target.id==='baFile'&&e.target.files[0]){baRead(e.target.files[0]);e.target.value=''}});
+{const d=()=>$('baDrop');setTimeout(()=>{const z=d();if(!z)return;['dragenter','dragover'].forEach(v=>z.addEventListener(v,e=>{e.preventDefault();z.classList.add('on')}));['dragleave','drop'].forEach(v=>z.addEventListener(v,e=>{e.preventDefault();z.classList.remove('on')}));z.addEventListener('drop',e=>{const f=e.dataTransfer.files[0];if(f)baRead(f)})},0)}
+setTimeout(inState,0);
 function fsInsights(A,r){const f=fsCalc(r);if(f.err)return;const[g]=fsGrade(f.mOnRev);
  if(g==='양호')A('S','F4',`개략 사업수지상 매출 대비 이익률이 ${fmt(f.mOnRev,1)}%로 사업성이 양호하다.`);else if(g==='불리')A('W','F4',`개략 사업수지상 이익률이 ${fmt(f.mOnRev,1)}%에 그쳐 현재 가정으로는 사업성이 낮다.`);else A('O','F4',`이익률 ${fmt(f.mOnRev,1)}%로 보통 수준이며, 분양가 · 공사비 조건에 따라 사업성이 갈린다.`);
  if(f.landMax&&f.land>f.landMax)A('T','F4',`가정 토지비(${fmt(Math.round(f.land))}만 원/3.3㎡)가 이익률 10%를 지키는 상한(${fmt(Math.round(f.landMax))})보다 높아 매입가 협상이 관건이다.`);
@@ -546,7 +607,7 @@ function lawSec(k,r){const o=pvCalc(r),rows=lawRows(r);
   return kv([['건축물 수',`${B.b.length}동${B.b.some(x=>x.att)?' (부속 포함)':''}`],['연면적 합계',fmt(Math.round(tot))+' ㎡'],['현황 건폐율 · 용적률',B.rcp?.far?`${fmt(B.rcp.bcr,1)}% · ${fmt(B.rcp.far,1)}%`:bldFar()?`용적률 약 ${fmt(bldFar(),1)}% (대지면적 기준 산정)`:'—'],['가장 오래된 건물',age!=null?`${Math.min(...old)}년 사용승인 · ${age}년 경과`:'—']])+
    `<div class="tscroll"><table><thead><tr><th>건물</th><th>주용도</th><th class="n">연면적(㎡)</th><th class="n">건축면적(㎡)</th><th class="n">층수</th><th>사용승인</th><th>구조</th></tr></thead><tbody>${B.b.slice(0,15).map(x=>`<tr><td>${esc(x.nm)}</td><td>${esc(x.use)}</td><td class="n">${fmt(Math.round(x.tot))}</td><td class="n">${fmt(Math.round(x.arch))}</td><td class="n">${x.up}/B${x.dn}</td><td>${x.apr?x.apr.slice(0,4)+'.'+x.apr.slice(4,6):'—'}</td><td>${esc(x.st)}</td></tr>`).join('')}</tbody></table></div><p class="src">국토교통부 건축HUB 건축물대장(표제부·총괄표제부) · ${esc(B.at)}</p>`}
  if(k==='P4'){if(!o.gfa)return `<p class="ph">대지면적과 용도지역(또는 건폐율·용적률)을 입력하면 개략 규모를 계산합니다.</p>`;
-  const ex=bldTot();return `<div class="charts pv">${fig('개략 매스 단면 (지상·지하)',massSvg(o),'A: 건폐율 최대로 넓게 · B: 건축면적을 55%로 줄인 타워형')}<div>`+kv([['계획 용도',o.U.n],['대지면적',fmt(o.A)+' ㎡'],['최대 건축면적',`${fmt(Math.round(o.foot))} ㎡ (건폐율 ${o.bcr}%)`],['지상 연면적 (용적률 산정)',`${fmt(Math.round(o.gfa))} ㎡ (용적률 ${o.far}%)`],['층수 · 높이 (A 저층형)',`지상 ${o.nA}층 · 약 ${fmt(o.hA,0)}m`],['층수 · 높이 (B 타워형)',`지상 ${o.nB}층 · 약 ${fmt(o.hB,0)}m (층고 ${o.fh}m)`],['법정 주차대수',`약 ${fmt(o.park)}대`],['지하층 (주차·설비)',`지하 ${o.ugN}층 · 약 ${fmt(Math.round(o.ugA))} ㎡`],['총 연면적',`약 ${fmt(Math.round(o.tot))} ㎡`],...(ex?[['현황 연면적 대비',`${fmt(Math.round(ex))} ㎡ → 약 ${fmt(Math.round(o.tot))} ㎡ (${fmt(o.tot/ex,1)}배)`]]:[])])+`</div></div>
+  const ex=bldTot();return `<div class="charts pv">${fig('개략 매스 단면 (지상·지하)',massSvg(o),(o.plan?'건축개요 입력안 기준':'A: 건폐율 최대로 넓게 · B: 건축면적을 55%로 줄인 타워형'))}<div>`+kv([['계획 용도',o.U.n],['대지면적',fmt(o.A)+' ㎡'],['최대 건축면적',`${fmt(Math.round(o.foot))} ㎡ (건폐율 ${o.bcr}%)`],['지상 연면적 (용적률 산정)',`${fmt(Math.round(o.gfa))} ㎡ (용적률 ${o.far}%)`],['층수 · 높이 (A 저층형)',`지상 ${o.nA}층 · 약 ${fmt(o.hA,0)}m`],['층수 · 높이 (B 타워형)',`지상 ${o.nB}층 · 약 ${fmt(o.hB,0)}m (층고 ${o.fh}m)`],['법정 주차대수',`약 ${fmt(o.park)}대`],['지하층 (주차·설비)',`지하 ${o.ugN}층 · 약 ${fmt(Math.round(o.ugA))} ㎡`],['총 연면적',`약 ${fmt(Math.round(o.tot))} ㎡`],...(ex?[['현황 연면적 대비',`${fmt(Math.round(ex))} ㎡ → 약 ${fmt(Math.round(o.tot))} ㎡ (${fmt(o.tot/ex,1)}배)`]]:[])])+`</div></div>
    <p class="src">개략 산정 가정: 지하 1개 층 바닥 = 대지면적×85%, 주차 1대당 35㎡(통로 포함), 기계·전기실 = 지상 연면적×5%, 1층 높이 +1m. 일조 사선·건축선·조경·공개공지·지구단위계획 높이 기준을 반영하지 않은 최대치이므로 실제 규모는 줄어들 수 있습니다. ${esc(o.parkNote||'')}</p>`}
  if(k==='P5'){const st=[['사전 검토','토지이용계획·지구단위계획 결정도 열람, 필요 시 건축 관련 입지와 규모의 사전결정 신청(건축법 제10조)',1]];const f=o.flags||{},rw=rows,has=re=>rw.some(x=>re.test(x.item)&&/해당|검토|불리/.test(x.st)&&!/해당 없음/.test(x.st));
   if(has(/지구단위계획구역/))st.push(['도시계획 협의','지구단위계획 변경·특별계획구역·공공기여 협의 시 도시·건축공동위원회 심의',1]);
@@ -565,7 +626,7 @@ const SKEY=KEY+'-sites';const sitesGet=()=>{try{return JSON.parse(localStorage.g
 function siteSnap(){const r=S.res;if(!r)return null;const o=pvCalc(r),a=comAgg(),X=mktData(),ur=useRec(r),L=X?.nrgL,base=L?.zone?.n>=3?L.zone.m:L?.loc?.n>=3?L.loc.m:L?.all?.m,rt=r.reg?.routes||[],ic=rt.filter(t=>t.kind==='ic').sort((x,y)=>x.min-y.min)[0],lr=lawRows(r);
  return{id:Date.now(),addr:S.addrText||$('addr').value||'(주소 없음)',at:new Date().toLocaleDateString('ko-KR'),lat:S.pt.lat,lng:S.pt.lng,R:r.R,
   area:num('f_area'),zone:$('f_zone').value||'',H:r.avgH,L:r.avgL,rail:r.cat.rail.near?.d??null,ic:ic?ic.min:null,stores:a?.n??null,pop:S.stats?.dong?.pop??null,
-  far:o.far??null,gfa:o.gfa?Math.round(o.gfa):null,fl:o.gfa?`${o.nA}~${o.nB}`:'',landPy:base?Math.round(base*PY):null,reg:lr.filter(x=>/^(해당|불리)$/.test(x.st)).length,use:ur[0]?`${ur[0].name} ${ur[0].score}`:'',fsm:(()=>{try{const f=fsCalc(r);return f.err?null:Math.round(f.mOnRev*10)/10}catch(e){return null}})() }}
+  far:o.far??null,gfa:o.gfa?Math.round(o.gfa):null,fl:o.gfa?`${flr(o)}`:'',landPy:base?Math.round(base*PY):null,reg:lr.filter(x=>/^(해당|불리)$/.test(x.st)).length,use:ur[0]?`${ur[0].name} ${ur[0].score}`:'',fsm:(()=>{try{const f=fsCalc(r);return f.err?null:Math.round(f.mOnRev*10)/10}catch(e){return null}})() }}
 const SROWS=[['addr','대상지',null],['zone','용도지역',null],['area','대지면적 (㎡)',1],['H','인문사회 점수',1],['L','입지 점수',1],['rail','최근접 역 (m)',-1],['ic','최근접 IC (분)',-1],['pop','행정동 인구',1],['stores','반경 내 점포',1],['landPy','비교 대지 단가 (만 원/3.3㎡)',0],['far','적용 용적률 (%)',1],['gfa','지상 연면적 (㎡)',1],['fl','예상 층수',null],['reg','해당 규제 (건)',-1],['fsm','개략 이익률 (%)',1],['use','제안 용도 1순위',null]];
 function siteRender(){const a=sitesGet(),el=$('siteCmp');if(!el)return;if(!a.length){el.innerHTML='<p class="ph">분석한 부지를 저장하면 여기서 여러 부지를 같은 기준으로 비교합니다. 저장은 이 브라우저에만 남습니다.</p>';return}
  const best=(k,dir)=>{if(!dir)return null;const v=a.map(x=>x[k]).filter(x=>x!=null&&x!=='');if(v.length<2)return null;return dir>0?Math.max(...v):Math.min(...v)};
@@ -590,7 +651,7 @@ function lawInsights(A,r){const o=pvCalc(r),rows=lawRows(r);
  if(o.far){A('N','P2',`적용 용적률은 ${o.far}%(${o.src})다.`);const bf=bldFar();if(bf){const ratio=o.far/bf;if(ratio>=1.5)A('O','P2',`현황 용적률(${fmt(bf)}%)보다 허용 용적률이 ${fmt(ratio,1)}배 커서 개발 시 연면적을 크게 늘릴 수 있다.`);else if(ratio<1.1)A('W','P2',`현황 용적률(${fmt(bf)}%)이 허용치에 가까워 재건축만으로 늘릴 수 있는 면적이 적다. 완화 수단이 필요하다.`)}}
  const B=S.bld;if(B?.b?.length){const ys=B.b.map(x=>+String(x.apr).slice(0,4)).filter(Boolean);if(ys.length){const age=new Date().getFullYear()-Math.min(...ys);if(age>=30)A('O','P3',`기존 건물이 ${age}년 경과해 노후하다. 신축·리모델링 전환의 명분이 있고 정비 관련 특례 검토가 가능하다.`);else if(age<15)A('T','P3',`기존 건물이 ${age}년밖에 되지 않아 철거·신축의 경제성이 낮을 수 있다.`)}}
  else if(B&&!B.b.length)A('S','P3','등록된 건축물이 없어(나대지 추정) 철거·명도 부담이 적다.');
- if(o.gfa){A('N','P4',`${o.U.n} 기준 지상 연면적 약 ${fmt(Math.round(o.gfa))}㎡, 지상 ${o.nA}~${o.nB}층, 법정 주차 약 ${fmt(o.park)}대, 지하 ${o.ugN}층 규모로 산정된다.`);if(/주거/.test(o.zk||''))A('W','P4','주거지역이라 정북 일조 사선으로 상부 층이 깎여 실제 층수·연면적이 산정치보다 줄 수 있다.')}}
+ if(o.gfa){A('N','P4',`${o.U.n} 기준 지상 연면적 약 ${fmt(Math.round(o.gfa))}㎡, 지상 ${flr(o)}층, 법정 주차 약 ${fmt(o.park)}대, 지하 ${o.ugN}층 규모로 산정된다.`);if(/주거/.test(o.zk||''))A('W','P4','주거지역이라 정북 일조 사선으로 상부 층이 깎여 실제 층수·연면적이 산정치보다 줄 수 있다.')}}
 /* ================= 시장 분석 (국토교통부 실거래가) ================= */
 const MKF=[['mk_ofR','오피스 임대료 (원/㎡·월)'],['mk_ofV','오피스 공실률 (%)'],['mk_stR','중대형 상가 임대료 (원/㎡·월)'],['mk_stV','중대형 상가 공실률 (%)'],['mk_smV','소규모 상가 공실률 (%)']];
 const RT={nrg:{op:'RTMSDataSvcNrgTrade/getRTMSDataSvcNrgTrade',n:'상업업무용 매매',id:'15126463'},offi:{op:'RTMSDataSvcOffiTrade/getRTMSDataSvcOffiTrade',n:'오피스텔 매매',id:'15126464'},offiR:{op:'RTMSDataSvcOffiRent/getRTMSDataSvcOffiRent',n:'오피스텔 전월세',id:'15126475'},
@@ -677,7 +738,7 @@ const secHTML=(s,i)=>`<section class="sub" id="sec_${s.k}"><h3><span><span class
  ${s.k==='H1'?`<div class="scroll"><table><thead><tr><th>지표</th><th class="n">대상 행정동</th><th class="n" id="pc_head">시군구 비교</th></tr></thead><tbody>
   ${POPF.map(([id,l,k])=>`<tr><td><label for="${id}">${l}</label></td><td class="n"><input id="${id}" ${k==='text'?'':'inputmode="decimal"'} style="text-align:right"></td><td class="n" id="pc_${k}">—</td></tr>`).join('')}</tbody></table></div>
   <div class="row noprint"><button id="btnSgis" class="btn" type="button">SGIS 인구 통계 불러오기</button></div><p class="st2 noprint" id="sgStatus" role="status" aria-live="polite"></p>`:''}
- ${s.k==='F1'?`<div class="pvin noprint"><label>사업 방식<select id="fs_mode"><option value="sale">분양형</option><option value="rent">임대형 (보유 후 매각가치)</option></select></label>${FSF.slice(1).map(([id,l,ph])=>`<label>${l}<input id="${id}" inputmode="decimal" placeholder="${ph}"></label>`).join('')}</div><p class="src noprint">비워 둔 칸은 자동값(괄호 안 기준)을 씁니다. 단가는 만 원/3.3㎡입니다.</p>`:''}${s.k==='M6'?`<div class="pvin noprint">${MKF.map(([id,l])=>`<label>${l}<input id="${id}" inputmode="decimal" placeholder="입력"></label>`).join('')}</div><p class="src noprint">한국부동산원 <a href="https://www.reb.or.kr/r-one/" target="_blank" rel="noopener">R-ONE 부동산통계</a> '상업용부동산 임대동향'에서 대상지가 속한 상권의 최근 분기 값을 찾아 넣으면 시사점에 반영됩니다.</p>`:''}
+ ${s.k==='M6'?`<div class="pvin noprint">${MKF.map(([id,l])=>`<label>${l}<input id="${id}" inputmode="decimal" placeholder="입력"></label>`).join('')}</div><p class="src noprint">한국부동산원 <a href="https://www.reb.or.kr/r-one/" target="_blank" rel="noopener">R-ONE 부동산통계</a> '상업용부동산 임대동향'에서 대상지가 속한 상권의 최근 분기 값을 찾아 넣으면 시사점에 반영됩니다.</p>`:''}
  ${s.k==='P4'?`<div class="pvin noprint"><label>계획 용도<select id="pv_use">${Object.entries(PVU).map(([k,u])=>`<option value="${k}">${u.n}</option>`).join('')}</select></label><label>적용 건폐율 (%)<input id="pv_bcr" inputmode="decimal" placeholder="자동"></label><label>적용 용적률 (%)<input id="pv_far" inputmode="decimal" placeholder="자동"></label><label>완화 용적률 (%p)<input id="pv_bonus" inputmode="decimal" placeholder="0"></label><label>층고 (m)<input id="pv_fh" inputmode="decimal" placeholder="자동"></label><label class="ck"><input type="checkbox" id="pv_hist">서울 역사도심</label></div><p class="src noprint">비워 두면 용도지역과 조례 기준으로 자동 계산합니다. 지구단위계획·공공기여 인센티브는 '완화 용적률'에 넣으세요.</p>`:''}
  <div id="d_${s.k}"><p class="ph">분석 실행 후 표시됩니다.</p></div>
  <h4>시사점</h4><ul class="ins" id="i_${s.k}"><li class="ph">분석 실행 후 표시됩니다.</li></ul>
@@ -1399,7 +1460,7 @@ function useHTML(r){const u=useRec(r);if(!u.length)return '';
   `<div class="uses">${u.slice(0,3).map((x,i)=>`<div class="use${i?'':' top'}"><h4><span>${i+1}. ${esc(x.name)}</span><b>${x.score}</b></h4><p class="form">${esc(x.form)}</p><ul>${x.why.map(w=>`<li class="${/약함|-\d/.test(w)?'neg':''}">${esc(w)}</li>`).join('')}</ul></div>`).join('')}</div>`+
   `<p class="mix"><b>권장 구성</b> · ${esc(useMix(u))}</p><p class="src">관련 지표의 가중 평균에 용도지역·입지 조건을 더하고 뺀 규칙 기반 점수입니다. 허용 용도·건축 규모(용도지역·지구단위계획)와 시장성·사업성은 별도로 검토해야 합니다.</p>`}
 function synth(r){
- const h=r.avgH,l=r.avgL,out=[`인문사회환경 ${h}점, 입지환경 ${l}점 — 반경 ${mt(r.R)}`],ur=useRec(r);{const o=pvCalc(r);if(o.gfa)out.push(`법규상 개략 규모는 ${o.U.n} 기준 용적률 ${o.far}%, 지상 연면적 약 ${fmt(Math.round(o.gfa))}㎡, 지상 ${o.nA}~${o.nB}층이다(일조·지구단위계획 미반영 최대치).`)}if(ur.length)out.push(`가장 적합한 개발 용도는 ${ur[0].name}(${ur[0].score}점)로 나왔다.`+(ur[1]&&ur[0].score-ur[1].score<=12?` 2순위 ${ur[1].name}(${ur[1].score}점)도 점수 차가 작아 복합 구성을 검토할 만하다. 권장 구성: ${useMix(ur)}.`:''));
+ const h=r.avgH,l=r.avgL,out=[`인문사회환경 ${h}점, 입지환경 ${l}점 — 반경 ${mt(r.R)}`],ur=useRec(r);{const o=pvCalc(r);if(o.gfa)out.push(`법규상 개략 규모는 ${o.U.n} 기준 용적률 ${o.far}%, 지상 연면적 약 ${fmt(Math.round(o.gfa))}㎡, 지상 ${flr(o)}층이다(일조·지구단위계획 미반영 최대치).`)}if(ur.length)out.push(`가장 적합한 개발 용도는 ${ur[0].name}(${ur[0].score}점)로 나왔다.`+(ur[1]&&ur[0].score-ur[1].score<=12?` 2순위 ${ur[1].name}(${ur[1].score}점)도 점수 차가 작아 복합 구성을 검토할 만하다. 권장 구성: ${useMix(ur)}.`:''));
  if(l>=55&&h>=55)out.push('성숙한 생활권이다. 기반은 충분하므로 경쟁 시설과 다르게 만드는 것이 관건이다.');
  else if(l>=55)out.push('접근성과 상업 기반은 좋지만 사회·문화 기반이 약하다. 공공기여를 문화·복지·커뮤니티 시설로 돌리면 지역 수용성과 사업성을 함께 높일 수 있다.');
  else if(h>=55)out.push('지역 정체성과 공동체 자산은 풍부하지만 물리적 접근성이 약하다. 보행·대중교통 연계를 개선하고 장소성을 살린 기획이 맞다.');
@@ -1823,11 +1884,11 @@ if(k==='L0'){const rg=r.reg||{};if(!rg.hubs)return '<p class="ph">광역 자료�
   return kv([['역사·유산 자원',c.heritage.count+'곳'],['주요 자원',hs.join(', ')||'—'],['관련 토지이용 규제·계획',reg.join(', ')||(l?'해당 없음':'—')]])}
  if(k==='H5')return kv([['최근접 공공·행정',nearTxt('civic',r)],['공공·행정 기관',c.civic.count+'곳'],['종교시설',c.relig.count+'곳'],['커뮤니티 시설',c.culture.items.filter(i=>/community_centre|social_centre/.test(i.t.amenity)).length+'곳']]);
  return ''}
-function renderAll(){
+function renderAll(){try{inState()}catch(e){}
  const r=S.res;if(!r)return;S.ins=insights(r);
  $('sum_L').innerHTML=`<div>${radar(AX_L,r.sL,CL)}</div><div><span class="big">${r.avgL}</span><span>/ 100</span>${bars(AX_L,r.sL)}<p class="src">반경 ${mt(r.R)} 안 시설 밀도와 최근접 거리 기준 · ${esc(r.at)}</p></div>`;
  $('sum_H').innerHTML=`<div>${radar(AX_H,r.sH,CH)}</div><div><span class="big">${r.avgH}</span><span>/ 100</span>${bars(AX_H,r.sH)}<p class="src">시설 분포 기준 점수이며 인구 지표는 시사점에 반영됩니다.</p></div>`;
- {const o=pvCalc(r),lr=lawRows(r),n=lr.filter(x=>/^(해당|불리|고층|초고층|다중이용)$/.test(x.st)).length,bf=bldFar();$('sum_P').innerHTML=`<div class="kpis"><div><b>${o.far?o.far+'%':'—'}</b><span>적용 용적률</span><em>${esc(o.src)}</em></div><div><b>${o.gfa?fmt(Math.round(o.gfa)):'—'}</b><span>지상 연면적 (㎡)</span><em>${o.U.n}</em></div><div><b>${o.gfa?o.nA+'~'+o.nB:'—'}</b><span>예상 지상 층수</span><em>저층형~타워형</em></div><div><b>${o.park?fmt(o.park):'—'}</b><span>법정 주차 (대)</span><em>지하 ${o.ugN||'—'}층</em></div><div><b>${bf?fmt(bf)+'%':S.bld&&!S.bld.b.length?'나대지':'—'}</b><span>현황 용적률</span><em>건축물대장</em></div><div><b>${n}</b><span>해당 규제·사항</span><em>법규 ${lr.length}개 항목 검토</em></div></div>`}
+ {const o=pvCalc(r),lr=lawRows(r),n=lr.filter(x=>/^(해당|불리|고층|초고층|다중이용)$/.test(x.st)).length,bf=bldFar();$('sum_P').innerHTML=`<div class="kpis"><div><b>${o.far?o.far+'%':'—'}</b><span>적용 용적률</span><em>${esc(o.src)}</em></div><div><b>${o.gfa?fmt(Math.round(o.gfa)):'—'}</b><span>지상 연면적 (㎡)</span><em>${o.U.n}</em></div><div><b>${o.gfa?flr(o):'—'}</b><span>예상 지상 층수</span><em>저층형~타워형</em></div><div><b>${o.park?fmt(o.park):'—'}</b><span>법정 주차 (대)</span><em>지하 ${o.ugN||'—'}층</em></div><div><b>${bf?fmt(bf)+'%':S.bld&&!S.bld.b.length?'나대지':'—'}</b><span>현황 용적률</span><em>건축물대장</em></div><div><b>${n}</b><span>해당 규제·사항</span><em>법규 ${lr.length}개 항목 검토</em></div></div>`}
  {const f=fsCalc(r),t=(v,l,e)=>`<div><b>${v}</b><span>${l}</span>${e?`<em>${e}</em>`:''}</div>`;$('sum_F').innerHTML=f.err?`<p class="ph">${esc(f.err)}</p>`:`<div class="kpis">`+t(eok(f.rev),f.mode==='sale'?'분양 수입':'매각가치',f.o.U.n)+t(eok(f.tc),'총사업비',`토지비 ${fmt(f.landC/f.tc*100)}%`)+t(eok(f.prof),'세전 이익',`${fsGrade(f.mOnRev)[0]} · 세후 ${eok(f.post)}`)+t(fmt(f.mOnRev,1)+'%','매출 대비 이익률',`사업비 대비 ${fmt(f.mOnCost,1)}%`)+t(f.irr==null?'—':fmt(f.irr,1)+'%','사업 IRR','무차입 · 연환산')+t(f.landMax?fmt(Math.round(f.landMax)):'—','토지비 상한 (만 원/3.3㎡)','이익률 10% 기준')+`</div>`}
  {const M=S.mkt,X=mktData(),sgg=M?.sgg||'시군구',t=(v,l,e)=>`<div><b>${v}</b><span>${l}</span>${e?`<em>${e}</em>`:''}</div>`;
   $('sum_M').innerHTML=!M?mkNote('nrg'):`<div class="kpis">`+t(X.nrg?fmt(X.nrg.all.n):'—','상업·업무용 거래 (12개월)',X.nrg?`${esc(M.umd||'')} ${fmt(X.nrg.loc.n)}건`:'활용 신청 필요')+t(X.nrgL?.all?.m?pyf(X.nrgL.all.m):'—','대지 단가 중위 (만 원/3.3㎡)',X.nrgL?`${esc(sgg)} · 6개월 ${chgf(X.nrgL.all.chg)}`:'')+t(X.offi?.all?.m?pyf(X.offi.all.m):'—','오피스텔 전용 단가',X.offi?`${fmt(X.offi.all.n)}건 · 6개월 ${chgf(X.offi.all.chg)}`:'활용 신청 필요')+t(X.apt?.all?.m?pyf(X.apt.all.m):'—','아파트 전용 단가',X.apt?`${fmt(X.apt.all.n)}건`:'활용 신청 필요')+t(num('mk_ofV')!=null?num('mk_ofV')+'%':'—','오피스 공실률','직접 입력')+t(Object.values(M.ds).filter(d=>d.ok).length+'/'+Object.keys(RT).length,'연결된 실거래 자료','국토교통부')+`</div>`}
@@ -1883,7 +1944,7 @@ async function run(){
 /* ---------- 마크다운 ---------- */
 const v=id=>$(id).value.trim();
 function report(){const r=S.res,o=[],P=s=>o.push(s);
- P('# Site & Socio-Cultural Environment Analysis');P('');P(`- 대상지: ${S.addrText||'-'}`);if(S.pt)P(`- 좌표: ${S.pt.lat.toFixed(6)}, ${S.pt.lng.toFixed(6)}`);
+ P('# Site & Socio-Cultural Environment Analysis');P('');P(`- 버전: v${APP_VER} · 작성 ${new Date().toLocaleDateString('ko-KR')}`);P(`- 대상지: ${S.addrText||'-'}`);if(S.pt)P(`- 좌표: ${S.pt.lat.toFixed(6)}, ${S.pt.lng.toFixed(6)}`);
  P(`- 분석 범위: 반경 ${mt(+$('radius').value)}`);P('');
  P('## Ⅰ. 대상지 개요');P('| 항목 | 내용 |');P('|---|---|');
  [['PNU',$('ov_pnu').textContent],['지목',v('f_jimok')],['면적(㎡)',v('f_area')],['용도지역',v('f_zone')],['개별공시지가(원/㎡)',v('f_price')],['이용 상황',v('f_use')],['도로 접면',v('f_road')],['지형',v('f_terrain')]].forEach(([a,b])=>P(`| ${a} | ${b||'-'} |`));P('');
@@ -1904,7 +1965,7 @@ function report(){const r=S.res,o=[],P=s=>o.push(s);
  for(const[q,t]of[['S','강점'],['W','약점'],['O','기회'],['T','위협']]){P(`### ${q} ${t}`);P(v('sw_'+q)||'-');P('')}
  P('### 계획 방향 및 제언');P(v('strat')||'-');P('');P('---');P('자료: OpenStreetMap(Overpass API), VWorld, 국가데이터처 SGIS, 소상공인시장진흥공단 상가(상권)정보, 서울시 상권분석서비스(불러온 경우). 점수는 상대 비교 지표이며 법적 판단이나 감정평가를 대신하지 않는다.');return o.join('\n')}
 function dl(name,text,type){const b=new Blob([text],{type}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
-const fname=ext=>`SiteSocioAnalysis_${(S.addrText||'대상지').replace(/[\\/:*?"<>|\s]+/g,'_').slice(0,40)}.${ext}`;
+const fname=ext=>`SiteSocioAnalysis_v${APP_VER}_${(S.addrText||'대상지').replace(/[\\/:*?"<>|\s]+/g,'_').slice(0,40)}.${ext}`;
 $('btnRep').addEventListener('click',()=>{$('report').value=report()});
 $('btnCopy').addEventListener('click',async()=>{if(!$('report').value)$('report').value=report();try{await navigator.clipboard.writeText($('report').value);status('보고서 텍스트를 복사했습니다.')}catch(e){$('report').select();status('복사 권한이 없습니다. 선택된 내용을 Ctrl+C로 복사하세요.',true)}});
 $('btnMd').addEventListener('click',()=>{const t=report();$('report').value=t;dl(fname('md'),t,'text/markdown')});
@@ -1916,7 +1977,7 @@ function markKey(k,ok){KS[k]=ok;renderKeys()}
 function renderKeys(){const it=(lab,has,ok,src)=>`<i class="${!has?'':ok===false?'bad':'on'}">${lab} · ${!has?'키 없음':ok===false?'연결 실패':ok?'연결됨':'준비됨'}${has?` (${src})`:''}</i>`;
  $('keyState').innerHTML=it('VWorld',!!vwKey(),KS.vw,$('vwkey').value.trim()?'브라우저':CFG.__embedded?'내장':'config.js')+(nvKey()?it('네이버',true,KS.nv,$('nvkey').value.trim()?'브라우저':CFG.__embedded?'내장':'config.js'):'')+(!sgSec()?'<i>SGIS · 미사용 (인구 통계 직접 입력)</i>':it('SGIS',!!(sgKey()&&sgSec()),KS.sg,$('sgkey').value.trim()?'브라우저':CFG.__embedded?'내장':'config.js'))+it('상가정보',!!dgKey(),KS.dg,CFG.__embedded?'내장':'config.js');
  $('cfgNote').textContent=window.APP_CONFIG?`config.js 읽음 — VWorld ${CFG.vworldKey?'있음':'없음'}, 네이버 ${CFG.naverKeyId?'있음':'없음'}, SGIS ${CFG.sgisKey&&CFG.sgisSecret?'있음':CFG.sgisKey?'서비스 ID만 있음':'없음'}.`:'config.js가 없습니다. index.html과 같은 폴더에 두면 매번 넣지 않아도 됩니다.'}
-const FIELDS=['addr','radius',...MKF.map(x=>x[0]),'pv_use','pv_bcr','pv_far','pv_bonus','pv_fh','pv_hist',...FSF.map(x=>x[0]),'f_jimok','f_area','f_zone','f_price','f_use','f_road','f_terrain',...POPF.map(x=>x[0]),'sw_S','sw_W','sw_O','sw_T','strat',...SEC.map(s=>'op_'+s.k)];
+const FIELDS=['addr','radius',...MKF.map(x=>x[0]),'pv_use','pv_bcr','pv_far','pv_bonus','pv_fh','pv_hist',...FSF.map(x=>x[0]),...BAF,'f_jimok','f_area','f_zone','f_price','f_use','f_road','f_terrain',...POPF.map(x=>x[0]),'sw_S','sw_W','sw_O','sw_T','strat',...SEC.map(s=>'op_'+s.k)];
 const snap=()=>({v:2,fields:Object.fromEntries(FIELDS.map(f=>[f,$(f).value])),pt:S.pt,addrText:S.addrText,autoSwot:S.autoSwot,stats:S.stats,land:S.land,seoul:S.seoul});
 function save(){try{localStorage.setItem(KEY,JSON.stringify(snap()));localStorage.setItem(KEY+'-keys',JSON.stringify([$('vwkey').value,$('sgkey').value,$('sgsec').value,$('nvkey').value]))}catch(e){}}
 function apply(d,runIt){if(!d)return;
@@ -1928,7 +1989,7 @@ function apply(d,runIt){if(!d)return;
   if(d.seoul)S.seoul=d.seoul;
   showAddr();fmtAll();if(runIt)run()}}
 let t0;document.addEventListener('input',e=>{if(e.target.id==='fileLoad')return;clearTimeout(t0);t0=setTimeout(save,400)});
-document.addEventListener('change',e=>{if(e.target.id in NUMF)fmtIn(e.target.id);if(S.res&&/^(f_|pv_|mk_|fs_)/.test(e.target.id)){if(e.target.id==='pv_use')S.pvUser=true;if(e.target.id==='pv_hist')S.histUser=true;renderAll()}});
+document.addEventListener('change',e=>{if(e.target.id in NUMF)fmtIn(e.target.id);if(S.res&&/^(f_|pv_|mk_|fs_|ba_)/.test(e.target.id)){if(e.target.id==='pv_use')S.pvUser=true;if(e.target.id==='pv_hist')S.histUser=true;renderAll()}});
 $('btnKeyClose').addEventListener('click',()=>{const before=JSON.stringify([vwKey(),nvKey()]);$('dlgKeys').close();KS.vw=KS.sg=KS.nv=null;renderKeys();save();if(JSON.stringify([vwKey(),nvKey()])!==before)status('지도 인증키가 바뀌었습니다. 페이지를 새로 고치면 지도에 적용됩니다.');if(S.pt&&!S.land&&vwKey())loadLand(false)});
 $('btnSave').addEventListener('click',()=>dl(fname('json'),JSON.stringify(snap(),null,1),'application/json'));
 $('btnLoad').addEventListener('click',()=>$('fileLoad').click());
