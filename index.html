@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="app-version" content="1.0.1">
-<title>Site & Socio-Cultural Environment Analysis v1.0.1</title>
+<meta name="app-version" content="1.0.2">
+<title>Site & Socio-Cultural Environment Analysis v1.0.2</title>
 <meta name="claude:search" content="지번을 지정하면 주변 반경의 시설, 토지, 인구·사업체 통계, 상가 점포·주요 상권, 서울시 추정매출·유동인구를 불러와 입지환경과 인문사회환경을 장·절 구조의 보고서 양식으로 채우는 분석서 도구. 대상지 개요, 입지환경 4개 절, 인문사회환경 5개 절, 종합 진단과 SWOT으로 구성되며 인쇄해 제출할 수 있다. 부지 분석서, 대상지 분석 보고서, 시장환경분석 양식과 비슷하다.">
 <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" onerror="this.onerror=null;this.href='https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css'">
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
@@ -94,7 +94,8 @@ td input{width:100%;border:0;border-radius:6px;background:transparent;padding:4p
 td input:hover{background:var(--soft)}td input:focus{background:var(--soft);outline:1px solid var(--line)}
 .mapbox{position:relative;height:clamp(420px,72vh,860px);border-radius:16px;overflow:hidden;border:1px solid var(--line);background:#dfe3e8;margin-bottom:12px}
 #map,#nmap,#vw3d{position:absolute;inset:0;width:100%;height:100%;border:0}
-#vw3d{background:#0b1320}
+#vw3d{background:#0b1320;filter:grayscale(1) contrast(.95)}
+#nmap img[src*="pstatic.net"],#nmap img[src*="naver.net"]{filter:grayscale(1) contrast(.9) brightness(1.04)}
 .mapctl{position:absolute;left:12px;top:12px;z-index:5;display:flex;flex-wrap:wrap;gap:6px;max-width:calc(100% - 70px)}
 .seg{display:inline-flex;background:#fff;border-radius:10px;box-shadow:0 2px 10px #0002;overflow:hidden}
 .seg button{border:0;background:transparent;color:#5b5c63;font:600 13px/1 inherit;padding:0 12px;min-height:36px;cursor:pointer;white-space:nowrap}
@@ -216,7 +217,7 @@ details.ap summary{cursor:pointer;font-weight:600;min-height:48px;display:flex;a
 <body>
 <div class="bar">
  <div class="in">
-  <span class="brand">Site <i>&amp;</i> Socio-Cultural Analysis <small class="ver">v1.0.1</small></span>
+  <span class="brand">Site <i>&amp;</i> Socio-Cultural Analysis <small class="ver">v1.0.2</small></span>
   <input id="addr" class="fld" placeholder="지번 주소 또는 좌표 (예: 서울특별시 종로구 관철동 1-1)" aria-label="지번 주소 또는 좌표" autocomplete="off">
   <button id="btnGeo" class="btn" type="button">위치 찾기</button>
   <select id="radius" class="fld" aria-label="분석 반경"><option value="300">반경 300m</option><option value="500">반경 500m</option><option value="1000" selected>반경 1km</option><option value="2000">반경 2km</option></select>
@@ -257,7 +258,7 @@ details.ap summary{cursor:pointer;font-weight:600;min-height:48px;display:flex;a
 <main class="paper">
  <header class="cover">
   <p class="kind">Site Analysis Report</p>
-  <h1>Site &amp; Socio-Cultural Environment Analysis <small class="ver">v1.0.1</small></h1>
+  <h1>Site &amp; Socio-Cultural Environment Analysis <small class="ver">v1.0.2</small></h1>
   <p class="sub0">물리적 입지 여건과 사람·문화·제도의 맥락을 한 지번 기준으로 함께 읽습니다.</p>
   <div class="meta">
    <div><span>대상지</span><b id="cv_addr">미지정</b></div>
@@ -277,7 +278,7 @@ details.ap summary{cursor:pointer;font-weight:600;min-height:48px;display:flex;a
    <span class="seg" id="baseSeg"><button data-b="map" class="on">일반</button><button data-b="sat">항공사진</button><button data-b="hyb">항공+지명</button></span>
    <span class="seg" id="nvSeg" hidden><button data-n="normal" class="on">일반</button><button data-n="hybrid">위성</button><button data-n="cad" class="on">지적편집도</button></span>
    <span class="seg" id="wmsSeg" hidden><button data-w="cadastral">지적도</button><button data-w="zoning">용도지역</button><button data-w="gb">개발제한</button></span>
-   <span class="seg" id="heatSeg"><button id="heatBtn" class="on" aria-pressed="true">유동 추정</button><button id="storeBtn" aria-pressed="false">점포</button><button id="zoneBtn" class="on" aria-pressed="true">주요 상권</button></span>
+   <span class="seg" id="heatSeg"><button id="heatBtn" class="on" aria-pressed="true">유동 추정</button><button id="storeBtn" aria-pressed="false">점포</button><button id="zoneBtn" aria-pressed="false">주요 상권</button></span>
    <span class="seg" id="bldSeg" hidden><button id="bldBtn" class="on" aria-pressed="true">3D 건물</button></span>
    <span class="seg" id="orbitSeg" hidden><button id="orbitBtn">회전</button></span>
   </div>
@@ -304,7 +305,6 @@ details.ap summary{cursor:pointer;font-weight:600;min-height:48px;display:flex;a
    <tr><th><label for="f_terrain">지형</label></th><td><input id="f_terrain"></td></tr>
   </tbody></table>
  </div>
- <div class="row noprint"><button id="btnVw" class="btn" type="button">VWorld 토지 정보 다시 불러오기</button></div>
  <p class="st2 noprint" id="vwStatus" role="status" aria-live="polite"></p>
  </div></div>
 
@@ -374,6 +374,7 @@ details.ap summary{cursor:pointer;font-weight:600;min-height:48px;display:flex;a
 {
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const GRAY={'raster-saturation':-1,'raster-contrast':-.12,'raster-brightness-min':.16,'raster-brightness-max':.98};
 const KEY='lsa-v2',CFG=window.APP_CONFIG||{},APP_VER=document.querySelector('meta[name=app-version]')?.content||'';
 const vwKey=()=>($('vwkey').value.trim()||CFG.vworldKey||'').trim();
 const nvKey=()=>($('nvkey').value.trim()||CFG.naverKeyId||'').trim();
@@ -781,8 +782,8 @@ if(MAP_OK){const T=baseTiles();
    ...(vwKey()?{wms_cadastral:{type:'raster',tileSize:256,minzoom:WMS.cadastral[2],tiles:wmsTiles('cadastral')},wms_zoning:{type:'raster',tileSize:256,minzoom:WMS.zoning[2],tiles:wmsTiles('zoning')},wms_gb:{type:'raster',tileSize:256,minzoom:WMS.gb[2],tiles:wmsTiles('gb')}}:{}),
    omt:{type:'vector',url:'https://tiles.openfreemap.org/planet'}},
   layers:[{id:'bg',type:'background',paint:{'background-color':'#dfe3e8'}},
-   ...(T.vw?[{id:'osm_fb',type:'raster',source:'osm_fb'},{id:'sat_fb',type:'raster',source:'sat_fb',layout:{visibility:'none'}}]:[]),
-   {id:'osm',type:'raster',source:'osm'},{id:'sat',type:'raster',source:'sat',layout:{visibility:'none'}},{id:'hyb',type:'raster',source:'hyb',layout:{visibility:'none'}},
+   ...(T.vw?[{id:'osm_fb',type:'raster',source:'osm_fb',paint:GRAY},{id:'sat_fb',type:'raster',source:'sat_fb',layout:{visibility:'none'},paint:GRAY}]:[]),
+   {id:'osm',type:'raster',source:'osm',paint:GRAY},{id:'sat',type:'raster',source:'sat',layout:{visibility:'none'},paint:GRAY},{id:'hyb',type:'raster',source:'hyb',layout:{visibility:'none'},paint:{'raster-saturation':-1}},
    ...(vwKey()?[{id:'wms_zoning',type:'raster',source:'wms_zoning',layout:{visibility:'none'},paint:{'raster-opacity':.55}},{id:'wms_gb',type:'raster',source:'wms_gb',layout:{visibility:'none'},paint:{'raster-opacity':.5}},{id:'wms_cadastral',type:'raster',source:'wms_cadastral',layout:{visibility:'none'},paint:{'raster-opacity':.9}}]:[]),
    {id:'bldg3d',type:'fill-extrusion',source:'omt','source-layer':'building',minzoom:13,paint:{'fill-extrusion-color':['interpolate',['linear'],['coalesce',['get','render_height'],10],0,'#e9edf2',60,'#c9d3df',200,'#9fb0c6'],'fill-extrusion-height':['coalesce',['get','render_height'],10],'fill-extrusion-base':['coalesce',['get','render_min_height'],0],'fill-extrusion-opacity':.55}}]}});
  map.addControl(new maplibregl.NavigationControl({visualizePitch:true}),'top-right');
@@ -790,11 +791,12 @@ if(MAP_OK){const T=baseTiles();
  map.once('style.load',()=>{
   for(const id of['radius','parcel','roads','pts','subject','heat','stores','zones','flow','stations','trdar'])map.addSource(id,{type:'geojson',data:EMPTY});
   map.addLayer({id:'heat',type:'heatmap',source:'heat',paint:{'heatmap-weight':['get','w'],'heatmap-intensity':['interpolate',['linear'],['zoom'],12,.35,15,.6,18,1.1],'heatmap-radius':['interpolate',['linear'],['zoom'],12,22,15,48,18,110],'heatmap-opacity':.72,'heatmap-color':['interpolate',['linear'],['heatmap-density'],0,'rgba(255,255,178,0)',.12,'rgba(255,255,178,.55)',.3,'#fecc5c',.5,'#fd8d3c',.72,'#f03b20',1,'#bd0026']}});
-  map.addLayer({id:'zones-fill',type:'fill',source:'zones',paint:{'fill-color':'#ff8a1f','fill-opacity':.12}});
-  map.addLayer({id:'zones-line',type:'line',source:'zones',paint:{'line-color':'#ff8a1f','line-width':2.2,'line-opacity':.95}});
+  map.addLayer({id:'zones-fill',type:'fill',source:'zones',layout:{visibility:zoneOn?'visible':'none'},paint:{'fill-color':'#ff8a1f','fill-opacity':.12}});
+  map.addLayer({id:'zones-line',type:'line',source:'zones',layout:{visibility:zoneOn?'visible':'none'},paint:{'line-color':'#ff8a1f','line-width':2.2,'line-opacity':.95}});
   map.addLayer({id:'flow-cell',type:'fill',source:'flow',filter:['==',['geometry-type'],'Polygon'],paint:{'fill-color':['get','c'],'fill-opacity':.45}});
   map.addLayer({id:'flow',type:'line',source:'flow',filter:['==',['geometry-type'],'LineString'],layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':['get','c'],'line-width':['interpolate',['linear'],['zoom'],13,2,15,4,17,8,19,14],'line-opacity':.92}});
-  map.addLayer({id:'roads',type:'line',source:'roads',paint:{'line-color':'#ffffff','line-width':4,'line-opacity':.55}});
+  map.addLayer({id:'roads_c',type:'line',source:'roads',layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':'#fff','line-width':['interpolate',['linear'],['zoom'],12,4,15,6.5,18,11],'line-opacity':.9}});
+  map.addLayer({id:'roads',type:'line',source:'roads',layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':'#2b2f36','line-width':['interpolate',['linear'],['zoom'],12,2,15,3.5,18,7],'line-opacity':.85}});
   map.addLayer({id:'radius-fill',type:'fill',source:'radius',paint:{'fill-color':'#1d4fa8','fill-opacity':.07}});
   map.addLayer({id:'radius-line',type:'line',source:'radius',paint:{'line-color':'#ffffff','line-width':2.5,'line-dasharray':[2,1.5]}});
   map.addLayer({id:'parcel-fill',type:'fill',source:'parcel',paint:{'fill-color':CL,'fill-opacity':.35}});
@@ -871,7 +873,7 @@ function getCam(){
 function camHeight(c){const h=($('map').clientHeight||560);return Math.max(250,78271.517*Math.cos(c.lat*Math.PI/180)/2**c.zoom*h*.87)}
 let bld3d=true,heatOn=true;
 $('heatBtn').addEventListener('click',()=>{heatOn=!heatOn;$('heatBtn').classList.toggle('on',heatOn);$('heatBtn').setAttribute('aria-pressed',heatOn);$('heatKey').style.opacity=heatOn?1:.4;if(mapReady)map.setLayoutProperty('heat','visibility',heatOn?'visible':'none')});
-let storeOn=false,zoneOn=true;
+let storeOn=false,zoneOn=false;
 $('storeBtn').addEventListener('click',()=>{storeOn=!storeOn;$('storeBtn').classList.toggle('on',storeOn);$('storeBtn').setAttribute('aria-pressed',storeOn);if(mapReady)map.setLayoutProperty('stores','visibility',storeOn?'visible':'none');renderStoreKey()});
 $('zoneBtn').addEventListener('click',()=>{zoneOn=!zoneOn;$('zoneBtn').classList.toggle('on',zoneOn);$('zoneBtn').setAttribute('aria-pressed',zoneOn);if(mapReady)for(const l of['zones-fill','zones-line'])map.setLayoutProperty(l,'visibility',zoneOn?'visible':'none')});
 function syncBld(){if(!mapReady)return;map.setLayoutProperty('bldg3d','visibility',bld3d&&viewMode==='bird'?'visible':'none')}
@@ -1049,7 +1051,7 @@ async function vwFeature(layer,lng,lat,geom){const d=await jsonp(vwUrl(`data?ser
 async function loadLand(force){
  if(!S.pt){st2('vwStatus','먼저 대상지를 지정하세요.',true);return false}
  if(!vwKey()){st2('vwStatus','VWorld 인증키가 없습니다. 위쪽 ‘인증키’ 또는 config.js에 넣으세요.',true);return false}
- const{lat,lng}=S.pt,seq=++landSeq,btn=$('btnVw');btn.disabled=true;st2('vwStatus','VWorld에서 필지를 찾는 중…');
+ const{lat,lng}=S.pt,seq=++landSeq,btn={};st2('vwStatus','VWorld에서 필지를 찾는 중…');
  try{
   const f=(await vwFeature('LP_PA_CBND_BUBUN',lng,lat,true))[0];if(seq!==landSeq)return false;
   if(!f)throw new Error('이 지점에서 필지를 찾지 못했습니다. 도로·하천 위라면 필지 안쪽을 클릭하세요.');
@@ -1192,7 +1194,7 @@ function miniBase(el,opt){const T=baseTiles(),wms=(opt.wms||[]).filter(()=>vwKey
  return new maplibregl.Map({container:el,pitch:0,bearing:0,maxPitch:0,dragRotate:false,pitchWithRotate:false,touchPitch:false,preserveDrawingBuffer:true,attributionControl:{compact:true},cooperativeGestures:false,
   style:{version:8,sources:{...(T.vw?{osm_fb:{type:'raster',tileSize:256,maxzoom:19,tiles:['https://tile.openstreetmap.org/{z}/{x}/{y}.png'],attribution:'© OpenStreetMap'}}:{}),
    base:{type:'raster',tileSize:256,maxzoom:19,tiles:T.base,attribution:T.vw?'© 브이월드(국토교통부)':'© OpenStreetMap'},...Object.fromEntries(wms.map(n=>['w_'+n,{type:'raster',tileSize:256,tiles:wmsTiles(n)}]))},
-   layers:[{id:'bg',type:'background',paint:{'background-color':'#eef0f2'}},...(T.vw?[{id:'osm_fb',type:'raster',source:'osm_fb'}]:[]),{id:'base',type:'raster',source:'base',paint:{'raster-saturation':-.4,'raster-opacity':.9}},
+   layers:[{id:'bg',type:'background',paint:{'background-color':'#eef0f2'}},...(T.vw?[{id:'osm_fb',type:'raster',source:'osm_fb',paint:GRAY}]:[]),{id:'base',type:'raster',source:'base',paint:GRAY},
     ...wms.map(n=>({id:'w_'+n,type:'raster',source:'w_'+n,paint:{'raster-opacity':n==='zoning'?.55:.85}}))]},
   ...(opt.bounds?{bounds:opt.bounds,fitBoundsOptions:{padding:opt.pad||30,maxZoom:opt.maxZoom||17}}:{center:opt.center,zoom:opt.zoom})})}
 function miniMap(id,opt,draw){const el=$(id);if(!el||typeof maplibregl==='undefined')return;if(MINI[id]){MINI[id].remove();delete MINI[id]}
@@ -1211,7 +1213,7 @@ function lbl(m,ll,html,cls='fac',icon=''){const e=document.createElement('div');
 const siteMk=(m,c)=>lbl(m,[c.lng,c.lat],'대상지','site');
 const keyHTML=a=>a.map(([c,t,sh])=>`<span><i style="display:inline-block;width:${sh==='l'?18:11}px;height:${sh==='l'?4:11}px;border-radius:${sh==='s'?3:sh==='l'?2:'50%'};background:${c}"></i>${t}</span>`).join('');
 const bnds=(c,R)=>{const dy=R/111320,dx=R/(111320*Math.cos(c.lat*Math.PI/180));return[[c.lng-dx,c.lat-dy],[c.lng+dx,c.lat+dy]]};
-function lMaps(r){const c=S.pt;if(!c||!r)return;const roadsF=w=>r.roads.flatMap(x=>x.geoms.map(g=>({type:'Feature',geometry:{type:'LineString',coordinates:g.map(p=>[p.lon,p.lat])},properties:{c:'#c4122f',w,n:x.name}})));
+function lMaps(r){const c=S.pt;if(!c||!r)return;const roadsF=w=>r.roads.flatMap(x=>x.geoms.map(g=>({type:'Feature',geometry:{type:'LineString',coordinates:g.map(p=>[p.lon,p.lat])},properties:{c:'#2b2f36',w,n:x.name}})));
  // 협역 접근성
  const wk=r.walk;miniMap('mm_L1',{bounds:bnds(c,Math.max(560,Math.min(900,(wk?.to?.d||0)+250))),pad:24},m=>{addRings(m,c,[250,500],x=>`도보 ${Math.round(x/75)}분`);addLines(m,'roads',roadsF(4),true);
   if(wk)addLines(m,'walk',[{type:'Feature',geometry:{type:'LineString',coordinates:wk.geom},properties:{c:'#1f8a4c',w:5}}],true),wk.ok||m.setPaintProperty('walk','line-dasharray',[2,1.5]);
@@ -1219,7 +1221,7 @@ function lMaps(r){const c=S.pt;if(!c||!r)return;const roadsF=w=>r.roads.flatMap(
   if(wk)lbl(m,[wk.to.lng,wk.to.lat],`${esc(wk.to.name||'철도역')}<small>도보 ${fmt(wk.dist)}m · 약 ${wk.min}분${wk.ok?'':' (추정)'}</small>`,'fac',' style="background:#e0a800"');
   const bs=r.cat.bus.items.filter(i=>i.d<=300);if(bs[0])lbl(m,[bs[0].lng,bs[0].lat],`정류장 ${esc(bs[0].name||'')}<small>${mt(bs[0].d)} · 300m 안 ${bs.length}곳</small>`,'hub');
   if(r.roads[0]){const g=r.roads[0].geoms[0],p=g[Math.floor(g.length/2)];lbl(m,[p.lon,p.lat],`${esc(r.roads[0].name)}<small>간선도로 ${mt(r.roads[0].d)}</small>`,'hub',' style="background:#c4122f"')}siteMk(m,c)});
- $('mk_L1').innerHTML=keyHTML([['#ffd400','대상지'],['#e0a800','철도역·출입구'],['#1d4fa8','버스정류장'],['#c4122f','간선도로','l'],['#1f8a4c','역까지 도보 경로','l']])+'<span>점선 원: 도보 250m(약 3분) · 500m(약 7분)</span>';
+ $('mk_L1').innerHTML=keyHTML([['#ffd400','대상지'],['#e0a800','철도역·출입구'],['#1d4fa8','버스정류장'],['#2b2f36','간선도로','l'],['#1f8a4c','역까지 도보 경로','l']])+'<span>점선 원: 도보 250m(약 3분) · 500m(약 7분)</span>';
  // 생활편의·상권
  miniMap('mm_L2',{bounds:bnds(c,Math.min(r.R,800)),pad:20},m=>{addRings(m,c,[300,500],x=>x+'m');
   addPts(m,'food',ptF(r.cat.food.items,'#e2574c',3.5));addPts(m,'retail',ptF(r.cat.retail.items,'#9b4fb8',3.5));addPts(m,'daily',ptF(r.cat.daily.items,'#2aa39a',5));addPts(m,'park',ptF(r.cat.parking.items,'#5b5c63',5));
@@ -1227,7 +1229,7 @@ function lMaps(r){const c=S.pt;if(!c||!r)return;const roadsF=w=>r.roads.flatMap(
   if(r.hot)lbl(m,[r.hot.lng,r.hot.lat],`활동 밀집 지점<small>${r.hot.dir}쪽 ${mt(r.hot.d)}</small>`,'hot');siteMk(m,c)});
  $('mk_L2').innerHTML=keyHTML([['#ffd400','대상지'],['#2aa39a',`생활편의 ${r.cat.daily.count}`],['#e2574c',`음식·카페 ${r.cat.food.count}`],['#9b4fb8',`판매·상업 ${r.cat.retail.count}`],['#5b5c63',`주차장 ${r.cat.parking.count}`]])+'<span>점선 원: 300m · 500m</span>';
  // 녹지·환경
- miniMap('mm_L4',{bounds:bnds(c,Math.min(r.R,1000)),pad:20},m=>{addRings(m,c,[500,1000].filter(x=>x<=r.R),x=>x+'m');addLines(m,'roads',roadsF(3),false);m.setPaintProperty('roads','line-color','#ef7d22');m.setPaintProperty('roads','line-opacity',.75);
+ miniMap('mm_L4',{bounds:bnds(c,Math.min(r.R,1000)),pad:20},m=>{addRings(m,c,[500,1000].filter(x=>x<=r.R),x=>x+'m');addLines(m,'roads',roadsF(3.5),true);m.setPaintProperty('roads','line-color','#ef7d22');
   addPts(m,'green',ptF(r.cat.green.items,'#2e9c5a',6));addPts(m,'nuis',ptF(r.cat.nuis.items,'#2b2b2b',6));
   const g=r.cat.green.near;if(g)lbl(m,[g.lng,g.lat],`${esc(g.name||'공원·여가')}<small>최근접 공원·여가 ${mt(g.d)}</small>`,'fac',' style="background:#2e9c5a"');
   const n=r.cat.nuis.near;if(n)lbl(m,[n.lng,n.lat],`${esc(n.name||'기피·위험시설')}<small>기피·위험 ${mt(n.d)}</small>`,'fac',' style="background:#2b2b2b"');siteMk(m,c)});
@@ -1246,7 +1248,7 @@ function regMapInit(){if(regMap){regMap.remove();regMap=null}const el=$('regMap'
   style:{version:8,sources:{
    ...(T.vw?{osm_fb:{type:'raster',tileSize:256,maxzoom:19,tiles:['https://tile.openstreetmap.org/{z}/{x}/{y}.png'],attribution:'© OpenStreetMap'}}:{}),
    base:{type:'raster',tileSize:256,maxzoom:19,tiles:T.base,attribution:T.vw?'© 브이월드(국토교통부)':'© OpenStreetMap'}},
-   layers:[{id:'bg',type:'background',paint:{'background-color':'#eef0f2'}},...(T.vw?[{id:'osm_fb',type:'raster',source:'osm_fb'}]:[]),{id:'base',type:'raster',source:'base',paint:{'raster-saturation':-.35}}]},
+   layers:[{id:'bg',type:'background',paint:{'background-color':'#eef0f2'}},...(T.vw?[{id:'osm_fb',type:'raster',source:'osm_fb',paint:GRAY}]:[]),{id:'base',type:'raster',source:'base',paint:GRAY}]},
   bounds:regB=pts.reduce((b,p)=>[[Math.min(b[0][0],p[0]),Math.min(b[0][1],p[1])],[Math.max(b[1][0],p[0]),Math.max(b[1][1],p[1])]],[[c.lng,c.lat],[c.lng,c.lat]]),fitBoundsOptions:{padding:regPad(el),maxZoom:13}});
  regRO?.disconnect();let rw=el.clientWidth;regRO=new ResizeObserver(()=>{if(!regMap||Math.abs(el.clientWidth-rw)<40)return;rw=el.clientWidth;regMap.resize();regMap.fitBounds(regB,{padding:regPad(el),maxZoom:13,animate:false})});regRO.observe(el);
  regMap.touchZoomRotate.disableRotation();regMap.addControl(new maplibregl.NavigationControl({showCompass:false}),'top-right');regMap.addControl(new maplibregl.ScaleControl({maxWidth:110,unit:'metric'}),'bottom-left');
@@ -1255,7 +1257,8 @@ const rmap=regMap;let rdone=false;const rgo=fn=>()=>{if(rdone||!rmap.style?._loa
   regMap.addSource('rings',{type:'geojson',data:F(rings.map(m=>({type:'Feature',geometry:{type:'LineString',coordinates:ringPoly(c.lat,c.lng,m)},properties:{m}})))});
   regMap.addLayer({id:'rings',type:'line',source:'rings',paint:{'line-color':'#17181c','line-opacity':.35,'line-width':1,'line-dasharray':[3,3]}});
   regMap.addSource('net',{type:'geojson',data:F((rg.net||[]).map(w=>({type:'Feature',geometry:{type:'LineString',coordinates:w.c},properties:{m:w.hw==='motorway'?1:0}})))});
-  regMap.addLayer({id:'net',type:'line',source:'net',layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':['case',['==',['get','m'],1],'#1d4fa8','#5b7bd5'],'line-width':['case',['==',['get','m'],1],4,2.5],'line-opacity':.45}});
+  regMap.addLayer({id:'net_c',type:'line',source:'net',layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':'#fff','line-width':['case',['==',['get','m'],1],8,6],'line-opacity':.9}});
+  regMap.addLayer({id:'net',type:'line',source:'net',layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':['case',['==',['get','m'],1],'#1d4fa8','#4a6fd0'],'line-width':['case',['==',['get','m'],1],4.5,3],'line-opacity':.95}});
   const lf=(t,w)=>({type:'Feature',geometry:{type:'LineString',coordinates:t.geom},properties:{col:t.gc,w,ok:t.ok?1:0}});
   regMap.addSource('links',{type:'geojson',data:F([...hubs.map(h=>lf(h,2)),...fac.map(f=>lf(f,4.5))])});
   regMap.addLayer({id:'links_c',type:'line',source:'links',filter:['==',['get','ok'],1],layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':'#fff','line-width':['+',['get','w'],3]}});
@@ -1989,7 +1992,7 @@ function apply(d,runIt){if(!d)return;
  for(const f of FIELDS)if(d.fields?.[f]!=null&&$(f))$(f).value=d.fields[f];
  S.autoSwot=d.autoSwot||{};S.addrText=d.addrText||'';
  if(d.pt){const land=d.land,stats=d.stats;setPoint(d.pt.lat,d.pt.lng,false);
-  if(land){landSeq++;S.land=land;$('ov_pnu').textContent=land.pnu||'—';$('btnVw').disabled=false;st2('vwStatus',`저장된 VWorld 토지 정보 (${land.at})`)}
+  if(land){landSeq++;S.land=land;$('ov_pnu').textContent=land.pnu||'—';st2('vwStatus',`저장된 VWorld 토지 정보 (${land.at})`)}
   if(stats){S.stats=stats;renderPopCompare();st2('sgStatus',`저장된 SGIS ${stats.year}년 자료`)}
   if(d.seoul)S.seoul=d.seoul;
   showAddr();fmtAll();if(runIt)run()}}
@@ -2002,7 +2005,6 @@ $('fileLoad').addEventListener('change',async e=>{const f=e.target.files[0];if(!
 $('btnGeo').addEventListener('click',geocode);
 $('addr').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();geocode()}});
 $('btnRun').addEventListener('click',run);
-$('btnVw').addEventListener('click',()=>loadLand(true));
 $('btnSgis').addEventListener('click',()=>loadStats(true));
 $('btnSwot').addEventListener('click',()=>fillSwot(true));
 
