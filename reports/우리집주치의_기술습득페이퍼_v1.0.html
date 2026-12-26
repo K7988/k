@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>우리집 주치의 — 기술 습득 실행 페이퍼 v1.0</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@500;700;900&family=IBM+Plex+Sans+KR:wght@300;400;600&display=swap');
+:root{--ink:#1B2A2F;--sub:#3A4648;--mute:#5E6866;--green:#D6246E;--plum:#3A4648;--cg:#7F8A88;--lg:#CDD3D2;--fog:#E3E6E6;--light:#F1F2F2;--hair:#DAD9D2}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'IBM Plex Sans KR',sans-serif;color:var(--ink);background:#fff;font-size:14.5px;line-height:1.75;word-break:keep-all}
+.wrap{max-width:1560px;margin:0 auto;padding:48px 40px 64px}
+header{border-bottom:2px solid var(--ink);padding-bottom:22px;margin-bottom:34px;display:grid;grid-template-columns:1fr 420px;gap:40px;align-items:end}
+.kick{font-family:'Noto Sans KR';font-weight:700;font-size:11px;letter-spacing:3px;color:var(--green)}
+h1{font-family:'Noto Sans KR';font-weight:900;font-size:38px;line-height:1.2;margin-top:8px}
+h1 small{display:block;font-size:17px;font-weight:500;color:var(--sub);margin-top:8px}
+.lead{border-left:3px solid var(--green);padding-left:14px;font-size:13.5px;color:var(--sub)}
+.meta{font-size:11.5px;color:var(--mute);margin-top:8px}
+.grid{display:grid;grid-template-columns:190px 1fr;gap:40px;align-items:start}
+.sbody{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:36px;align-items:start}
+aside.rail{border-left:1px solid var(--hair);padding-left:22px;position:sticky;top:14px}
+aside.rail .rt{font-size:10.5px;letter-spacing:2px;color:var(--mute);margin-bottom:4px}
+aside.rail .card{padding:10px 0 12px;margin-bottom:4px}
+aside.rail .card h3{font-size:13px}
+.src{font-size:10.3px;color:var(--mute);line-height:1.5;margin-top:4px}
+.ofc,.prs{display:inline-block;font-size:9.5px;font-weight:700;padding:0 5px;border-radius:3px;margin-right:3px;vertical-align:1px}
+.ofc{background:var(--ink);color:#fff}.prs{border:1px solid var(--cg);color:var(--mute)}
+ul.rl{margin:4px 0 0 16px;font-size:12px;color:var(--sub)} ul.rl li{margin-bottom:2px}
+.kpi .v{font-size:21px}
+nav.toc{position:sticky;top:20px;border-top:2px solid var(--ink);padding-top:12px}
+nav.toc .t{font-size:10.5px;letter-spacing:2px;color:var(--mute);margin-bottom:8px}
+nav.toc a{display:grid;grid-template-columns:30px 1fr;align-items:baseline;padding:7px 0 7px 8px;border-bottom:1px solid var(--hair);color:var(--sub);text-decoration:none;font-family:'Noto Sans KR';font-weight:500;font-size:13.5px;border-left:3px solid transparent;transition:.15s}
+nav.toc a b{font-weight:900;font-size:15px;color:var(--cg)}
+nav.toc a:hover{background:var(--light);color:var(--ink)}
+nav.toc a.on{border-left-color:var(--green);color:var(--ink);font-weight:700;background:var(--light)}
+nav.toc a.on b{color:var(--green)}
+nav.toc .pt{font-size:10.5px;color:var(--mute);margin:12px 0 2px;letter-spacing:.5px}.toc .pt b{color:var(--green);font-weight:700;letter-spacing:1.5px;margin-right:4px}
+.toc a{padding:5px 0 5px 8px;font-size:13px}
+.part{margin:34px 0 -6px;padding-top:14px;border-top:3px solid var(--ink);font-family:'Noto Sans KR';font-weight:900;font-size:22px;color:var(--ink)}.part span{display:inline-block;font-size:11px;letter-spacing:2.5px;color:var(--green);font-weight:700;margin-right:10px;vertical-align:4px}
+.toc .sub{font-size:10.5px;color:var(--mute);line-height:1.5;margin-top:12px}
+html{scroll-behavior:smooth} section{scroll-margin-top:16px}
+.mini{margin-top:8px}
+.hero{position:relative;margin:-8px 0 30px;height:300px;overflow:hidden}
+.hero img{width:100%;height:100%;object-fit:cover;filter:saturate(.9)}
+.hero .cap{position:absolute;left:0;bottom:0;right:0;padding:22px 28px 18px;background:linear-gradient(transparent,rgba(27,42,47,.85));color:#fff}
+.hero .cap b{display:block;font-family:'Noto Sans KR';font-weight:900;font-size:26px;line-height:1.3}
+.hero .cap span{font-size:12.5px;opacity:.85}
+figure.ph{margin:12px 0}
+figure.ph img{width:100%;display:block}
+figure.ph figcaption,.pcap{font-size:11px;color:var(--mute);margin-top:4px}
+.prow{display:grid;gap:8px;margin:12px 0}
+.prow.c2{grid-template-columns:1fr 1fr}.prow.c3{grid-template-columns:repeat(3,1fr)}.prow.c5{grid-template-columns:repeat(5,1fr)}
+.prow figure.ph{margin:0}
+.step5 figcaption{font-size:11.5px;color:var(--ink);text-align:center}
+.step5 figcaption b{display:block;font-family:'Noto Sans KR';font-size:14px;color:var(--green)}
+.map{border:1px solid var(--hair);margin:10px 0 4px}
+.h4{font-family:Noto Sans KR;font-size:14px;margin:16px 0 6px}
+section{padding-bottom:30px;margin-bottom:30px;border-bottom:1px solid var(--hair)}
+section:last-child{border-bottom:none}
+.sh{display:flex;align-items:baseline;gap:12px;margin-bottom:12px}
+.sh .no{font-family:'Noto Sans KR';font-weight:900;font-size:30px;color:var(--ink);line-height:1}
+.sh h2{font-family:'Noto Sans KR';font-weight:700;font-size:21px}
+.sh .en{font-size:11px;letter-spacing:2px;color:var(--mute);margin-left:auto}
+.msg{font-family:'Noto Sans KR';font-weight:700;font-size:17px;line-height:1.55;border-left:3px solid var(--green);padding-left:12px;margin:6px 0 14px}
+p{margin-bottom:10px;color:var(--sub)}
+b.g{color:var(--green)} b.p{color:var(--plum)}
+ul.pts{list-style:none;margin:8px 0 4px}
+ul.pts li{padding:9px 0 9px 0;border-top:1px solid var(--hair);display:grid;grid-template-columns:150px 1fr;gap:14px;color:var(--sub)}
+ul.pts li:last-child{border-bottom:1px solid var(--hair)}
+ul.pts li strong{font-family:'Noto Sans KR';color:var(--ink);font-weight:700}
+table{width:100%;border-collapse:collapse;font-size:13px;margin:8px 0}
+th{text-align:left;font-weight:700;border-top:2px solid var(--ink);border-bottom:1px solid var(--ink);padding:8px 8px}
+td{border-bottom:1px solid var(--hair);padding:8px 8px;color:var(--sub);vertical-align:top}
+td.k{color:var(--ink);font-weight:600;white-space:nowrap}
+.tag{display:inline-block;font-size:10.5px;font-weight:600;padding:1px 7px;border:1px solid var(--cg);color:var(--mute);border-radius:9px;margin-left:6px;vertical-align:1px}
+.oneline{background:var(--fog);border-top:3px solid var(--green);padding:18px 20px;margin:10px 0 16px}
+.oneline .l{font-size:11px;letter-spacing:2px;color:var(--green);font-weight:700}
+.oneline .t{font-family:'Noto Sans KR';font-weight:900;font-size:24px;line-height:1.35;margin-top:4px}
+.oneline .d{font-size:13px;color:var(--sub);margin-top:6px}
+.trend{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin:10px 0 12px}
+.trend div{background:var(--light);padding:12px 14px}
+.trend h4{font-family:'Noto Sans KR';font-size:14px;margin-bottom:2px}
+.trend p{font-size:12.5px;margin:0}
+/* right rail */
+aside{}
+.card{border-top:2px solid var(--ink);padding:14px 0 18px;margin-bottom:6px}
+.card h3{font-family:'Noto Sans KR';font-size:14px;font-weight:700;margin-bottom:10px;display:flex;align-items:center;gap:7px}
+.card h3:before{content:'';width:8px;height:8px;background:var(--green);display:inline-block}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px}
+.kpi .v{font-family:'Noto Sans KR';font-weight:900;font-size:26px;line-height:1.1}
+.kpi .v.g{color:var(--green)} .kpi .v.p{color:var(--plum)}
+.kpi .l{font-size:12px;font-weight:600;margin-top:3px}
+.kpi .s{font-size:10.5px;color:var(--mute);line-height:1.45;margin-top:2px}
+.note{font-size:10.8px;color:var(--mute);line-height:1.55;margin-top:6px}
+.steps{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;text-align:center}
+.steps div{background:var(--light);padding:10px 4px}
+.steps div.h{background:var(--fog);border-top:3px solid var(--green)}
+.steps b{display:block;font-family:'Noto Sans KR';font-size:13px}
+.steps span{font-size:10.5px;color:var(--mute);line-height:1.35;display:block;margin-top:2px}
+.box{background:var(--light);border-left:3px solid var(--green);padding:12px 14px;font-size:12.5px;color:var(--sub)}
+.box li{margin-left:16px;margin-bottom:3px}
+footer{margin-top:28px;padding-top:14px;border-top:1px solid var(--ink);font-size:11px;color:var(--mute);line-height:1.7}
+footer a{color:var(--mute)}
+@media (max-width:1200px){.sbody{grid-template-columns:1fr}aside.rail{position:static;border-left:none;padding-left:0;border-top:1px solid var(--hair)}}
+@media (max-width:760px){header,.grid{grid-template-columns:1fr}aside{grid-column:auto}nav.toc{position:static}ul.pts li{grid-template-columns:1fr}}
+@media print{.wrap{padding:24px}aside{position:static}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div>
+    <div class="kick">SKILL ACQUISITION PAPER</div>
+    <h1>「우리집 주치의」 기술 습득 실행 페이퍼<small>자격증 과정 · 교육기관 · 시험 과목과 방법 · 학습 계획 · 예산</small></h1>
+  </div>
+  <div>
+    <div class="lead">사업화 기획안 v1.2에서 제시한 자격과 역량을 12개월 안에 갖추기 위한 실행 문서이다. 무엇을, 어디서, 어떤 시험으로, 어떤 순서와 비용으로 취득하는지를 정한다.</div>
+    <div class="meta"><span class="tag">확인</span>시험 정보는 Q-Net · 법령 원문 · 공공기관 공개 자료 기준 (2026. 12. 26. 조회)<br>기술 습득 실행 페이퍼 v1.0 · 2026. 12. 26</div>
+  </div>
+</header>
+<div style="background:#1B2A2F;color:#fff;padding:26px 30px;margin:22px 0 26px;display:grid;grid-template-columns:1.6fr 1fr 1fr 1fr;gap:20px;align-items:end"><div><div style="font-size:24px;font-weight:800">자격은 최소로, 숙련은 끝까지.</div><div style="font-size:12.5px;opacity:.8;margin-top:6px">서비스 범위를 여는 자격만 취득하고, 나머지는 단기 교육과 견습으로 채운다</div></div><div><div style="font-size:26px;font-weight:800;color:#F06A9E">12개월</div><div style="font-size:12px;opacity:.85">개업까지</div></div><div><div style="font-size:26px;font-weight:800;color:#fff">2 + 1</div><div style="font-size:12px;opacity:.85">국가자격 + 법정 인정</div></div><div><div style="font-size:26px;font-weight:800;color:#fff">약 200만 원</div><div style="font-size:12px;opacity:.85">자기 부담 (가정)</div></div></div>
+<div class="grid">
+<nav class="toc">
+  <div class="t">CONTENTS</div>
+  <div class="pt"><b>PART 1</b> 포트폴리오</div>
+  <a href="#t0"><b>00</b>요약 — 12개월 포트폴리오</a>
+  <div class="pt"><b>PART 2</b> 핵심 자격</div>
+  <a href="#t1"><b>01</b>전기기능사</a>
+  <a href="#t2"><b>02</b>전기공사기술자 인정</a>
+  <a href="#t3"><b>03</b>요양보호사</a>
+  <div class="pt"><b>PART 3</b> 보완 · 실행</div>
+  <a href="#t4"><b>04</b>선택 자격 · 단기 교육</a>
+  <a href="#t5"><b>05</b>교육비 지원 · 예산</a>
+  <a href="#t6"><b>06</b>월별 실행 체크리스트</a>
+  <div class="sub">항목을 누르면 해당 섹션으로 이동합니다.</div>
+</nav>
+<main>
+<div class="part"><span>PART 1</span>포트폴리오</div>
+<section id="t0">
+  <div class="sh"><span class="no">00</span><h2>요약 — 12개월 자격 · 기술 포트폴리오</h2><span class="en">SUMMARY</span></div>
+<div class="sbody"><div class="sc">
+
+  <div class="msg" style="font-size:16px">개업까지 12개월 동안 <b class="g">국가자격 2개(전기기능사 · 요양보호사)</b>, <b class="g">법정 인정 1개(전기공사기술자)</b>, <b class="g">단기 교육 5종</b>, <b class="g">현장 견습 3개월</b>을 순서대로 갖춘다. 핵심 경로는 <b class="g">전기기능사 → 전기공사기술자 인정</b>이며, 요양보호사는 같은 기간에 야간 · 주말로 병행한다.</div>
+  <h4 class="h4">자격 · 교육 포트폴리오</h4>
+  <table style="font-size:12.5px"><tr><th>자격 · 교육</th><th>구분</th><th>여는 서비스 범위</th><th>기간 (목표)</th><th>비용 (가정 포함)</th></tr><tr><td class="k" style="color:#D6246E">전기기능사</td><td><span style="display:inline-block;white-space:nowrap;padding:1px 8px;border-radius:10px;font-size:11px;font-weight:700;color:#fff;background:#D6246E">필수</span></td><td>L2 전기 교환 작업의 신뢰 기반, 전기공사기술자 인정의 전제</td><td>5~6개월</td><td>응시료 120,700원 + 교재 · 공구</td></tr><tr><td class="k" style="color:#D6246E">전기공사기술자 인정 (초급)</td><td><span style="display:inline-block;white-space:nowrap;padding:1px 8px;border-radius:10px;font-size:11px;font-weight:700;color:#fff;background:#D6246E">필수</span></td><td>단독주택 전기 개선 · 보수 (시행령 제5조제1항제5호)</td><td>기능사 취득 후 1~2개월</td><td>양성교육비 (협회 확인)</td></tr><tr><td class="k">응급처치 · 심폐소생술</td><td><span style="display:inline-block;white-space:nowrap;padding:1px 8px;border-radius:10px;font-size:11px;font-weight:700;color:#fff;background:#D6246E">필수</span></td><td>혼자 사는 고객의 위기 대응</td><td>1일</td><td>무료 ~ 소액</td></tr><tr><td class="k">치매 이해 교육</td><td><span style="display:inline-block;white-space:nowrap;padding:1px 8px;border-radius:10px;font-size:11px;font-weight:700;color:#fff;background:#D6246E">필수</span></td><td>인지 저하 고객 응대</td><td>반나절 (온라인)</td><td>무료</td></tr><tr><td class="k">집수리 기초 과정</td><td><span style="display:inline-block;white-space:nowrap;padding:1px 8px;border-radius:10px;font-size:11px;font-weight:700;color:#fff;background:#D6246E">필수</span></td><td>L1 생활 정비 전반</td><td>1~2개월</td><td>공공 과정 무료</td></tr><tr><td class="k">요양보호사</td><td><span style="display:inline-block;white-space:nowrap;padding:1px 8px;border-radius:10px;font-size:11px;font-weight:700;color:#fff;background:#1B2A2F">권장</span></td><td>기관 신뢰, 고령자 이해 · 관찰 역량</td><td>3~6개월 (320시간)</td><td>교육비 (지역 · 지원 여부별)</td></tr><tr><td class="k">에어컨 · 세탁기 분해 세척</td><td><span style="display:inline-block;white-space:nowrap;padding:1px 8px;border-radius:10px;font-size:11px;font-weight:700;color:#fff;background:#1B2A2F">권장</span></td><td>가전 위생 L2 상품</td><td>1~4주</td><td>민간 과정 (내일배움 확인)</td></tr><tr><td class="k">스마트 기기 설치 교육</td><td><span style="display:inline-block;white-space:nowrap;padding:1px 8px;border-radius:10px;font-size:11px;font-weight:700;color:#fff;background:#1B2A2F">권장</span></td><td>도어락 · 센서 · 응급호출기 L3</td><td>수일</td><td>제조사 프로그램</td></tr><tr><td class="k">공조냉동기계기능사</td><td><span style="display:inline-block;white-space:nowrap;padding:1px 8px;border-radius:10px;font-size:11px;font-weight:700;color:#fff;background:#7F8A88">선택</span></td><td>에어컨 구조 이해 (설치 · 냉매 작업은 하지 않음)</td><td>4~6개월</td><td>응시료 별도</td></tr><tr><td class="k">현장 견습</td><td><span style="display:inline-block;white-space:nowrap;padding:1px 8px;border-radius:10px;font-size:11px;font-weight:700;color:#fff;background:#D6246E">필수</span></td><td>독립 수행 인증 전 실제 고객 집 경험</td><td>3개월</td><td>무급 ~ 저임금</td></tr></table>
+  <h4 class="h4">12개월 습득 일정</h4>
+  <svg viewBox="0 0 900 300" width="100%" font-family="IBM Plex Sans KR, sans-serif" style="display:block"><line x1="190" y1="6" x2="190" y2="296" stroke="#E4E7E7"/><text x="219" y="16" font-size="10" fill="#5E6866" text-anchor="middle" font-weight="400">1월</text><line x1="248" y1="6" x2="248" y2="296" stroke="#E4E7E7"/><text x="277" y="16" font-size="10" fill="#5E6866" text-anchor="middle" font-weight="400">2월</text><line x1="306" y1="6" x2="306" y2="296" stroke="#E4E7E7"/><text x="335" y="16" font-size="10" fill="#5E6866" text-anchor="middle" font-weight="400">3월</text><line x1="364" y1="6" x2="364" y2="296" stroke="#E4E7E7"/><text x="393" y="16" font-size="10" fill="#5E6866" text-anchor="middle" font-weight="400">4월</text><line x1="422" y1="6" x2="422" y2="296" stroke="#E4E7E7"/><text x="451" y="16" font-size="10" fill="#5E6866" text-anchor="middle" font-weight="400">5월</text><line x1="480" y1="6" x2="480" y2="296" stroke="#E4E7E7"/><text x="509" y="16" font-size="10" fill="#5E6866" text-anchor="middle" font-weight="400">6월</text><line x1="538" y1="6" x2="538" y2="296" stroke="#E4E7E7"/><text x="567" y="16" font-size="10" fill="#5E6866" text-anchor="middle" font-weight="400">7월</text><line x1="596" y1="6" x2="596" y2="296" stroke="#E4E7E7"/><text x="625" y="16" font-size="10" fill="#5E6866" text-anchor="middle" font-weight="400">8월</text><line x1="654" y1="6" x2="654" y2="296" stroke="#E4E7E7"/><text x="683" y="16" font-size="10" fill="#5E6866" text-anchor="middle" font-weight="400">9월</text><line x1="712" y1="6" x2="712" y2="296" stroke="#E4E7E7"/><text x="741" y="16" font-size="10" fill="#5E6866" text-anchor="middle" font-weight="400">10월</text><line x1="770" y1="6" x2="770" y2="296" stroke="#E4E7E7"/><text x="799" y="16" font-size="10" fill="#5E6866" text-anchor="middle" font-weight="400">11월</text><line x1="828" y1="6" x2="828" y2="296" stroke="#E4E7E7"/><text x="857" y="16" font-size="10" fill="#5E6866" text-anchor="middle" font-weight="400">12월</text><text x="8" y="41" font-size="12" fill="#1B2A2F" text-anchor="start" font-weight="800">집수리 기초</text><rect x="190" y="28" width="87.0" height="20" rx="3" fill="#7F8A88"/><text x="283.0" y="42" font-size="10.5" fill="#1B2A2F" text-anchor="start" font-weight="400">공공 집수리 과정</text><text x="8" y="71" font-size="12" fill="#1B2A2F" text-anchor="start" font-weight="800">응급 · 치매</text><rect x="219.0" y="58" width="29.0" height="20" rx="3" fill="#1B2A2F"/><text x="254" y="72" font-size="10.5" fill="#1B2A2F" text-anchor="start" font-weight="400">1일 + 온라인</text><text x="8" y="101" font-size="12" fill="#1B2A2F" text-anchor="start" font-weight="800">전기기능사 필기</text><rect x="248" y="88" width="116" height="20" rx="3" fill="#1B2A2F"/><text x="370" y="102" font-size="10.5" fill="#1B2A2F" text-anchor="start" font-weight="400">이론 · 기출 CBT</text><text x="8" y="131" font-size="12" fill="#1B2A2F" text-anchor="start" font-weight="800">전기기능사 실기</text><rect x="364" y="118" width="174" height="20" rx="3" fill="#D6246E"/><text x="370" y="132" font-size="10.5" fill="#fff" text-anchor="start" font-weight="400">배관 · 배선 · 시퀀스</text><text x="8" y="161" font-size="12" fill="#1B2A2F" text-anchor="start" font-weight="800">요양보호사</text><rect x="364" y="148" width="290" height="20" rx="3" fill="#9C1A52"/><text x="370" y="162" font-size="10.5" fill="#fff" text-anchor="start" font-weight="400">320시간 병행 (야간 · 주말)</text><text x="8" y="191" font-size="12" fill="#1B2A2F" text-anchor="start" font-weight="800">현장 견습</text><rect x="538" y="178" width="174" height="20" rx="3" fill="#7F8A88"/><text x="544" y="192" font-size="10.5" fill="#fff" text-anchor="start" font-weight="400">동네 업체 보조</text><text x="8" y="221" font-size="12" fill="#1B2A2F" text-anchor="start" font-weight="800">분해 세척 · 기기</text><rect x="596" y="208" width="87.0" height="20" rx="3" fill="#1B2A2F"/><text x="689.0" y="222" font-size="10.5" fill="#1B2A2F" text-anchor="start" font-weight="400">민간 과정 · 제조사</text><text x="8" y="251" font-size="12" fill="#1B2A2F" text-anchor="start" font-weight="800">기술자 인정</text><rect x="596" y="238" width="87.0" height="20" rx="3" fill="#D6246E"/><text x="689.0" y="252" font-size="10.5" fill="#1B2A2F" text-anchor="start" font-weight="400">양성교육 → 초급</text><text x="8" y="281" font-size="12" fill="#1B2A2F" text-anchor="start" font-weight="800">독립 수행 인증</text><rect x="712" y="268" width="174" height="20" rx="3" fill="#1B2A2F"/><text x="718" y="282" font-size="10.5" fill="#fff" text-anchor="start" font-weight="400">작업별 인증 · 개업 준비</text></svg>
+  <div style="border:1.5px solid #1B2A2F;padding:6px 14px 4px;margin:14px 0 4px;background:#fff"><div style="font-size:11px;letter-spacing:.12em;color:#5E6866;font-weight:700;padding:4px 0">쟁점 검토 — 가설 · 반증 · 결정</div><div style="display:grid;grid-template-columns:54px 1fr;gap:10px;padding:8px 0;border-top:1px solid #E3E6E6"><div style="font-weight:800;color:#1B2A2F;font-size:13.5px">가설</div><div style="font-size:12.8px;line-height:1.65">자격증을 많이 딸수록 사업 경쟁력이 커진다.</div></div><div style="display:grid;grid-template-columns:54px 1fr;gap:10px;padding:8px 0;border-top:1px solid #E3E6E6"><div style="font-weight:800;color:#5E6866;font-size:13.5px">반증</div><div style="font-size:12.8px;line-height:1.65">자격은 시간과 비용을 소모하고, 사업 범위를 넓히지 못하는 자격은 고객이 인지하지도 않는다. 전기기사 · 산업기사처럼 상위 자격은 이 사업의 작업 범위(경미한 공사)를 넓히지 못한다.</div></div><div style="display:grid;grid-template-columns:54px 1fr;gap:10px;padding:8px 0;border-top:1px solid #E3E6E6"><div style="font-weight:800;color:#D6246E;font-size:13.5px">결정</div><div style="font-size:12.8px;line-height:1.65"><b class="g">서비스 범위를 여는 자격만</b> 취득한다. 전기는 기능사 + 기술자 인정까지, 공조냉동은 선택, 나머지 역량은 단기 교육과 견습으로 채운다.</div></div></div>
+
+</div><aside class="rail"><div class="rt">근거 데이터</div>
+<div class="card"><h3>결정 사항</h3><ul style="font-size:12.5px;line-height:1.75;padding-left:18px;margin:6px 0"><li>핵심 경로: 전기기능사 → 전기공사기술자 인정</li><li>요양보호사는 병행 취득</li><li>상위 전기 자격(기사 · 산업기사)은 불필요</li><li>견습 3개월 생략 금지</li></ul><div class="src"><span class="tag">가정</span> 실행안</div></div>
+</aside></div>
+</section><div class="part"><span>PART 2</span>핵심 자격</div>
+<section id="t1">
+  <div class="sh"><span class="no">01</span><h2>전기기능사 — 시험 구조와 준비 방법</h2><span class="en">ELECTRICIAN CRAFTSMAN</span></div>
+<div class="sbody"><div class="sc">
+
+  <div class="msg">전기기능사는 <b class="g">응시자격 제한이 없는 국가기술자격</b>이다. 필기는 <b class="g">전기이론 · 전기기기 · 전기설비 3과목 60문항</b>, 실기는 <b class="g">약 4시간 30분의 작업형(배관 · 배선 공사와 시퀀스 제어회로 완성)</b>이다. 고령 수험자에게 어려운 것은 필기가 아니라 <b class="g">실기의 시간 압박</b>이므로, 실기 준비에 12주를 배정한다.</div>
+  <h4 class="h4">시험 개요 (한국산업인력공단 Q-Net)</h4>
+  <div style="display:grid;grid-template-columns:150px 1fr;border-top:2px solid #1B2A2F"><div style="padding:8px 10px;background:#F4F5F5;font-weight:800;font-size:12.5px;border-bottom:1px solid #E4E7E7">시행처</div><div style="padding:8px 12px;font-size:12.8px;line-height:1.65;border-bottom:1px solid #E4E7E7">한국산업인력공단 (Q-Net, 고객지원 1644-8000)</div><div style="padding:8px 10px;background:#F4F5F5;font-weight:800;font-size:12.5px;border-bottom:1px solid #E4E7E7">시험 횟수</div><div style="padding:8px 12px;font-size:12.8px;line-height:1.65;border-bottom:1px solid #E4E7E7">정기 기능사 시험 연 4회</div><div style="padding:8px 10px;background:#F4F5F5;font-weight:800;font-size:12.5px;border-bottom:1px solid #E4E7E7">필기 과목</div><div style="padding:8px 12px;font-size:12.8px;line-height:1.65;border-bottom:1px solid #E4E7E7">① 전기이론 ② 전기기기 ③ 전기설비</div><div style="padding:8px 10px;background:#F4F5F5;font-weight:800;font-size:12.5px;border-bottom:1px solid #E4E7E7">필기 방법</div><div style="padding:8px 12px;font-size:12.8px;line-height:1.65;border-bottom:1px solid #E4E7E7">객관식 4지택일형 60문항 (컴퓨터 기반 시험)</div><div style="padding:8px 10px;background:#F4F5F5;font-weight:800;font-size:12.5px;border-bottom:1px solid #E4E7E7">실기 과목</div><div style="padding:8px 12px;font-size:12.8px;line-height:1.65;border-bottom:1px solid #E4E7E7">전기설비작업 — 전기설비의 배관 및 배선공사, 시퀀스 제어회로 완성</div><div style="padding:8px 10px;background:#F4F5F5;font-weight:800;font-size:12.5px;border-bottom:1px solid #E4E7E7">실기 방법</div><div style="padding:8px 12px;font-size:12.8px;line-height:1.65;border-bottom:1px solid #E4E7E7">작업형, 4시간 30분 정도 · 실내 · 안전등급 4등급</div><div style="padding:8px 10px;background:#F4F5F5;font-weight:800;font-size:12.5px;border-bottom:1px solid #E4E7E7">지참 · 보호구</div><div style="padding:8px 12px;font-size:12.8px;line-height:1.65;border-bottom:1px solid #E4E7E7">니퍼 · 드라이버 · 쇠톱 등 수험자 지참공구 (목록 사전 확인), 면장갑 · 운동화. 보호구 착용 · 정리정돈 · 안전사항도 채점 대상</div><div style="padding:8px 10px;background:#F4F5F5;font-weight:800;font-size:12.5px;border-bottom:1px solid #E4E7E7">합격 기준</div><div style="padding:8px 12px;font-size:12.8px;line-height:1.65;border-bottom:1px solid #E4E7E7">필기 · 실기 각각 100점 만점에 60점 이상</div><div style="padding:8px 10px;background:#F4F5F5;font-weight:800;font-size:12.5px;border-bottom:1px solid #E4E7E7">수수료</div><div style="padding:8px 12px;font-size:12.8px;line-height:1.65;border-bottom:1px solid #E4E7E7">필기 14,500원 · 실기 106,200원</div><div style="padding:8px 10px;background:#F4F5F5;font-weight:800;font-size:12.5px;border-bottom:1px solid #E4E7E7">필기 유효기간</div><div style="padding:8px 12px;font-size:12.8px;line-height:1.65;border-bottom:1px solid #E4E7E7">필기 합격 발표일로부터 2년 내 실기 합격 필요</div><div style="padding:8px 10px;background:#F4F5F5;font-weight:800;font-size:12.5px;border-bottom:1px solid #E4E7E7">출제기준</div><div style="padding:8px 12px;font-size:12.8px;line-height:1.65;border-bottom:1px solid #E4E7E7">현행 2024. 1. 1.~2026. 12. 31. → <b>2027. 1. 1.~2029. 12. 31. 신규 기준 적용</b> (Q-Net 자료실에서 내려받아 확인)</div><div style="padding:8px 10px;background:#F4F5F5;font-weight:800;font-size:12.5px;border-bottom:1px solid #E4E7E7">공개문제</div><div style="padding:8px 12px;font-size:12.8px;line-height:1.65;border-bottom:1px solid #E4E7E7">Q-Net에서 실기 공개문제 내려받기 가능 (2025. 8. 4. 갱신본)</div></div>
+  <h4 class="h4">학습 계획 (필기 8주 + 실기 12주, 일부 중첩)</h4>
+  <table style="font-size:12.5px"><tr><th>주차</th><th>필기 학습 (8주)</th><th>실기 학습 (12주)</th></tr><tr><td class="k">1~2주</td><td>전기이론: 직류 · 교류 회로, 옴의 법칙, 전력 계산</td><td>공구 사용 · 전선 피복 · 접속, 기구 명칭 숙지</td></tr><tr><td class="k">3~4주</td><td>전기기기: 변압기 · 전동기 · 발전기 원리</td><td>배관(PE · 합성수지관) 절단 · 굽힘 · 고정</td></tr><tr><td class="k">5~6주</td><td>전기설비: 배선 공사 방법 · 접지 · 보호 장치, 전기설비 기술기준</td><td>시퀀스 기초: 릴레이 · 타이머 · 전자접촉기 동작</td></tr><tr><td class="k">7주</td><td>최근 기출 CBT 반복 (1회 60문항, 오답 노트)</td><td>공개문제 회로도 읽기 · 부품 배치도 작성</td></tr><tr><td class="k">8주</td><td>모의고사 80점 안정 → 필기 응시</td><td>공개문제 과제별 완성 연습 (시간 측정)</td></tr><tr><td class="k">9~12주</td><td>—</td><td>과제 반복: 4시간 30분 내 완성 · 도통 시험 · 오결선 점검, 주 3회 이상</td></tr></table>
+  <div class="trend"><div><h4 class="h4">어디서 배우나 — 선택지 비교</h4><table style="font-size:12.5px"><tr><th>경로</th><th>장점</th><th>단점</th><th>권장 대상</th></tr><tr><td class="k" style="color:#D6246E">한국폴리텍대학 중장년특화과정</td><td>무료, 실습장 · 장비, 동기 집단</td><td>모집 시기 · 캠퍼스 제한</td><td><b>1순위</b></td></tr><tr><td class="k">서울시 기술교육원 중장년 특화</td><td>무료, 서울 거주자, 실습 중심</td><td>연 2회 모집 · 경쟁</td><td>서울 거주자</td></tr><tr><td class="k">내일배움카드 민간 학원</td><td>상시 개강, 실기 집중반</td><td>자부담 발생</td><td>일정이 급한 경우</td></tr><tr><td class="k">독학 + 온라인 강의</td><td>저비용, 시간 자유</td><td>실기 연습장 · 피드백 부재</td><td>필기만 독학 권장</td></tr></table></div>
+  <div><h4 class="h4">실기 합격을 위한 숙련 기준</h4><ul style="font-size:12.5px;line-height:1.75;padding-left:18px;margin:6px 0"><li>공개문제 과제를 <b>4시간 이내</b>에 완성 (30분 여유)</li><li>완성 후 도통 시험기로 전 회로 점검하는 습관</li><li>배관 수평 · 수직 · 고정 간격의 정확도</li><li>노안 대비: 확대경 · 헤드랜턴 연습 단계부터 사용</li><li>공구는 시험장 지참 목록과 동일한 것으로 연습</li></ul></div></div>
+  <div style="border:1.5px solid #1B2A2F;padding:6px 14px 4px;margin:14px 0 4px;background:#fff"><div style="font-size:11px;letter-spacing:.12em;color:#5E6866;font-weight:700;padding:4px 0">쟁점 검토 — 가설 · 반증 · 결정</div><div style="display:grid;grid-template-columns:54px 1fr;gap:10px;padding:8px 0;border-top:1px solid #E3E6E6"><div style="font-weight:800;color:#1B2A2F;font-size:13.5px">가설</div><div style="font-size:12.8px;line-height:1.65">필기는 독학, 실기도 영상 강의로 충분히 준비할 수 있다.</div></div><div style="display:grid;grid-template-columns:54px 1fr;gap:10px;padding:8px 0;border-top:1px solid #E3E6E6"><div style="font-weight:800;color:#5E6866;font-size:13.5px">반증</div><div style="font-size:12.8px;line-height:1.65">실기는 손의 속도와 오결선 점검이 좌우하는 작업형 시험이다. 영상으로는 배관 굽힘 · 고정 · 시간 배분을 체득할 수 없고, 연습 재료비와 작업대도 필요하다.</div></div><div style="display:grid;grid-template-columns:54px 1fr;gap:10px;padding:8px 0;border-top:1px solid #E3E6E6"><div style="font-weight:800;color:#D6246E;font-size:13.5px">결정</div><div style="font-size:12.8px;line-height:1.65">필기는 <b class="g">독학 + CBT 기출 반복</b>, 실기는 <b class="g">공공 훈련기관이나 학원의 실습장</b>에서 준비한다. 폴리텍 · 기술교육원 과정은 필기 · 실기를 함께 다루므로 1순위로 지원한다.</div></div></div>
+
+</div><aside class="rail"><div class="rt">근거 데이터</div>
+<div class="card"><h3>결정 사항</h3><ul style="font-size:12.5px;line-height:1.75;padding-left:18px;margin:6px 0"><li>필기 8주 독학 가능, 실기 12주 실습장 필수</li><li>폴리텍 중장년특화 1순위 지원</li><li>2027년 신규 출제기준 확인</li><li>공개문제 4시간 내 완성이 실기 준비 완료 기준</li></ul><div class="src"><span class="tag">가정</span> 실행안</div></div>
+</aside></div>
+</section>
+<section id="t2">
+  <div class="sh"><span class="no">02</span><h2>전기공사기술자 인정 — 기능사 다음 단계</h2><span class="en">ELECTRICAL WORK ENGINEER</span></div>
+<div class="sbody"><div class="sc">
+
+  <div class="msg">전기기능사는 <b class="g">개인의 기술 증명</b>이고, 전기공사기술자는 <b class="g">법이 인정하는 시공 인력</b>이다. 시행령 제5조제1항제5호의 <b class="g">단독주택 전기시설 개선 · 보수</b>는 전기공사기술자가 하는 경우에만 경미한 공사로 인정되므로, 기능사 취득 직후 인정 절차를 밟는다.</div>
+  <div style="display:grid;grid-template-columns:150px 1fr;border-top:2px solid #1B2A2F"><div style="padding:8px 10px;background:#F4F5F5;font-weight:800;font-size:12.5px;border-bottom:1px solid #E4E7E7">법적 근거</div><div style="padding:8px 12px;font-size:12.8px;line-height:1.65;border-bottom:1px solid #E4E7E7">전기공사업법 제2조제9호 (국가기술자격법에 따른 전기 분야 기술자격 취득자 등으로서 인정을 받은 사람), 제17조의2 (인정 신청)</div><div style="padding:8px 10px;background:#F4F5F5;font-weight:800;font-size:12.5px;border-bottom:1px solid #E4E7E7">인정 기관</div><div style="padding:8px 12px;font-size:12.8px;line-height:1.65;border-bottom:1px solid #E4E7E7">주무부처 위탁에 따라 한국전기공사협회에서 접수 · 경력수첩 발급</div><div style="padding:8px 10px;background:#F4F5F5;font-weight:800;font-size:12.5px;border-bottom:1px solid #E4E7E7">초급 요건</div><div style="padding:8px 12px;font-size:12.8px;line-height:1.65;border-bottom:1px solid #E4E7E7">기능사 자격 취득 후 <b>양성교육 이수</b> (산업기사 · 기사 취득자는 교육 없이 초급)</div><div style="padding:8px 10px;background:#F4F5F5;font-weight:800;font-size:12.5px;border-bottom:1px solid #E4E7E7">상위 등급</div><div style="padding:8px 12px;font-size:12.8px;line-height:1.65;border-bottom:1px solid #E4E7E7">기능사 취득 후 경력 연수에 따라 중급 · 고급 (예: 고급은 기능사 취득 후 11년 이상 전기공사 업무, 시행령 별표 4의2)</div><div style="padding:8px 10px;background:#F4F5F5;font-weight:800;font-size:12.5px;border-bottom:1px solid #E4E7E7">주의</div><div style="padding:8px 12px;font-size:12.8px;line-height:1.65;border-bottom:1px solid #E4E7E7">경력수첩을 빌려 주거나 빌려 쓰면 1년 이하 징역 또는 1천만 원 이하 벌금 (전기공사업법 제42조제5호)</div><div style="padding:8px 10px;background:#F4F5F5;font-weight:800;font-size:12.5px;border-bottom:1px solid #E4E7E7">확인 필요</div><div style="padding:8px 12px;font-size:12.8px;line-height:1.65;border-bottom:1px solid #E4E7E7">양성교육의 시간 · 교육비 · 일정은 한국전기공사협회 공지로 확인</div></div>
+  <h4 class="h4">인정 절차</h4>
+  <svg viewBox="0 0 900 90" width="100%" font-family="IBM Plex Sans KR, sans-serif" style="display:block"><rect x="0" y="10" width="212" height="70" rx="4" fill="#7F8A88" stroke="none"/><text x="14" y="38" font-size="13" fill="#fff" text-anchor="start" font-weight="800">① 전기기능사 취득</text><text x="14" y="60" font-size="11" fill="#fff" text-anchor="start" font-weight="400">자격증 사본 준비</text><rect x="225" y="10" width="212" height="70" rx="4" fill="#1B2A2F" stroke="none"/><text x="239" y="38" font-size="13" fill="#fff" text-anchor="start" font-weight="800">② 양성교육 신청</text><text x="239" y="60" font-size="11" fill="#fff" text-anchor="start" font-weight="400">한국전기공사협회</text><rect x="450" y="10" width="212" height="70" rx="4" fill="#9C1A52" stroke="none"/><text x="464" y="38" font-size="13" fill="#fff" text-anchor="start" font-weight="800">③ 교육 이수</text><text x="464" y="60" font-size="11" fill="#fff" text-anchor="start" font-weight="400">수료증 발급</text><rect x="675" y="10" width="212" height="70" rx="4" fill="#D6246E" stroke="none"/><text x="689" y="38" font-size="13" fill="#fff" text-anchor="start" font-weight="800">④ 인정 신청 · 수첩</text><text x="689" y="60" font-size="11" fill="#fff" text-anchor="start" font-weight="400">초급 전기공사기술자</text></svg>
+  <div style="border:1.5px solid #1B2A2F;padding:6px 14px 4px;margin:14px 0 4px;background:#fff"><div style="font-size:11px;letter-spacing:.12em;color:#5E6866;font-weight:700;padding:4px 0">쟁점 검토 — 가설 · 반증 · 결정</div><div style="display:grid;grid-template-columns:54px 1fr;gap:10px;padding:8px 0;border-top:1px solid #E3E6E6"><div style="font-weight:800;color:#1B2A2F;font-size:13.5px">가설</div><div style="font-size:12.8px;line-height:1.65">전기공사기술자 인정을 받으면 집 안의 전기공사를 자유롭게 할 수 있다.</div></div><div style="display:grid;grid-template-columns:54px 1fr;gap:10px;padding:8px 0;border-top:1px solid #E3E6E6"><div style="font-weight:800;color:#5E6866;font-size:13.5px">반증</div><div style="font-size:12.8px;line-height:1.65">인정은 공사업 등록이 아니다. 인정받은 기술자도 경미한 공사 목록 밖의 공사(배선 신설 · 회로 증설)는 전기공사업 등록 업체에 소속되어야 시공할 수 있고, 제5호의 특례는 <b>단독주택</b>에만 적용된다.</div></div><div style="display:grid;grid-template-columns:54px 1fr;gap:10px;padding:8px 0;border-top:1px solid #E3E6E6"><div style="font-weight:800;color:#D6246E;font-size:13.5px">결정</div><div style="font-size:12.8px;line-height:1.65">인정은 <b class="g">단독주택 고객의 보수 범위를 넓히는 수단</b>으로만 활용한다. 아파트 고객에게는 제1호(교환)와 제4호(기구 단자 결선, 서면 질의 후) 범위를 유지한다.</div></div></div>
+
+</div><aside class="rail"><div class="rt">근거 데이터</div>
+<div class="card"><h3>결정 사항</h3><ul style="font-size:12.5px;line-height:1.75;padding-left:18px;margin:6px 0"><li>기능사 합격 직후 양성교육 신청</li><li>초급 인정 → 단독주택 보수 범위 확대</li><li>경력수첩 대여 · 차용 절대 금지</li><li>배선 신설은 여전히 연계</li></ul><div class="src"><span class="tag">가정</span> 실행안</div></div>
+</aside></div>
+</section>
+<section id="t3">
+  <div class="sh"><span class="no">03</span><h2>요양보호사 — 교육 320시간과 국가시험</h2><span class="en">CARE WORKER</span></div>
+<div class="sbody"><div class="sc">
+
+  <div class="msg">요양보호사는 신체 돌봄을 하기 위한 자격이 아니라 <b class="g">고령자를 이해하고 기관의 신뢰를 얻기 위한 자격</b>으로 취득한다. 신규자는 <b class="g">지정 교육기관에서 320시간</b>을 이수한 뒤 <b class="g">국가시험(필기 35문항 · 실기 45문항)</b>에 합격해야 한다.</div>
+  <div class="trend"><div><h4 class="h4">교육 시간 구성 (신규자)</h4>
+  <svg viewBox="0 0 330 86" width="100%" font-family="IBM Plex Sans KR, sans-serif"><text x="74" y="18" font-size="11" text-anchor="end" fill="#1B2A2F">이론</text><rect x="80" y="7" width="174.6" height="16" fill="#1B2A2F"/><text x="259.6" y="19" font-size="11" font-weight="700" fill="#1B2A2F">126시간</text><text x="74" y="44" font-size="11" text-anchor="end" fill="#1B2A2F">실기</text><rect x="80" y="33" width="157.97142857142856" height="16" fill="#D6246E"/><text x="242.97142857142856" y="45" font-size="11" font-weight="700" fill="#D6246E">114시간</text><text x="74" y="70" font-size="11" text-anchor="end" fill="#1B2A2F">현장실습</text><rect x="80" y="59" width="110.85714285714286" height="16" fill="#7F8A88"/><text x="195.85714285714286" y="71" font-size="11" font-weight="700" fill="#7F8A88">80시간</text></svg>
+  <p class="note" style="margin-top:2px">간호사 · 사회복지사 · 간호조무사 등 국가자격 소지자는 40~50시간으로 감면 (대구시 복지 안내 기준).</p></div>
+  <div><div style="display:grid;grid-template-columns:150px 1fr;border-top:2px solid #1B2A2F"><div style="padding:8px 10px;background:#F4F5F5;font-weight:800;font-size:12.5px;border-bottom:1px solid #E4E7E7">교육기관</div><div style="padding:8px 12px;font-size:12.8px;line-height:1.65;border-bottom:1px solid #E4E7E7">시 · 군 · 구에 지정된 요양보호사 교육기관 (주간 · 야간 · 주말반)</div><div style="padding:8px 10px;background:#F4F5F5;font-weight:800;font-size:12.5px;border-bottom:1px solid #E4E7E7">수료 요건</div><div style="padding:8px 12px;font-size:12.8px;line-height:1.65;border-bottom:1px solid #E4E7E7">과목별 출석 80% 이상 (교육기관 안내 기준)</div><div style="padding:8px 10px;background:#F4F5F5;font-weight:800;font-size:12.5px;border-bottom:1px solid #E4E7E7">시험 시행</div><div style="padding:8px 12px;font-size:12.8px;line-height:1.65;border-bottom:1px solid #E4E7E7">한국보건의료인국가시험원, 컴퓨터 기반 시험</div><div style="padding:8px 10px;background:#F4F5F5;font-weight:800;font-size:12.5px;border-bottom:1px solid #E4E7E7">시험 구성</div><div style="padding:8px 12px;font-size:12.8px;line-height:1.65;border-bottom:1px solid #E4E7E7">필기 35문항 + 실기 45문항, 90분 (객관식)</div><div style="padding:8px 10px;background:#F4F5F5;font-weight:800;font-size:12.5px;border-bottom:1px solid #E4E7E7">합격 기준</div><div style="padding:8px 12px;font-size:12.8px;line-height:1.65;border-bottom:1px solid #E4E7E7">필기 · 실기 각각 60% 이상</div><div style="padding:8px 10px;background:#F4F5F5;font-weight:800;font-size:12.5px;border-bottom:1px solid #E4E7E7">자격 발급</div><div style="padding:8px 12px;font-size:12.8px;line-height:1.65;border-bottom:1px solid #E4E7E7">시 · 도지사</div></div></div></div>
+  <table style="font-size:12.5px"><tr><th>병행 일정 (예)</th><th>내용</th></tr><tr><td class="k">4~5월</td><td>야간 · 주말반 등록, 이론 126시간</td></tr><tr><td class="k">6~7월</td><td>실기 114시간 (체위 변경 · 이동 보조 · 응급 대처 등)</td></tr><tr><td class="k">7~8월</td><td>현장실습 80시간 (요양시설 · 재가기관) — <b>재가 방문 실습은 고객 집 관찰 역량에 직결</b></td></tr><tr><td class="k">9월</td><td>국가시험 응시</td></tr></table>
+  <div style="border:1.5px solid #1B2A2F;padding:6px 14px 4px;margin:14px 0 4px;background:#fff"><div style="font-size:11px;letter-spacing:.12em;color:#5E6866;font-weight:700;padding:4px 0">쟁점 검토 — 가설 · 반증 · 결정</div><div style="display:grid;grid-template-columns:54px 1fr;gap:10px;padding:8px 0;border-top:1px solid #E3E6E6"><div style="font-weight:800;color:#1B2A2F;font-size:13.5px">가설</div><div style="font-size:12.8px;line-height:1.65">요양보호사 자격을 취득하면 방문요양 서비스도 함께 판매할 수 있다.</div></div><div style="display:grid;grid-template-columns:54px 1fr;gap:10px;padding:8px 0;border-top:1px solid #E3E6E6"><div style="font-weight:800;color:#5E6866;font-size:13.5px">반증</div><div style="font-size:12.8px;line-height:1.65">방문요양은 장기요양기관으로 지정받은 기관만 제공할 수 있고 수가가 제도로 정해져 있다. 개인이 자격만으로 신체 돌봄을 유료로 제공하면 제도와 충돌하고 책임 위험이 커진다.</div></div><div style="display:grid;grid-template-columns:54px 1fr;gap:10px;padding:8px 0;border-top:1px solid #E3E6E6"><div style="font-weight:800;color:#D6246E;font-size:13.5px">결정</div><div style="font-size:12.8px;line-height:1.65">자격은 <b class="g">관찰 · 응대 · 위기 대응 역량의 증명</b>으로 쓰고, 돌봄이 필요한 고객은 <b class="g">지역 장기요양기관에 연결</b>한다. 이 연결 관계가 오히려 상호 소개 경로가 된다.</div></div></div>
+
+</div><aside class="rail"><div class="rt">근거 데이터</div>
+<div class="card"><h3>결정 사항</h3><ul style="font-size:12.5px;line-height:1.75;padding-left:18px;margin:6px 0"><li>320시간은 야간 · 주말반으로 병행</li><li>현장실습은 재가기관 우선 선택</li><li>자격은 신뢰 증명용, 돌봄 판매 금지</li><li>교육비 지원 여부는 거주 지자체 확인</li></ul><div class="src"><span class="tag">가정</span> 실행안</div></div>
+</aside></div>
+</section><div class="part"><span>PART 3</span>보완 · 실행</div>
+<section id="t4">
+  <div class="sh"><span class="no">04</span><h2>선택 자격과 단기 교육</h2><span class="en">SUPPLEMENTARY</span></div>
+<div class="sbody"><div class="sc">
+
+  <div class="msg">국가자격 외 역량은 <b class="g">무료 · 단기 교육</b>으로 채운다. 단, 공조냉동기계기능사는 에어컨 설치 · 냉매 작업을 하지 않는 이 사업에서는 <b class="g">선택</b>이며, 가전 위생 라인이 매출의 10%를 넘을 때 검토한다.</div>
+  <h4 class="h4">공조냉동기계기능사 (선택)</h4>
+  <div style="display:grid;grid-template-columns:150px 1fr;border-top:2px solid #1B2A2F"><div style="padding:8px 10px;background:#F4F5F5;font-weight:800;font-size:12.5px;border-bottom:1px solid #E4E7E7">필기 과목</div><div style="padding:8px 12px;font-size:12.8px;line-height:1.65;border-bottom:1px solid #E4E7E7">공조냉동안전관리 · 냉동기계 · 공기조화 (전 과목 혼합, 객관식 60문항 · 60분)</div><div style="padding:8px 10px;background:#F4F5F5;font-weight:800;font-size:12.5px;border-bottom:1px solid #E4E7E7">실기</div><div style="padding:8px 12px;font-size:12.8px;line-height:1.65;border-bottom:1px solid #E4E7E7">공조냉동기계 실무, 작업형 약 4시간 (동관 작업 등)</div><div style="padding:8px 10px;background:#F4F5F5;font-weight:800;font-size:12.5px;border-bottom:1px solid #E4E7E7">합격 기준</div><div style="padding:8px 12px;font-size:12.8px;line-height:1.65;border-bottom:1px solid #E4E7E7">필기 · 실기 각각 60점 이상</div><div style="padding:8px 10px;background:#F4F5F5;font-weight:800;font-size:12.5px;border-bottom:1px solid #E4E7E7">비고</div><div style="padding:8px 12px;font-size:12.8px;line-height:1.65;border-bottom:1px solid #E4E7E7">시험 정보는 민간 자료 기준. 응시료 · 최신 출제기준은 Q-Net 확인 필요</div></div>
+  <h4 class="h4">단기 교육 목록</h4>
+  <table style="font-size:12.5px"><tr><th>교육</th><th>기관 · 신청처</th><th>시간</th><th>비용</th><th>이 사업에서의 용도</th></tr><tr><td class="k" style="color:#D6246E">응급처치 · 심폐소생술</td><td>대한적십자사 (홈페이지 신청 · 지사 방문 교육), 지자체 공공서비스예약 심폐소생술 과정</td><td>2~8시간</td><td>무료 ~ 소액</td><td> 쓰러진 고객 발견 시 대응</td></tr><tr><td class="k" style="color:#D6246E">치매 이해 교육</td><td>중앙치매센터 치매파트너 (온라인)</td><td>1~2시간</td><td>무료</td><td>반복 질문 · 의심 · 불안 응대</td></tr><tr><td class="k">집수리 기초 · 심화</td><td>서울시 집수리 아카데미 (집수리닷컴 선착순), 50플러스캠퍼스 집수리 · 인테리어</td><td>회차별 수일</td><td>무료 ~ 소액</td><td>L1 생활 정비 전반</td></tr><tr><td class="k">에어컨 · 세탁기 분해 세척</td><td>내일배움카드 등록 민간 훈련기관 (고용24 검색)</td><td>1~4주</td><td>훈련비 일부 지원</td><td>가전 위생 L2</td></tr><tr><td class="k">스마트 기기 설치</td><td>도어락 · 센서 · 응급호출기 제조사 · 유통사 설치 교육</td><td>수일</td><td>프로그램별</td><td>L3 기기 설치 · 관리</td></tr><tr><td class="k">작업 안전</td><td>공구 · 사다리 · 감전 예방 기초 교육 (훈련기관 과정 내 또는 별도)</td><td>수시간</td><td>소액</td><td>작업자 부상 예방</td></tr><tr><td class="k">개인정보 보호</td><td>개인정보보호 포털 온라인 교육</td><td>1~2시간</td><td>무료</td><td>사진 · 관찰 기록 관리</td></tr></table>
+
+</div><aside class="rail"><div class="rt">근거 데이터</div>
+<div class="card"><h3>결정 사항</h3><ul style="font-size:12.5px;line-height:1.75;padding-left:18px;margin:6px 0"><li>공조냉동은 가전 매출 10% 초과 시 검토</li><li>응급 · 치매 · 개인정보 교육은 개업 전 필수</li><li>세척 과정은 고용24에서 기관 실적 비교 후 선택</li></ul><div class="src"><span class="tag">가정</span> 실행안</div></div>
+</aside></div>
+</section>
+<section id="t5">
+  <div class="sh"><span class="no">05</span><h2>교육비 지원과 예산</h2><span class="en">FUNDING</span></div>
+<div class="sbody"><div class="sc">
+
+  <div class="msg">공공 무료 과정(폴리텍 · 기술교육원 · 집수리 아카데미)을 우선하면 12개월 자기 부담은 <b class="g">약 150~250만 원(가정)</b>으로 묶을 수 있다. 민간 과정은 <b class="g">국민내일배움카드</b>로 일부를 지원받는다.</div>
+  <div class="trend"><div><h4 class="h4">국민내일배움카드</h4><div style="display:grid;grid-template-columns:150px 1fr;border-top:2px solid #1B2A2F"><div style="padding:8px 10px;background:#F4F5F5;font-weight:800;font-size:12.5px;border-bottom:1px solid #E4E7E7">지원 한도</div><div style="padding:8px 12px;font-size:12.8px;line-height:1.65;border-bottom:1px solid #E4E7E7">5년간 300만 원, 요건 충족 시 최대 500만 원</div><div style="padding:8px 10px;background:#F4F5F5;font-weight:800;font-size:12.5px;border-bottom:1px solid #E4E7E7">자부담</div><div style="padding:8px 12px;font-size:12.8px;line-height:1.65;border-bottom:1px solid #E4E7E7">2026. 1. 1. 이후 시작하는 특화훈련 과정은 최대 10%(상한 60만 원) 자부담, 일반 과정은 과정별 상이</div><div style="padding:8px 10px;background:#F4F5F5;font-weight:800;font-size:12.5px;border-bottom:1px solid #E4E7E7">신청</div><div style="padding:8px 12px;font-size:12.8px;line-height:1.65;border-bottom:1px solid #E4E7E7">고용24에서 발급 신청 → 과정 검색 · 수강 신청</div><div style="padding:8px 10px;background:#F4F5F5;font-weight:800;font-size:12.5px;border-bottom:1px solid #E4E7E7">검색 요령</div><div style="padding:8px 12px;font-size:12.8px;line-height:1.65;border-bottom:1px solid #E4E7E7">“전기”, “냉난방”, “가전”, “집수리” 키워드, 훈련기관의 수료율 · 취업률 비교</div></div></div>
+  <div><h4 class="h4">12개월 자기 부담 예산</h4><table style="font-size:12.5px"><tr><th>항목</th><th>금액 (원)</th><th>비고</th></tr><tr><td class="k">전기기능사 응시료</td><td>120,700</td><td>필기 14,500 + 실기 106,200 (재응시 시 추가)</td></tr><tr><td class="k">전기기능사 교재 · 실기 재료 · 지참공구</td><td>약 400,000</td><td>가정치. 공공 과정은 재료 제공</td></tr><tr><td class="k">전기공사기술자 양성교육</td><td>협회 확인</td><td>—</td></tr><tr><td class="k">요양보호사 교육비 · 응시료</td><td>지역 · 기관별</td><td>교육비 지원 사업 여부 확인</td></tr><tr><td class="k">분해 세척 과정</td><td>훈련비의 자부담분</td><td>내일배움카드 적용 시</td></tr><tr><td class="k">응급 · 치매 · 개인정보 · 집수리</td><td>0 ~ 소액</td><td>공공 무료 과정</td></tr><tr><td class="k" style="color:#D6246E"><b>자기 부담 합계 (가정)</b></td><td><b>약 150~250만 원</b></td><td>공공 과정 위주로 수강 시</td></tr></table></div></div>
+  <p class="note" style="margin-top:2px">응시료는 Q-Net(2026. 12. 26. 조회) 기준. 내일배움카드 한도 · 자부담은 공개 자료 기준이며 고용24 · 고용센터에서 최종 확인. 교재 · 재료비 등은 가정치.</p>
+
+</div><aside class="rail"><div class="rt">근거 데이터</div>
+<div class="card"><h3>결정 사항</h3><ul style="font-size:12.5px;line-height:1.75;padding-left:18px;margin:6px 0"><li>공공 무료 과정 우선</li><li>민간 과정은 내일배움카드 사용</li><li>자기 부담 상한 250만 원</li></ul><div class="src"><span class="tag">가정</span> 실행안</div></div>
+</aside></div>
+</section>
+<section id="t6">
+  <div class="sh"><span class="no">06</span><h2>월별 실행 체크리스트</h2><span class="en">CHECKLIST</span></div>
+<div class="sbody"><div class="sc">
+
+  <div class="msg">각 단계는 <b class="g">완료 기준</b>을 충족해야 다음 단계로 넘어간다. 시험 불합격 시 일정은 3개월 단위로 순연하되, <b class="g">현장 견습은 단축하지 않는다</b>.</div>
+  <table style="font-size:12.5px"><tr><th>시기</th><th>할 일</th><th>완료 기준</th></tr><tr><td class="k">개월 0</td><td>고용24 내일배움카드 발급, 폴리텍 · 기술교육원 모집 공고 확인</td><td>카드 발급 · 지원서 제출</td></tr><tr><td class="k">1개월</td><td>집수리 기초 과정 · 응급처치 · 치매파트너 수료</td><td>수료증 3종</td></tr><tr><td class="k">2~3개월</td><td>전기기능사 필기 학습 → 응시</td><td>필기 합격</td></tr><tr><td class="k">3~6개월</td><td>실기 실습 → 응시, 요양보호사 교육 등록</td><td>전기기능사 최종 합격</td></tr><tr><td class="k">6~9개월</td><td>현장 견습 3개월, 요양보호사 실습 · 시험</td><td>견습 일지 · 요양보호사 합격</td></tr><tr><td class="k">7~9개월</td><td>전기공사기술자 양성교육 · 인정 신청, 분해 세척 · 기기 설치 교육</td><td>경력수첩 · 수료증</td></tr><tr><td class="k">9~12개월</td><td>작업별 독립 수행 인증, 개업 준비 (보험 · 약관 · 사업자)</td><td>인증 5개 작업 통과</td></tr></table>
+  <div style="border:1.5px solid #1B2A2F;padding:6px 14px 4px;margin:14px 0 4px;background:#fff"><div style="font-size:11px;letter-spacing:.12em;color:#5E6866;font-weight:700;padding:4px 0">쟁점 검토 — 가설 · 반증 · 결정</div><div style="display:grid;grid-template-columns:54px 1fr;gap:10px;padding:8px 0;border-top:1px solid #E3E6E6"><div style="font-weight:800;color:#1B2A2F;font-size:13.5px">가설</div><div style="font-size:12.8px;line-height:1.65">60대에 국가자격 시험을 준비하는 것은 비현실적이므로 자격 없이 경험으로 시작하는 편이 낫다.</div></div><div style="display:grid;grid-template-columns:54px 1fr;gap:10px;padding:8px 0;border-top:1px solid #E3E6E6"><div style="font-weight:800;color:#5E6866;font-size:13.5px">반증</div><div style="font-size:12.8px;line-height:1.65">이 사업의 고객과 기관은 “누가 우리 부모 집에 들어오는가”를 묻는다. 자격은 기술보다 <b>신뢰의 증표</b>로 작동하며, 전기 작업 범위는 법적으로 기술자 인정 여부에 따라 달라진다. 또한 기능사 필기는 응시 제한이 없고 60점 합격제라 체계적 준비로 충분히 도달 가능하다.</div></div><div style="display:grid;grid-template-columns:54px 1fr;gap:10px;padding:8px 0;border-top:1px solid #E3E6E6"><div style="font-weight:800;color:#D6246E;font-size:13.5px">결정</div><div style="font-size:12.8px;line-height:1.65">자격은 <b class="g">필수 2개(전기기능사 · 기술자 인정)</b>로 최소화하되 반드시 취득하고, 나머지는 단기 교육과 견습으로 채운다. 실기 대비는 <b class="g">공공 실습장</b>을 활용해 체력 · 시력 부담을 연습 단계에서 해결한다.</div></div></div>
+
+</div><aside class="rail"><div class="rt">근거 데이터</div>
+<div class="card"><h3>결정 사항</h3><ul style="font-size:12.5px;line-height:1.75;padding-left:18px;margin:6px 0"><li>단계별 완료 기준 충족 후 이동</li><li>불합격 시 3개월 순연</li><li>견습 단축 금지</li><li>개업 전 독립 수행 인증 5개 통과</li></ul><div class="src"><span class="tag">가정</span> 실행안</div></div>
+</aside></div>
+</section>
+</main>
+</div>
+<footer>시험 과목 · 방법 · 수수료는 한국산업인력공단 Q-Net(전기기능사)과 공공기관 공개 자료 기준이며 변경될 수 있다. 공조냉동기계기능사 · 요양보호사 시험 세부와 양성교육 · 교육비는 시행 기관 공고로 최종 확인한다.</footer>
+</div>
+<script>
+const L=[...document.querySelectorAll('nav.toc a')];
+const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){L.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+e.target.id))}})},{rootMargin:'-20% 0px -70% 0px'});
+document.querySelectorAll('main section').forEach(x=>io.observe(x));
+</script>
+</body>
+</html>
