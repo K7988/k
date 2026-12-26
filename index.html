@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="app-version" content="1.0.0">
-<title>Site & Socio-Cultural Environment Analysis v1.0.0</title>
+<meta name="app-version" content="1.0.1">
+<title>Site & Socio-Cultural Environment Analysis v1.0.1</title>
 <meta name="claude:search" content="지번을 지정하면 주변 반경의 시설, 토지, 인구·사업체 통계, 상가 점포·주요 상권, 서울시 추정매출·유동인구를 불러와 입지환경과 인문사회환경을 장·절 구조의 보고서 양식으로 채우는 분석서 도구. 대상지 개요, 입지환경 4개 절, 인문사회환경 5개 절, 종합 진단과 SWOT으로 구성되며 인쇄해 제출할 수 있다. 부지 분석서, 대상지 분석 보고서, 시장환경분석 양식과 비슷하다.">
 <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" onerror="this.onerror=null;this.href='https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css'">
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
@@ -16,7 +16,7 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "Pretendard Variable",Pretendard,"Noto Sans KR",system-ui,sans-serif;letter-spacing:-.01em;overflow-x:clip;-webkit-font-smoothing:antialiased}
-a{color:inherit}.scroll{overflow-x:auto}html{scroll-padding-top:96px;scroll-behavior:smooth}
+a{color:inherit}.scroll{overflow-x:auto}html{--barH:118px;scroll-padding-top:calc(var(--barH) + 12px);scroll-behavior:smooth}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 input,select,textarea,button{font:inherit;font-size:16px;color:inherit;letter-spacing:inherit}
 :focus-visible{outline:2px solid var(--H);outline-offset:2px}
@@ -45,6 +45,7 @@ input,select,textarea,button{font:inherit;font-size:16px;color:inherit;letter-sp
 .keys i{font-style:normal;font-size:12px;padding:3px 10px;border-radius:99px;background:var(--Wt);color:var(--W)}
 .keys i.on{background:var(--St);color:var(--S)}.keys i.bad{background:var(--Lt);color:var(--L)}
 small.ver{font-size:.55em;font-weight:600;color:var(--mut);letter-spacing:0;margin-left:6px;vertical-align:middle}
+.baBox{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;border:1.5px solid var(--ink);border-radius:12px;padding:12px 16px;margin:6px 0 12px}.baBox>div{display:grid;gap:2px}.baBox .src{margin:0}#baSum table{margin:0 0 12px}
 .chbtn{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:4px 0 14px}dialog.wide{max-width:760px}dialog .g2{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:0 16px}dialog .g2 label{margin:12px 0 4px;font-size:13px}dialog .drop{border:2px dashed var(--line);border-radius:12px;padding:16px;text-align:center;margin:12px 0;font-size:14px;color:var(--mut)}dialog .drop.on{border-color:var(--ink);color:var(--ink)}dialog textarea{width:100%;min-height:70px;font-size:13px}dialog .row{display:flex;gap:8px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap}dialog small.auto{display:block;font-weight:400;color:var(--mut);font-size:12px;margin-top:2px}
 dialog{border:1px solid var(--line);border-radius:16px;background:var(--paper);color:var(--ink);max-width:520px;width:calc(100% - 32px);padding:28px;box-shadow:0 20px 60px #0003}
 dialog::backdrop{background:#0006}
@@ -55,7 +56,7 @@ dialog input{width:100%}
 .wrap{padding:20px clamp(12px,2vw,28px) 80px;display:grid;grid-template-columns:220px minmax(0,1fr);gap:clamp(16px,2vw,28px)}
 @media(max-width:1060px){.wrap{grid-template-columns:minmax(0,1fr)}.side{display:none}}
 @media(max-width:700px){.bar{position:static}.brand{flex:1 1 100%}.wrap{padding:12px 10px 60px}.paper{border-radius:14px}}
-.side nav{position:sticky;top:118px;display:grid;gap:2px;font-size:14px}
+.side nav{position:sticky;top:calc(var(--barH) + 10px);display:grid;align-content:start;gap:2px;font-size:14px;max-height:calc(100vh - var(--barH) - 20px);overflow-y:auto;overscroll-behavior:contain;padding-bottom:24px;scrollbar-width:thin}
 .side a{text-decoration:none;color:var(--mut);padding:6px 10px;border-radius:8px}.side a:hover{background:var(--paper);color:var(--ink)}
 .side a.c{color:var(--ink);font-weight:600}
 .side nav{gap:0!important}.side a{padding:3px 10px!important;line-height:1.35}.side a:not(.lv2){font-weight:700;color:var(--ink);margin-top:18px}.side a:not(.lv2):first-child{margin-top:0}.side a:not(.lv2)+.lv2{margin-top:4px}.side .lv2{padding-left:22px!important;font-size:13px}
@@ -215,7 +216,7 @@ details.ap summary{cursor:pointer;font-weight:600;min-height:48px;display:flex;a
 <body>
 <div class="bar">
  <div class="in">
-  <span class="brand">Site <i>&amp;</i> Socio-Cultural Analysis <small class="ver">v1.0.0</small></span>
+  <span class="brand">Site <i>&amp;</i> Socio-Cultural Analysis <small class="ver">v1.0.1</small></span>
   <input id="addr" class="fld" placeholder="지번 주소 또는 좌표 (예: 서울특별시 종로구 관철동 1-1)" aria-label="지번 주소 또는 좌표" autocomplete="off">
   <button id="btnGeo" class="btn" type="button">위치 찾기</button>
   <select id="radius" class="fld" aria-label="분석 반경"><option value="300">반경 300m</option><option value="500">반경 500m</option><option value="1000" selected>반경 1km</option><option value="2000">반경 2km</option></select>
@@ -256,7 +257,7 @@ details.ap summary{cursor:pointer;font-weight:600;min-height:48px;display:flex;a
 <main class="paper">
  <header class="cover">
   <p class="kind">Site Analysis Report</p>
-  <h1>Site &amp; Socio-Cultural Environment Analysis <small class="ver">v1.0.0</small></h1>
+  <h1>Site &amp; Socio-Cultural Environment Analysis <small class="ver">v1.0.1</small></h1>
   <p class="sub0">물리적 입지 여건과 사람·문화·제도의 맥락을 한 지번 기준으로 함께 읽습니다.</p>
   <div class="meta">
    <div><span>대상지</span><b id="cv_addr">미지정</b></div>
@@ -553,6 +554,9 @@ function faFill(){const sv={};FSF.forEach(([k])=>{if(k!=='fs_mode'){sv[k]=$(k).v
  for(const k of['land','cost','indir','price','sale','sga','rent','cap','rate','term']){const e=$('fs_'+k+'_a');if(!e)continue;const v=A[k];e.textContent=v?`자동 ${fmt(Math.round(v[0]*10)/10,Number.isInteger(Math.round(v[0]*10)/10)?0:1)}${v[1]?' · '+v[1]:''}`:(k==='price'||k==='land'||k==='rent'?'자동값 없음 — 직접 입력 필요':'')}}
 function inState(){const nb=BAF.slice(1).filter(k=>$(k).value.trim()).length+($('ba_use').value?1:0),nf=FSF.filter(([k])=>k!=='fs_mode'&&$(k).value.trim()).length;
  if($('baState'))$('baState').textContent=nb?`건축개요 ${nb}개 항목 적용 중${S.baSrc?' · '+S.baSrc:''}`:'건축개요 미입력 — 용도지역 · 조례 기준 자동 산정';
+ if($('baState2'))$('baState2').textContent=nb?`${nb}개 항목 적용 중${S.baSrc?' · '+S.baSrc:''} — 아래 규모 · Ⅶ장 사업성에 반영`:'설계안이 있으면 넣으세요. 없으면 아래 기준으로 자동 산정합니다.';
+ if($('baSum')){const L=[['ba_use','주용도'],['ba_site','대지면적','㎡'],['ba_barea','건축면적','㎡'],['ba_gfaUp','지상 연면적','㎡'],['ba_gfaDn','지하 연면적','㎡'],['ba_fUp','지상 층수','층'],['ba_fDn','지하 층수','층'],['ba_h','최고 높이','m'],['ba_hh','세대 · 실','세대'],['ba_park','주차','대']].filter(([k])=>$(k).value.trim());
+  $('baSum').innerHTML=L.length?`<table class="kv"><tbody>${L.map(([k,l,u])=>`<tr><th>${l}</th><td>${k==='ba_use'?esc(PVU[$(k).value]?.n||$(k).value):fmt(+$(k).value,+$(k).value%1?2:0)+' '+u}</td></tr>`).join('')}</tbody></table>`:''}
  if($('faState'))$('faState').textContent=(nf?`직접 입력 ${nf}개 항목 적용 중`:'모든 가정 자동값 사용')+($('fs_mode').value==='rent'?' · 임대형':' · 분양형')}
 /* 건축개요 텍스트 읽기 */
 function baParse(text){const t=String(text).replace(/\u00a0/g,' ').replace(/[ \t]+/g,' '),o={},n=v=>+String(v).replace(/,/g,'');
@@ -579,7 +583,7 @@ async function baRead(file){const st=$('baMsg');st.textContent=`${file.name} 읽
   else text=await file.text();
   $('baPaste').value=text.slice(0,4000);baApply(baParse(text),file.name)}catch(e){st.textContent='읽지 못했습니다: '+e.message}}
 document.addEventListener('click',e=>{const id=e.target.id;
- if(id==='btnBA'){baFill();$('dlgBA').showModal()}else if(id==='btnFA'){faFill();$('dlgFA').showModal()}
+ if(id==='btnBA'||e.target.closest('[data-open=ba]')){baFill();$('dlgBA').showModal()}else if(id==='btnFA'){faFill();$('dlgFA').showModal()}
  else if(id==='baClose'||id==='faClose'){e.target.closest('dialog').close();inState();if(S.res)renderAll();save()}
  else if(id==='baClear'){BAF.forEach(k=>$(k).value='');S.baSrc='';$('baMsg').textContent='모두 비웠습니다. 자동 산정값을 씁니다.';baFill()}
  else if(id==='faClear'){FSF.forEach(([k])=>{if(k!=='fs_mode')$(k).value=''});faFill()}
@@ -587,6 +591,7 @@ document.addEventListener('click',e=>{const id=e.target.id;
 document.addEventListener('change',e=>{if(e.target.id==='baFile'&&e.target.files[0]){baRead(e.target.files[0]);e.target.value=''}});
 {const d=()=>$('baDrop');setTimeout(()=>{const z=d();if(!z)return;['dragenter','dragover'].forEach(v=>z.addEventListener(v,e=>{e.preventDefault();z.classList.add('on')}));['dragleave','drop'].forEach(v=>z.addEventListener(v,e=>{e.preventDefault();z.classList.remove('on')}));z.addEventListener('drop',e=>{const f=e.dataTransfer.files[0];if(f)baRead(f)})},0)}
 setTimeout(inState,0);
+{const bar=document.querySelector('.bar');const setH=()=>document.documentElement.style.setProperty('--barH',bar.offsetHeight+'px');setH();if(window.ResizeObserver)new ResizeObserver(setH).observe(bar);addEventListener('resize',setH)}
 function fsInsights(A,r){const f=fsCalc(r);if(f.err)return;const[g]=fsGrade(f.mOnRev);
  if(g==='양호')A('S','F4',`개략 사업수지상 매출 대비 이익률이 ${fmt(f.mOnRev,1)}%로 사업성이 양호하다.`);else if(g==='불리')A('W','F4',`개략 사업수지상 이익률이 ${fmt(f.mOnRev,1)}%에 그쳐 현재 가정으로는 사업성이 낮다.`);else A('O','F4',`이익률 ${fmt(f.mOnRev,1)}%로 보통 수준이며, 분양가 · 공사비 조건에 따라 사업성이 갈린다.`);
  if(f.landMax&&f.land>f.landMax)A('T','F4',`가정 토지비(${fmt(Math.round(f.land))}만 원/3.3㎡)가 이익률 10%를 지키는 상한(${fmt(Math.round(f.landMax))})보다 높아 매입가 협상이 관건이다.`);
@@ -739,7 +744,7 @@ const secHTML=(s,i)=>`<section class="sub" id="sec_${s.k}"><h3><span><span class
   ${POPF.map(([id,l,k])=>`<tr><td><label for="${id}">${l}</label></td><td class="n"><input id="${id}" ${k==='text'?'':'inputmode="decimal"'} style="text-align:right"></td><td class="n" id="pc_${k}">—</td></tr>`).join('')}</tbody></table></div>
   <div class="row noprint"><button id="btnSgis" class="btn" type="button">SGIS 인구 통계 불러오기</button></div><p class="st2 noprint" id="sgStatus" role="status" aria-live="polite"></p>`:''}
  ${s.k==='M6'?`<div class="pvin noprint">${MKF.map(([id,l])=>`<label>${l}<input id="${id}" inputmode="decimal" placeholder="입력"></label>`).join('')}</div><p class="src noprint">한국부동산원 <a href="https://www.reb.or.kr/r-one/" target="_blank" rel="noopener">R-ONE 부동산통계</a> '상업용부동산 임대동향'에서 대상지가 속한 상권의 최근 분기 값을 찾아 넣으면 시사점에 반영됩니다.</p>`:''}
- ${s.k==='P4'?`<div class="pvin noprint"><label>계획 용도<select id="pv_use">${Object.entries(PVU).map(([k,u])=>`<option value="${k}">${u.n}</option>`).join('')}</select></label><label>적용 건폐율 (%)<input id="pv_bcr" inputmode="decimal" placeholder="자동"></label><label>적용 용적률 (%)<input id="pv_far" inputmode="decimal" placeholder="자동"></label><label>완화 용적률 (%p)<input id="pv_bonus" inputmode="decimal" placeholder="0"></label><label>층고 (m)<input id="pv_fh" inputmode="decimal" placeholder="자동"></label><label class="ck"><input type="checkbox" id="pv_hist">서울 역사도심</label></div><p class="src noprint">비워 두면 용도지역과 조례 기준으로 자동 계산합니다. 지구단위계획·공공기여 인센티브는 '완화 용적률'에 넣으세요.</p>`:''}
+ ${s.k==='P4'?`<div class="baBox noprint" id="baBox"><div><b>건축개요 (계획안)</b><span class="src" id="baState2">설계안이 있으면 넣으세요. 없으면 아래 기준으로 자동 산정합니다.</span></div><button type="button" class="btn pri" data-open="ba">건축개요 입력 · 파일 불러오기</button></div><div id="baSum"></div><div class="pvin noprint"><label>계획 용도<select id="pv_use">${Object.entries(PVU).map(([k,u])=>`<option value="${k}">${u.n}</option>`).join('')}</select></label><label>적용 건폐율 (%)<input id="pv_bcr" inputmode="decimal" placeholder="자동"></label><label>적용 용적률 (%)<input id="pv_far" inputmode="decimal" placeholder="자동"></label><label>완화 용적률 (%p)<input id="pv_bonus" inputmode="decimal" placeholder="0"></label><label>층고 (m)<input id="pv_fh" inputmode="decimal" placeholder="자동"></label><label class="ck"><input type="checkbox" id="pv_hist">서울 역사도심</label></div><p class="src noprint">비워 두면 용도지역과 조례 기준으로 자동 계산합니다. 지구단위계획·공공기여 인센티브는 '완화 용적률'에 넣으세요.</p>`:''}
  <div id="d_${s.k}"><p class="ph">분석 실행 후 표시됩니다.</p></div>
  <h4>시사점</h4><ul class="ins" id="i_${s.k}"><li class="ph">분석 실행 후 표시됩니다.</li></ul>
  <label class="op" for="op_${s.k}">분석자 의견</label><textarea id="op_${s.k}" placeholder="현장 관찰, 추가 자료, 판단 근거"></textarea></section>`;
@@ -750,7 +755,7 @@ $('secs_M').innerHTML=SEC.filter(s=>s.k[0]==='M').map((s,i)=>secHTML(s,i+1)).joi
 $('secs_P').innerHTML=SEC.filter(s=>s.k[0]==='P').map((s,i)=>secHTML(s,i+1)).join('');
 $('secs_F').innerHTML=SEC.filter(s=>s.k[0]==='F').map((s,i)=>secHTML(s,i+1)).join('');
 $('toc').innerHTML=[['ch1','Ⅰ 대상지 개요'],['ch3','Ⅱ 인문사회환경 분석'],...SEC.filter(s=>s.k[0]==='H').map(s=>['sec_'+s.k,s.t,1]),['ch2','Ⅲ 입지환경 분석'],...SEC.filter(s=>s.k[0]==='L').map(s=>['sec_'+s.k,s.t,1]),['chC','Ⅳ 상권 분석'],...SEC.filter(s=>s.k[0]==='C').map(s=>['sec_'+s.k,s.t,1]),['chM','Ⅴ 시장 분석'],...SEC.filter(s=>s.k[0]==='M').map(s=>['sec_'+s.k,s.t,1]),['chP','Ⅵ 법규·개발규모'],...SEC.filter(s=>s.k[0]==='P').map(s=>['sec_'+s.k,s.t,1]),['chF','Ⅶ 사업성 검토'],...SEC.filter(s=>s.k[0]==='F').map(s=>['sec_'+s.k,s.t,1]),['ch4','Ⅷ 종합 분석'],['ch4c','· 부지 비교',1],['ch4u','· 개발 용도 제안',1],['ap','부록']].map(([h,t,l])=>`<a href="#${h}" class="${l?'lv2':''}">${t}</a>`).join('');
-{const links=[...document.querySelectorAll('#toc a')],io=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){links.forEach(a=>a.classList.toggle('c',a.getAttribute('href')==='#'+e.target.id))}},{rootMargin:'-100px 0px -70% 0px'});
+{const links=[...document.querySelectorAll('#toc a')],io=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){links.forEach(a=>a.classList.toggle('c',a.getAttribute('href')==='#'+e.target.id));const nv=$('toc'),a=links.find(x=>x.classList.contains('c'));if(nv&&a&&nv.scrollHeight>nv.clientHeight){const t=a.getBoundingClientRect().top-nv.getBoundingClientRect().top+nv.scrollTop;if(t<nv.scrollTop+20||t>nv.scrollTop+nv.clientHeight-40)nv.scrollTop=Math.max(0,t-nv.clientHeight/3)}}},{rootMargin:'-100px 0px -70% 0px'});
  links.forEach(a=>{const t=document.querySelector(a.getAttribute('href'));if(t)io.observe(t)})}
 
 const S={pt:null,res:null,addrText:'',autoSwot:{},stats:null,land:null,ins:null,com:null,seoul:null};
@@ -1884,7 +1889,7 @@ if(k==='L0'){const rg=r.reg||{};if(!rg.hubs)return '<p class="ph">광역 자료�
   return kv([['역사·유산 자원',c.heritage.count+'곳'],['주요 자원',hs.join(', ')||'—'],['관련 토지이용 규제·계획',reg.join(', ')||(l?'해당 없음':'—')]])}
  if(k==='H5')return kv([['최근접 공공·행정',nearTxt('civic',r)],['공공·행정 기관',c.civic.count+'곳'],['종교시설',c.relig.count+'곳'],['커뮤니티 시설',c.culture.items.filter(i=>/community_centre|social_centre/.test(i.t.amenity)).length+'곳']]);
  return ''}
-function renderAll(){try{inState()}catch(e){}
+function renderAll(){setTimeout(()=>{try{inState()}catch(e){}},0);
  const r=S.res;if(!r)return;S.ins=insights(r);
  $('sum_L').innerHTML=`<div>${radar(AX_L,r.sL,CL)}</div><div><span class="big">${r.avgL}</span><span>/ 100</span>${bars(AX_L,r.sL)}<p class="src">반경 ${mt(r.R)} 안 시설 밀도와 최근접 거리 기준 · ${esc(r.at)}</p></div>`;
  $('sum_H').innerHTML=`<div>${radar(AX_H,r.sH,CH)}</div><div><span class="big">${r.avgH}</span><span>/ 100</span>${bars(AX_H,r.sH)}<p class="src">시설 분포 기준 점수이며 인구 지표는 시사점에 반영됩니다.</p></div>`;
