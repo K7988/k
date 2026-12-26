@@ -36,6 +36,14 @@ def build(ver):
         return f'<div class="sb"><div class="b" style="width:{a}%;background:#1C1F4A"></div><div class="b" style="width:{b}%;background:#7B3FD0"></div><div class="b" style="width:{c}%;background:#C9CCD8"></div><div class="b" style="width:{d}%;background:repeating-linear-gradient(45deg,#F3C2DA 0 3px,#fff 3px 6px)"></div></div>'
     rem_rows=''.join(f'<tr><td><b>{E(n)}</b></td><td class="r">{s:,}</td>{rk(s,v)}<td style="width:30%">{rbar(s,v)}</td></tr>' for n,t,s,v in rows)
     rem_tot=f'<tr class="tot"><td>합계(인원 확인분)</td><td class="r">{known:,}</td><td class="r">{known-tot[2]:,}</td><td class="r">{known-tot[1]:,}</td><td class="r">{known-tot[0]:,}</td><td class="r">{(known-tot[1])/known*100:.1f}%</td><td></td></tr>'
+    def cbar(s,v):
+        a=(s-v[2])/s*100;b=(v[2]-v[1])/s*100;c=(v[1]-v[0])/s*100;d=v[0]/s*100
+        return f'<div class="sb"><div class="b" style="width:{a}%;background:#1C1F4A"></div><div class="b" style="width:{b}%;background:#C9CCD8"></div><div class="b" style="width:{c}%;background:#EC3D8C;opacity:.55"></div><div class="b" style="width:{d}%;background:#EC3D8C"></div></div>'
+    def cbar2(s,v):
+        k=(s-v[1])/s*100;lo=v[0]/s*100;hi=v[2]/s*100
+        return f'<div class="sb" style="position:relative"><div class="b" style="width:{k}%;background:#1C1F4A"></div><div class="b" style="width:{100-k}%;background:#EC3D8C"></div><div style="position:absolute;top:-2px;bottom:-2px;left:{100-hi}%;width:{hi-lo}%;border:2px solid #8A90A2;border-radius:3px"></div></div>'
+    comb_rows=''.join(f'<tr><td><b>{E(n)}</b><div class="sm">{"투자·운용 전문직 중심" if t=="invest" else "일반 사무직 중심"} · 이탈률 {int(R[t][0]*100)}/{int(R[t][1]*100)}/{int(R[t][2]*100)}%</div></td><td class="r">{s:,}</td><td class="r lo">{v[0]:,}</td><td class="r lo"><b>{v[1]:,}</b></td><td class="r lo">{v[2]:,}</td><td class="r rm">{s-v[2]:,}</td><td class="r rm"><b>{s-v[1]:,}</b></td><td class="r rm">{s-v[0]:,}</td><td class="r">{(s-v[1])/s*100:.0f}%</td><td>{cbar2(s,v)}</td></tr>' for n,t,s,v in rows)
+    comb_tot=f'<tr class="tot"><td>합계(인원 확인분)</td><td class="r">{known:,}</td><td class="r">{tot[0]:,}</td><td class="r">{tot[1]:,}</td><td class="r">{tot[2]:,}</td><td class="r">{known-tot[2]:,}</td><td class="r">{known-tot[1]:,}</td><td class="r">{known-tot[0]:,}</td><td class="r">{(known-tot[1])/known*100:.1f}%</td><td></td></tr>'
     inv=[r for r in rows if r[1]=='invest'];gen=[r for r in rows if r[1]=='general']
     def grp(g):
         st=sum(r[2] for r in g);lo=sum(r[3][0] for r in g);md=sum(r[3][1] for r in g);hi=sum(r[3][2] for r in g);return st,lo,md,hi
@@ -81,7 +89,7 @@ table{{width:100%;border-collapse:collapse;font-size:12.5px}}th{{background:#F4F
 .r{{text-align:right;font-variant-numeric:tabular-nums}}.sm{{font-size:11.5px;color:#8A90A2}}
 .hc{{text-align:center;font-size:12px;border:2px solid #fff;border-radius:6px}}.hc i{{font-style:normal;font-size:8px;margin-left:3px;vertical-align:super}}
 .sb{{display:flex;height:14px;border-radius:4px;overflow:hidden;background:#F4F5F9}}.sb .b{{height:100%}}
-.tot td{{font-weight:800;background:#F4F5F9}}
+.tot td{{font-weight:800;background:#F4F5F9}}.ar th.gh{{text-align:center;border-bottom:1px solid #E3E5EC}}.ar th{{white-space:nowrap}}.ar td.lo{{background:#FFF6FA}}.ar td.rm{{background:#F6F7FB}}.ar .tot td{{background:#ECEEF3}}
 .bsw{{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}}.bs{{background:#F4F5F9;border-radius:10px;padding:10px 14px}}.bs b{{color:#1C1F4A}}.bs p{{font-size:12.5px;color:#3A3F52;margin-top:3px}}.bs small{{color:#8A90A2;font-size:11px}}
 .stk{{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}}.ch{{font-weight:800;font-size:13px;border-top:4px solid;padding-top:6px;margin-bottom:8px;color:#1C1F4A}}.ch span{{float:right;color:#8A90A2}}
 .sc{{background:#F4F5F9;border-radius:10px;padding:10px 12px;margin-bottom:8px}}.sc b{{font-size:13px}}.sc p{{font-size:12px;color:#3A3F52;margin:3px 0}}.sc small{{font-size:11px;color:#8A90A2}}
@@ -115,31 +123,27 @@ ul.l li{{margin:5px 0 5px 18px}}.d{{font-size:11.5px;color:#4A4F63;font-weight:7
 <h3>기관별 판정</h3><ul class="l">{notes}</ul>
 <div class="memo">평가 기준: 법·제도(소재지의 법정 여부), 반발(노조·이해관계자의 공식 반대 표명), 전문인력(외부 노동시장 이동성이 높은 전문직 비중), 업무 특성(서울·해외 대면 수요), 비용(보도된 추산치), 입주 공간(전북도 확보 공간 102곳 기준). 언론 보도와 공시 자료에 기초한 정성 평가임.</div></div>
 
-<div class="card"><h2><i>02</i>이탈 인력 추정 <span class="sm" style="font-weight:400">— 이전 후 3년, 통상 이직 제외</span></h2>
-<table><tr><th>기관</th><th class="r">인원</th><th class="r">저</th><th class="r">기준</th><th class="r">고</th><th>범위</th></tr>{attr_rows}
-<tr class="tot"><td>합계(인원 확인분)</td><td class="r">{known:,}</td><td class="r">{tot[0]:,}</td><td class="r">{tot[1]:,}</td><td class="r">{tot[2]:,}</td><td></td></tr></table>
-<div class="lg"><span style="--c:#1C1F4A">저 시나리오</span><span style="--c:#7B3FD0">기준까지</span><span style="--c:#C9CCD8">고까지</span></div>
+<div class="card"><h2><i>02</i>이탈 인력 및 잔여 인력 추정 <span class="sm" style="font-weight:400">— 이전 후 3년, 통상 이직 제외 · 결원 보충이 없다는 전제</span></h2>
+<table class="ar"><tr><th rowspan="2">기관</th><th rowspan="2" class="r">현원</th><th colspan="3" class="gh">이탈 인력</th><th colspan="3" class="gh">잔여 인력</th><th rowspan="2" class="r">기준<br>잔류율</th><th rowspan="2" style="width:22%">현원 구성(기준)</th></tr>
+<tr><th class="r">저</th><th class="r">기준</th><th class="r">고</th><th class="r">고 이탈 시</th><th class="r">기준</th><th class="r">저 이탈 시</th></tr>{comb_rows}{comb_tot}</table>
+<div class="lg"><span style="--c:#1C1F4A">기준 잔여 인력</span><span style="--c:#EC3D8C">기준 이탈 인력</span><span style="--c:#C9CCD8">저~고 시나리오 변동폭</span></div>
+<div class="memo">{E(A["attr"]["note"])} 농협은 중앙본부 1,167명 전원 이전을 전제로 하였으며, 노조 주장(460명)을 적용할 경우 농협의 이탈 규모는 {nong[0]}~{nong[2]}명으로 축소됨.</div>
 <h3>추정 근거</h3><div class="bsw">{basis}</div>
-<div class="memo">{E(A["attr"]["note"])} 농협은 중앙본부 1,167명 전원 이전을 전제로 하였으며, 노조 주장(460명)을 적용할 경우 농협의 이탈 규모는 {nong[0]}~{nong[2]}명으로 축소됨.</div></div>
-
-<div class="card"><h2><i>03</i>이탈 후 잔여 인력 <span class="sm" style="font-weight:400">— 결원 보충이 없다는 전제의 이전 3년 후 재직 인원</span></h2>
-<table><tr><th>기관</th><th class="r">현원</th><th class="r">잔여(고 이탈)</th><th class="r">잔여(기준)</th><th class="r">잔여(저 이탈)</th><th class="r">기준 잔류율</th><th>구성</th></tr>{rem_rows}{rem_tot}</table>
-<div class="lg"><span style="--c:#1C1F4A">최소 잔여(고 이탈)</span><span style="--c:#7B3FD0">기준 잔여까지</span><span style="--c:#C9CCD8">최대 잔여(저 이탈)까지</span><span style="--c:#F3C2DA">저 이탈 시에도 유출되는 인원</span></div>
 <h3>시사점</h3><ul class="l">
 <li><b>투자·운용 기관군</b>(현원 {gi[0]:,}명): 기준 시나리오상 {gi[0]-gi[2]:,}명(범위 {gi[0]-gi[3]:,}~{gi[0]-gi[1]:,}명)이 잔류하여 잔류율은 {(gi[0]-gi[3])/gi[0]*100:.0f}~{(gi[0]-gi[1])/gi[0]*100:.0f}% 수준으로 추산됨. 유출이 시니어 운용역에 편중될 경우 인원 감소율 이상의 운용 역량 저하가 우려되며, 국민연금 기금운용본부에서 이전 후 결원이 장기화된 전례가 있음.</li>
 <li><b>일반 사무 기관군</b>(현원 {gg[0]:,}명): 기준 {gg[0]-gg[2]:,}명이 잔류하여 잔류율 {(gg[0]-gg[3])/gg[0]*100:.0f}~{(gg[0]-gg[1])/gg[0]*100:.0f}%로 조직 기능 유지에는 지장이 크지 않을 것으로 판단됨. 다만 단신부임 비중 확대에 따른 정주 효과 약화가 예상됨.</li>
 <li><b>결원 보충 여력</b>: 지역인재 의무채용(30% 이상)과 경력직 채용으로 결원을 메울 수 있으나, 운용역 등 전문직은 지역 내 인력 풀이 얕아 충원에 상당한 시차가 발생할 것으로 보임.</li>
 <li><b>농협 범위 변수</b>: 실이전 인원이 노조 주장대로 460명에 그칠 경우 잔여 인력은 기준 {460-nong[1]:,}명(범위 {460-nong[2]:,}~{460-nong[0]:,}명)으로, 이전 효과 자체가 크게 축소됨.</li></ul></div>
 
-<div class="card"><h2><i>04</i>이해관계자 입장 지도</h2><div class="stk">{stake}</div></div>
+<div class="card"><h2><i>03</i>이해관계자 입장 지도</h2><div class="stk">{stake}</div></div>
 
-<div class="card"><h2><i>05</i>언론 보도 분석 <span class="sm" style="font-weight:400">— 기사 {n}건, 최종 갱신 {E(N["updated"])}</span></h2>
+<div class="card"><h2><i>04</i>언론 보도 분석 <span class="sm" style="font-weight:400">— 기사 {n}건, 최종 갱신 {E(N["updated"])}</span></h2>
 <div class="tone">{tone}</div><div class="cloud">{cloud}</div>
 <h3>기관별 보도량</h3><table><tr><th>기관</th><th class="r">기사</th><th class="r">반발 보도</th><th>상태</th><th>쟁점</th></tr>{inst_news}</table>
 <h3>최근 기사</h3><ul class="l">{lat}</ul></div>
 
-<div class="card"><h2><i>06</i>향후 모니터링 지표</h2><ul class="l">{watch}</ul></div>
-<div class="card"><h2><i>07</i>출처</h2><ul class="l" style="columns:2;font-size:12px">{srcs}</ul>
+<div class="card"><h2><i>05</i>향후 모니터링 지표</h2><ul class="l">{watch}</ul></div>
+<div class="card"><h2><i>06</i>출처</h2><ul class="l" style="columns:2;font-size:12px">{srcs}</ul>
 <div class="memo">노조·기관이 제시한 수치는 각 주체의 자체 추산이며, 이탈 및 잔여 인력 추정은 명시된 가정에 따른 시나리오로서 확정 예측이 아님. 인원은 알리오 2026년 임직원 수(임원·정규직·무기계약직·기간제 현원 합계) 기준임.</div></div>
 </main></body></html>'''
     plain=os.environ.get('PLAIN_OUT') or os.path.join(tempfile.gettempdir(),f'jeonbuk_v{ver}_plain.html')
