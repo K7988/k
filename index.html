@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="app-version" content="1.0.2">
-<title>Site & Socio-Cultural Environment Analysis v1.0.2</title>
+<meta name="app-version" content="1.0.3">
+<title>Site & Socio-Cultural Environment Analysis v1.0.3</title>
 <meta name="claude:search" content="지번을 지정하면 주변 반경의 시설, 토지, 인구·사업체 통계, 상가 점포·주요 상권, 서울시 추정매출·유동인구를 불러와 입지환경과 인문사회환경을 장·절 구조의 보고서 양식으로 채우는 분석서 도구. 대상지 개요, 입지환경 4개 절, 인문사회환경 5개 절, 종합 진단과 SWOT으로 구성되며 인쇄해 제출할 수 있다. 부지 분석서, 대상지 분석 보고서, 시장환경분석 양식과 비슷하다.">
 <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" onerror="this.onerror=null;this.href='https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css'">
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
@@ -94,8 +94,8 @@ td input{width:100%;border:0;border-radius:6px;background:transparent;padding:4p
 td input:hover{background:var(--soft)}td input:focus{background:var(--soft);outline:1px solid var(--line)}
 .mapbox{position:relative;height:clamp(420px,72vh,860px);border-radius:16px;overflow:hidden;border:1px solid var(--line);background:#dfe3e8;margin-bottom:12px}
 #map,#nmap,#vw3d{position:absolute;inset:0;width:100%;height:100%;border:0}
-#vw3d{background:#0b1320;filter:grayscale(1) contrast(.95)}
-#nmap img[src*="pstatic.net"],#nmap img[src*="naver.net"]{filter:grayscale(1) contrast(.9) brightness(1.04)}
+#vw3d{background:#0b1320;filter:sepia(.25) saturate(.6)}
+#nmap img[src*="pstatic.net"],#nmap img[src*="naver.net"]{filter:sepia(.35) saturate(.45) contrast(.92) brightness(1.05)}
 .mapctl{position:absolute;left:12px;top:12px;z-index:5;display:flex;flex-wrap:wrap;gap:6px;max-width:calc(100% - 70px)}
 .seg{display:inline-flex;background:#fff;border-radius:10px;box-shadow:0 2px 10px #0002;overflow:hidden}
 .seg button{border:0;background:transparent;color:#5b5c63;font:600 13px/1 inherit;padding:0 12px;min-height:36px;cursor:pointer;white-space:nowrap}
@@ -217,7 +217,7 @@ details.ap summary{cursor:pointer;font-weight:600;min-height:48px;display:flex;a
 <body>
 <div class="bar">
  <div class="in">
-  <span class="brand">Site <i>&amp;</i> Socio-Cultural Analysis <small class="ver">v1.0.2</small></span>
+  <span class="brand">Site <i>&amp;</i> Socio-Cultural Analysis <small class="ver">v1.0.3</small></span>
   <input id="addr" class="fld" placeholder="지번 주소 또는 좌표 (예: 서울특별시 종로구 관철동 1-1)" aria-label="지번 주소 또는 좌표" autocomplete="off">
   <button id="btnGeo" class="btn" type="button">위치 찾기</button>
   <select id="radius" class="fld" aria-label="분석 반경"><option value="300">반경 300m</option><option value="500">반경 500m</option><option value="1000" selected>반경 1km</option><option value="2000">반경 2km</option></select>
@@ -258,7 +258,7 @@ details.ap summary{cursor:pointer;font-weight:600;min-height:48px;display:flex;a
 <main class="paper">
  <header class="cover">
   <p class="kind">Site Analysis Report</p>
-  <h1>Site &amp; Socio-Cultural Environment Analysis <small class="ver">v1.0.2</small></h1>
+  <h1>Site &amp; Socio-Cultural Environment Analysis <small class="ver">v1.0.3</small></h1>
   <p class="sub0">물리적 입지 여건과 사람·문화·제도의 맥락을 한 지번 기준으로 함께 읽습니다.</p>
   <div class="meta">
    <div><span>대상지</span><b id="cv_addr">미지정</b></div>
@@ -374,7 +374,7 @@ details.ap summary{cursor:pointer;font-weight:600;min-height:48px;display:flex;a
 {
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const GRAY={'raster-saturation':-1,'raster-contrast':-.12,'raster-brightness-min':.16,'raster-brightness-max':.98};
+const IVORY='#f4eedd',GRAY={'raster-saturation':-.75,'raster-contrast':-.08,'raster-brightness-min':.1,'raster-opacity':.66},SATP={'raster-saturation':-.45,'raster-opacity':.85};
 const KEY='lsa-v2',CFG=window.APP_CONFIG||{},APP_VER=document.querySelector('meta[name=app-version]')?.content||'';
 const vwKey=()=>($('vwkey').value.trim()||CFG.vworldKey||'').trim();
 const nvKey=()=>($('nvkey').value.trim()||CFG.naverKeyId||'').trim();
@@ -781,9 +781,9 @@ if(MAP_OK){const T=baseTiles();
    hyb:{type:'raster',tileSize:256,maxzoom:19,tiles:T.hyb},osm:{type:'raster',tileSize:256,maxzoom:19,tiles:T.base},
    ...(vwKey()?{wms_cadastral:{type:'raster',tileSize:256,minzoom:WMS.cadastral[2],tiles:wmsTiles('cadastral')},wms_zoning:{type:'raster',tileSize:256,minzoom:WMS.zoning[2],tiles:wmsTiles('zoning')},wms_gb:{type:'raster',tileSize:256,minzoom:WMS.gb[2],tiles:wmsTiles('gb')}}:{}),
    omt:{type:'vector',url:'https://tiles.openfreemap.org/planet'}},
-  layers:[{id:'bg',type:'background',paint:{'background-color':'#dfe3e8'}},
-   ...(T.vw?[{id:'osm_fb',type:'raster',source:'osm_fb',paint:GRAY},{id:'sat_fb',type:'raster',source:'sat_fb',layout:{visibility:'none'},paint:GRAY}]:[]),
-   {id:'osm',type:'raster',source:'osm',paint:GRAY},{id:'sat',type:'raster',source:'sat',layout:{visibility:'none'},paint:GRAY},{id:'hyb',type:'raster',source:'hyb',layout:{visibility:'none'},paint:{'raster-saturation':-1}},
+  layers:[{id:'bg',type:'background',paint:{'background-color':IVORY}},
+   ...(T.vw?[{id:'osm_fb',type:'raster',source:'osm_fb',paint:GRAY},{id:'sat_fb',type:'raster',source:'sat_fb',layout:{visibility:'none'},paint:SATP}]:[]),
+   {id:'osm',type:'raster',source:'osm',paint:GRAY},{id:'sat',type:'raster',source:'sat',layout:{visibility:'none'},paint:SATP},{id:'hyb',type:'raster',source:'hyb',layout:{visibility:'none'}},
    ...(vwKey()?[{id:'wms_zoning',type:'raster',source:'wms_zoning',layout:{visibility:'none'},paint:{'raster-opacity':.55}},{id:'wms_gb',type:'raster',source:'wms_gb',layout:{visibility:'none'},paint:{'raster-opacity':.5}},{id:'wms_cadastral',type:'raster',source:'wms_cadastral',layout:{visibility:'none'},paint:{'raster-opacity':.9}}]:[]),
    {id:'bldg3d',type:'fill-extrusion',source:'omt','source-layer':'building',minzoom:13,paint:{'fill-extrusion-color':['interpolate',['linear'],['coalesce',['get','render_height'],10],0,'#e9edf2',60,'#c9d3df',200,'#9fb0c6'],'fill-extrusion-height':['coalesce',['get','render_height'],10],'fill-extrusion-base':['coalesce',['get','render_min_height'],0],'fill-extrusion-opacity':.55}}]}});
  map.addControl(new maplibregl.NavigationControl({visualizePitch:true}),'top-right');
@@ -1194,7 +1194,7 @@ function miniBase(el,opt){const T=baseTiles(),wms=(opt.wms||[]).filter(()=>vwKey
  return new maplibregl.Map({container:el,pitch:0,bearing:0,maxPitch:0,dragRotate:false,pitchWithRotate:false,touchPitch:false,preserveDrawingBuffer:true,attributionControl:{compact:true},cooperativeGestures:false,
   style:{version:8,sources:{...(T.vw?{osm_fb:{type:'raster',tileSize:256,maxzoom:19,tiles:['https://tile.openstreetmap.org/{z}/{x}/{y}.png'],attribution:'© OpenStreetMap'}}:{}),
    base:{type:'raster',tileSize:256,maxzoom:19,tiles:T.base,attribution:T.vw?'© 브이월드(국토교통부)':'© OpenStreetMap'},...Object.fromEntries(wms.map(n=>['w_'+n,{type:'raster',tileSize:256,tiles:wmsTiles(n)}]))},
-   layers:[{id:'bg',type:'background',paint:{'background-color':'#eef0f2'}},...(T.vw?[{id:'osm_fb',type:'raster',source:'osm_fb',paint:GRAY}]:[]),{id:'base',type:'raster',source:'base',paint:GRAY},
+   layers:[{id:'bg',type:'background',paint:{'background-color':IVORY}},...(T.vw?[{id:'osm_fb',type:'raster',source:'osm_fb',paint:GRAY}]:[]),{id:'base',type:'raster',source:'base',paint:GRAY},
     ...wms.map(n=>({id:'w_'+n,type:'raster',source:'w_'+n,paint:{'raster-opacity':n==='zoning'?.55:.85}}))]},
   ...(opt.bounds?{bounds:opt.bounds,fitBoundsOptions:{padding:opt.pad||30,maxZoom:opt.maxZoom||17}}:{center:opt.center,zoom:opt.zoom})})}
 function miniMap(id,opt,draw){const el=$(id);if(!el||typeof maplibregl==='undefined')return;if(MINI[id]){MINI[id].remove();delete MINI[id]}
@@ -1248,7 +1248,7 @@ function regMapInit(){if(regMap){regMap.remove();regMap=null}const el=$('regMap'
   style:{version:8,sources:{
    ...(T.vw?{osm_fb:{type:'raster',tileSize:256,maxzoom:19,tiles:['https://tile.openstreetmap.org/{z}/{x}/{y}.png'],attribution:'© OpenStreetMap'}}:{}),
    base:{type:'raster',tileSize:256,maxzoom:19,tiles:T.base,attribution:T.vw?'© 브이월드(국토교통부)':'© OpenStreetMap'}},
-   layers:[{id:'bg',type:'background',paint:{'background-color':'#eef0f2'}},...(T.vw?[{id:'osm_fb',type:'raster',source:'osm_fb',paint:GRAY}]:[]),{id:'base',type:'raster',source:'base',paint:GRAY}]},
+   layers:[{id:'bg',type:'background',paint:{'background-color':IVORY}},...(T.vw?[{id:'osm_fb',type:'raster',source:'osm_fb',paint:GRAY}]:[]),{id:'base',type:'raster',source:'base',paint:GRAY}]},
   bounds:regB=pts.reduce((b,p)=>[[Math.min(b[0][0],p[0]),Math.min(b[0][1],p[1])],[Math.max(b[1][0],p[0]),Math.max(b[1][1],p[1])]],[[c.lng,c.lat],[c.lng,c.lat]]),fitBoundsOptions:{padding:regPad(el),maxZoom:13}});
  regRO?.disconnect();let rw=el.clientWidth;regRO=new ResizeObserver(()=>{if(!regMap||Math.abs(el.clientWidth-rw)<40)return;rw=el.clientWidth;regMap.resize();regMap.fitBounds(regB,{padding:regPad(el),maxZoom:13,animate:false})});regRO.observe(el);
  regMap.touchZoomRotate.disableRotation();regMap.addControl(new maplibregl.NavigationControl({showCompass:false}),'top-right');regMap.addControl(new maplibregl.ScaleControl({maxWidth:110,unit:'metric'}),'bottom-left');
