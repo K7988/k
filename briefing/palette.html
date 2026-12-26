@@ -1,0 +1,73 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>데이터 기사 브리핑 색상 팔레트</title>
+<style>
+@font-face{font-family:'Noto Sans KR';src:url(build/fonts/NotoSansKR-Regular.otf)}
+body{margin:0;background:#f4f5f9;font-family:'Noto Sans KR',sans-serif;color:#14172e}
+.wrap{width:1120px;margin:0 auto;padding:36px 40px 40px;background:#fff}
+h1{font-size:22px;margin:0 0 4px}.lead{color:#4a4f63;font-size:13px;margin:0 0 22px}
+h2{font-size:14px;margin:22px 0 10px;padding-left:10px;border-left:4px solid #ec3d8c}
+.row{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
+.sw{border:1px solid #e3e5ec;border-radius:8px;overflow:hidden;font-size:11.5px}
+.sw i{display:block;height:54px}.sw div{padding:7px 9px;line-height:1.45}
+.sw b{display:block;font-size:12.5px}.sw code{color:#4a4f63;font-family:Inter,monospace}
+.sw.big i{height:84px}
+.grad{height:70px;border-radius:8px;background:linear-gradient(135deg,#0e1433 0%,#141a45 55%,#3a1f78 100%);color:#fff;display:flex;align-items:center;padding:0 18px;font-size:13px;gap:20px}
+.grad b{color:#ff4fa0;font-size:20px}
+.tags{display:flex;flex-wrap:wrap;gap:8px}.tags span{color:#fff;font-weight:700;font-size:12px;padding:4px 10px;border-radius:4px}
+.note{font-size:11.5px;color:#4a4f63;margin-top:8px}
+</style></head><body><div class="wrap">
+<h1>데이터 기사 브리핑 · 색상 팔레트</h1>
+<p class="lead">현재 PDF·HTML에 쓰는 색(style.css · web_device.css · make_web.py 기준). 핵심 3색(네이비·퍼플·핑크) + 용도 8색 + 등급 색 + 회색 단계.</p>
+
+<h2>① 핵심 브랜드 3색</h2>
+<div class="row">
+<div class="sw big"><i style="background:#1c1f4a"></i><div><b>딥 네이비</b><code>#1C1F4A</code><br>장 번호·표 머리선·막대(기본)·오피스 태그</div></div>
+<div class="sw big"><i style="background:#7b3fd0"></i><div><b>퍼플 (주색)</b><code>#7B3FD0</code><br>키워드 카드 테두리·키워드명·B등급·우선순위 중·[키워드] 버튼</div></div>
+<div class="sw big"><i style="background:#ec3d8c"></i><div><b>핑크 (강조색)</b><code>#EC3D8C</code><br>핵심 숫자·감소 막대·제목 세로선·매체명·우선순위 상·상업 태그</div></div>
+<div class="sw big"><i style="background:#ff4fa0"></i><div><b>밝은 핑크</b><code>#FF4FA0</code><br>표지 전용(어두운 배경 위 숫자·상단 문구)</div></div>
+</div>
+
+<h2>② 표지 배경 그라데이션</h2>
+<div class="grad"><b>35.9만</b><span>#0E1433 → #141A45 → #3A1F78 (135°) · 작성 부서 글자 흰색 72% · 푸터 #7F84A8</span></div>
+
+<h2>③ 용도 8색 (용도별 설계 아이디어·융합 태그)</h2>
+<div class="tags">
+<span style="background:#3c6df0">주거 #3C6DF0</span><span style="background:#ec3d8c">상업 #EC3D8C</span><span style="background:#1c1f4a">오피스 #1C1F4A</span><span style="background:#0f9bb5">공항 #0F9BB5</span><span style="background:#8a5a2b">물류 #8A5A2B</span><span style="background:#5b6170">데이터센터 #5B6170</span><span style="background:#2aa15a">스포츠 #2AA15A</span><span style="background:#c77a12">의료·복지 #C77A12</span>
+</div>
+<p class="note">주의: 상업=핑크, 오피스=네이비가 브랜드색과 같다. 강조 숫자와 태그가 섞여 보일 수 있음.</p>
+
+<h2>④ 등급·우선순위</h2>
+<div class="tags">
+<span style="background:#3c6df0">A 원문 확인</span><span style="background:#7b3fd0">B 보도 대조</span><span style="background:#9aa3b5">C 해석·계산 / 참고</span><span style="background:#ec3d8c">추가(9시 이후)</span>
+<span style="background:#ec3d8c">우선 상</span><span style="background:#7b3fd0">우선 중</span><span style="background:#9aa3b5">우선 하</span>
+</div>
+
+<h2>⑤ 면·배경 (연한 색)</h2>
+<div class="row">
+<div class="sw"><i style="background:#fbf9ff"></i><div><b>키워드 카드 바탕</b><code>#FBF9FF</code></div></div>
+<div class="sw"><i style="background:#fff6fa"></i><div><b>설계 아이디어 바탕</b><code>#FFF6FA</code> · 테두리 <code>#F3C2DA</code></div></div>
+<div class="sw"><i style="background:#f4f5f9"></i><div><b>공표 기관 줄 바탕</b><code>#F4F5F9</code></div></div>
+<div class="sw"><i style="background:#f3edfc"></i><div><b>융합 지도 칸</b><code>#F3EDFC</code></div></div>
+<div class="sw"><i style="background:#e9eaef"></i><div><b>웹 바깥 배경·상단 바</b><code>#E9EAEF</code></div></div>
+<div class="sw"><i style="background:#fff8e6;border-bottom:4px solid #f0a800"></i><div><b>정정 메모</b><code>#FFF8E6</code> · 선 <code>#F0A800</code></div></div>
+</div>
+
+<h2>⑥ 글자·선 회색 단계</h2>
+<div class="row">
+<div class="sw"><i style="background:#14172e"></i><div><b>본문 글자</b><code>#14172E</code></div></div>
+<div class="sw"><i style="background:#2f2a55"></i><div><b>통섭·인사이트 글자</b><code>#2F2A55</code></div></div>
+<div class="sw"><i style="background:#3a3f52"></i><div><b>보조 본문</b><code>#3A3F52</code></div></div>
+<div class="sw"><i style="background:#4a4f63"></i><div><b>출처·부제</b><code>#4A4F63</code></div></div>
+<div class="sw"><i style="background:#8a90a2"></i><div><b>캡션·표 머리</b><code>#8A90A2</code></div></div>
+<div class="sw"><i style="background:#9a8fc0"></i><div><b>키워드 영문명</b><code>#9A8FC0</code></div></div>
+<div class="sw"><i style="background:#e3e5ec"></i><div><b>구분선</b><code>#E3E5EC</code></div></div>
+<div class="sw"><i style="background:#eceef3"></i><div><b>표 행선·막대 바탕</b><code>#ECEEF3</code></div></div>
+</div>
+
+<h2>⑦ 링크·다크 모드(웹)</h2>
+<div class="row">
+<div class="sw"><i style="background:#3c6df0"></i><div><b>기사 원문 링크</b><code>#3C6DF0</code></div></div>
+<div class="sw"><i style="background:#15161c"></i><div><b>다크 모드 바깥 배경</b><code>#15161C</code></div></div>
+<div class="sw"><i style="background:#d9dbf0"></i><div><b>다크 모드 메뉴 글자</b><code>#D9DBF0</code></div></div>
+</div>
+</div></body></html>
