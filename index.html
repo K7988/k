@@ -134,6 +134,7 @@ svg.radar{width:100%;height:auto;display:block;max-width:380px;margin:0 auto}
 .l0{display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:24px;align-items:start}@media(max-width:900px){.l0{grid-template-columns:minmax(0,1fr)}}
 svg.hub{max-width:420px;margin:0 auto}
 @media(min-width:901px){.l0:has(.regmap){grid-template-columns:minmax(0,3fr) minmax(0,2fr)}}.rm.hide b{visibility:hidden}
+.cmp th{white-space:nowrap;vertical-align:bottom}.cmp th .sub{font-weight:400;font-size:11.5px;color:var(--mut)}.cmp td.best{color:#17784b;font-weight:700}.cmp .x{margin-left:6px;border:0;background:none;color:var(--mut);font-size:16px;cursor:pointer;min-width:28px;min-height:28px}.linkbtn{border:0;background:none;color:var(--ink);text-decoration:underline;cursor:pointer;font:inherit;padding:0}
 .lawsum{display:grid;grid-template-columns:repeat(3,minmax(0,160px));gap:8px;margin:4px 0 8px}.lawsum div{border-radius:8px;padding:6px 12px;background:#f4f5f7}.lawsum b{display:block;font-size:22px}.lawsum span{font-size:12px;color:var(--mut)}
 .lawsum .hi b{color:#c4122f}.lawsum .mid b{color:#b07a00}
 table.law td:first-child{white-space:nowrap;font-size:12.5px;color:var(--mut)}table.law td:nth-child(2){font-weight:600}table.law td:last-child{white-space:normal;min-width:260px}
@@ -312,6 +313,8 @@ details.ap summary{cursor:pointer;font-weight:600;min-height:48px;display:flex;a
  <h2 id="ch4"><span class="no">Ⅶ</span>종합 분석</h2>
  <div id="kpis"></div>
  <div class="synth" id="synth"><p class="ph">분석 실행 후 종합 진단이 표시됩니다.</p></div>
+ <h3 id="ch4c">부지 비교 <button id="btnSite" type="button" class="btn noprint" style="font-size:13px;min-height:36px;padding:4px 12px">이 부지 저장</button></h3>
+ <div id="siteCmp"><p class="ph">분석한 부지를 저장하면 여기서 여러 부지를 같은 기준으로 비교합니다. 저장은 이 브라우저에만 남습니다.</p></div>
  <h3 id="ch4u">개발 용도 제안</h3>
  <div id="useRec"><p class="ph">분석 실행 후 대상지에 맞는 개발 용도를 제안합니다.</p></div>
  <h3>SWOT <button id="btnSwot" type="button" class="btn noprint" style="font-size:13px;min-height:36px;padding:4px 12px">시사점으로 다시 채우기</button></h3>
@@ -487,6 +490,20 @@ function lawSec(k,r){const o=pvCalc(r),rows=lawRows(r);
   return `<ol class="steps">${st.map(([a,b],i)=>`<li><b>${i+1}. ${a}</b><span>${esc(b)}</span></li>`).join('')}</ol><p class="src">대상지 조건에서 해당·검토로 판정된 절차만 넣었습니다. 순서와 병행 여부는 관할 지자체 운영 기준에 따라 다릅니다.</p>`}
  return ''}
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-act=bld]');if(!b)return;b.disabled=true;b.textContent='불러오는 중…';try{S.bld=await loadBld();S.bldErr=null}catch(er){S.bldErr=er.message}renderAll();save()});
+/* ---------- 부지 저장·비교 ---------- */
+const SKEY=KEY+'-sites';const sitesGet=()=>{try{return JSON.parse(localStorage.getItem(SKEY)||'[]')}catch(e){return[]}};const sitesSet=a=>{try{localStorage.setItem(SKEY,JSON.stringify(a))}catch(e){}};
+function siteSnap(){const r=S.res;if(!r)return null;const o=pvCalc(r),a=comAgg(),X=mktData(),ur=useRec(r),L=X?.nrgL,base=L?.zone?.n>=3?L.zone.m:L?.loc?.n>=3?L.loc.m:L?.all?.m,rt=r.reg?.routes||[],ic=rt.filter(t=>t.kind==='ic').sort((x,y)=>x.min-y.min)[0],lr=lawRows(r);
+ return{id:Date.now(),addr:S.addrText||$('addr').value||'(주소 없음)',at:new Date().toLocaleDateString('ko-KR'),lat:S.pt.lat,lng:S.pt.lng,R:r.R,
+  area:num('f_area'),zone:$('f_zone').value||'',H:r.avgH,L:r.avgL,rail:r.cat.rail.near?.d??null,ic:ic?ic.min:null,stores:a?.n??null,pop:S.stats?.dong?.pop??null,
+  far:o.far??null,gfa:o.gfa?Math.round(o.gfa):null,fl:o.gfa?`${o.nA}~${o.nB}`:'',landPy:base?Math.round(base*PY):null,reg:lr.filter(x=>/^(해당|불리)$/.test(x.st)).length,use:ur[0]?`${ur[0].name} ${ur[0].score}`:'' }}
+const SROWS=[['addr','대상지',null],['zone','용도지역',null],['area','대지면적 (㎡)',1],['H','인문사회 점수',1],['L','입지 점수',1],['rail','최근접 역 (m)',-1],['ic','최근접 IC (분)',-1],['pop','행정동 인구',1],['stores','반경 내 점포',1],['landPy','비교 대지 단가 (만 원/3.3㎡)',0],['far','적용 용적률 (%)',1],['gfa','지상 연면적 (㎡)',1],['fl','예상 층수',null],['reg','해당 규제 (건)',-1],['use','제안 용도 1순위',null]];
+function siteRender(){const a=sitesGet(),el=$('siteCmp');if(!el)return;if(!a.length){el.innerHTML='<p class="ph">분석한 부지를 저장하면 여기서 여러 부지를 같은 기준으로 비교합니다. 저장은 이 브라우저에만 남습니다.</p>';return}
+ const best=(k,dir)=>{if(!dir)return null;const v=a.map(x=>x[k]).filter(x=>x!=null&&x!=='');if(v.length<2)return null;return dir>0?Math.max(...v):Math.min(...v)};
+ el.innerHTML=`<div class="tscroll"><table class="cmp"><thead><tr><th>항목</th>${a.map((x,i)=>`<th>부지 ${i+1}<button type="button" class="x noprint" data-del="${x.id}" aria-label="부지 ${i+1} 삭제">×</button><br><span class="sub">${esc(x.at)} · 반경 ${mt(x.R)}</span></th>`).join('')}</tr></thead><tbody>${SROWS.map(([k,l,dir])=>{const b=best(k,dir);return `<tr><td>${l}</td>${a.map(x=>{const v=x[k];const t=v==null||v===''?'—':typeof v==='number'?fmt(v):esc(v);return `<td class="${typeof v==='number'?'n':''}${b!=null&&v===b?' best':''}">${t}</td>`}).join('')}</tr>`}).join('')}</tbody></table></div><p class="src">굵은 초록 값이 각 항목에서 가장 유리한 부지입니다(단가는 비교만). 최대 8곳까지 저장합니다. <button type="button" class="linkbtn noprint" id="siteCsv">CSV로 내보내기</button></p>`}
+document.addEventListener('click',e=>{const d=e.target.closest('[data-del]');if(d){sitesSet(sitesGet().filter(x=>String(x.id)!==d.dataset.del));siteRender();return}
+ if(e.target.id==='btnSite'){const sn=siteSnap();if(!sn){status('먼저 분석을 실행하세요.',true);return}let a=sitesGet().filter(x=>!(Math.abs(x.lat-sn.lat)<1e-6&&Math.abs(x.lng-sn.lng)<1e-6&&x.R===sn.R));a.push(sn);a=a.slice(-8);sitesSet(a);siteRender();status('부지를 저장했습니다 · 비교표에 '+a.length+'곳');return}
+ if(e.target.id==='siteCsv'){const a=sitesGet(),q=v=>`"${String(v??'').replace(/"/g,'""')}"`,csv='\ufeff'+[['항목',...a.map((_,i)=>'부지 '+(i+1))].map(q).join(','),...SROWS.map(([k,l])=>[l,...a.map(x=>x[k])].map(q).join(','))].join('\n');const u=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));const ln=document.createElement('a');ln.href=u;ln.download='site-compare.csv';ln.click();setTimeout(()=>URL.revokeObjectURL(u),2000)}});
+document.addEventListener('DOMContentLoaded',siteRender);setTimeout(siteRender,0);
 const bldTot=()=>S.bld?.b?.length?S.bld.b.reduce((a,x)=>a+x.tot,0):0;
 const bldFar=()=>{const B=S.bld;if(!B)return null;if(B.rcp?.far)return B.rcp.far;const A=num('f_area'),v=B.b.reduce((a,x)=>a+(x.vl||x.tot),0);return A&&v?v/A*100:null};
 function massSvg(o){const W=340,H=230,g0=150,maxN=Math.max(o.nA,o.nB),sc=Math.min(8,(g0-16)/Math.max(maxN,1)),ugH=Math.min(60,o.ugN*9),wA=120,wB=wA*.55,xA=30,xB=200;let s=`<svg class="ch" viewBox="0 0 ${W} ${H}">`;
@@ -599,7 +616,7 @@ $('secs_H').innerHTML=SEC.filter(s=>s.k[0]==='H').map((s,i)=>secHTML(s,i+1)).joi
 $('secs_C').innerHTML=SEC.filter(s=>s.k[0]==='C').map((s,i)=>secHTML(s,i+1)).join('');
 $('secs_M').innerHTML=SEC.filter(s=>s.k[0]==='M').map((s,i)=>secHTML(s,i+1)).join('');
 $('secs_P').innerHTML=SEC.filter(s=>s.k[0]==='P').map((s,i)=>secHTML(s,i+1)).join('');
-$('toc').innerHTML=[['ch1','Ⅰ 대상지 개요'],['ch3','Ⅱ 인문사회환경 분석'],...SEC.filter(s=>s.k[0]==='H').map(s=>['sec_'+s.k,s.t,1]),['ch2','Ⅲ 입지환경 분석'],...SEC.filter(s=>s.k[0]==='L').map(s=>['sec_'+s.k,s.t,1]),['chC','Ⅳ 상권 분석'],...SEC.filter(s=>s.k[0]==='C').map(s=>['sec_'+s.k,s.t,1]),['chM','Ⅴ 시장 분석'],...SEC.filter(s=>s.k[0]==='M').map(s=>['sec_'+s.k,s.t,1]),['chP','Ⅵ 법규·개발규모'],...SEC.filter(s=>s.k[0]==='P').map(s=>['sec_'+s.k,s.t,1]),['ch4','Ⅶ 종합 분석'],['ch4u','· 개발 용도 제안',1],['ap','부록']].map(([h,t,l])=>`<a href="#${h}" class="${l?'lv2':''}">${t}</a>`).join('');
+$('toc').innerHTML=[['ch1','Ⅰ 대상지 개요'],['ch3','Ⅱ 인문사회환경 분석'],...SEC.filter(s=>s.k[0]==='H').map(s=>['sec_'+s.k,s.t,1]),['ch2','Ⅲ 입지환경 분석'],...SEC.filter(s=>s.k[0]==='L').map(s=>['sec_'+s.k,s.t,1]),['chC','Ⅳ 상권 분석'],...SEC.filter(s=>s.k[0]==='C').map(s=>['sec_'+s.k,s.t,1]),['chM','Ⅴ 시장 분석'],...SEC.filter(s=>s.k[0]==='M').map(s=>['sec_'+s.k,s.t,1]),['chP','Ⅵ 법규·개발규모'],...SEC.filter(s=>s.k[0]==='P').map(s=>['sec_'+s.k,s.t,1]),['ch4','Ⅶ 종합 분석'],['ch4c','· 부지 비교',1],['ch4u','· 개발 용도 제안',1],['ap','부록']].map(([h,t,l])=>`<a href="#${h}" class="${l?'lv2':''}">${t}</a>`).join('');
 {const links=[...document.querySelectorAll('#toc a')],io=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){links.forEach(a=>a.classList.toggle('c',a.getAttribute('href')==='#'+e.target.id))}},{rootMargin:'-100px 0px -70% 0px'});
  links.forEach(a=>{const t=document.querySelector(a.getAttribute('href'));if(t)io.observe(t)})}
 
@@ -1138,6 +1155,18 @@ node${a}[highway=bus_stop];nwr${a}[railway~"^(station|subway_entrance|halt)$"];n
 nwr${a}[power~"^(plant|substation)$"];way${a}[landuse];);out center tags;
 way${a}[highway~"^(trunk|primary|secondary|tertiary${walk?'|residential|unclassified|living_street|pedestrian':''})$"];out geom;`}
 async function overpass(q){let last;for(const u of OVERPASS){try{const r=await fetch(u,{method:'POST',body:new URLSearchParams({data:q})});if(!r.ok)throw new Error('HTTP '+r.status);return await r.json()}catch(e){last=e}}throw last}
+/* 소상공인 상가정보로 OSM 시설 누락 보강: 의료·생활편의·음식·판매 */
+function storeTags(x){const l=x.l||'',m=x.m||'',sc=x.sc||'';
+ if(/약국/.test(sc))return{amenity:'pharmacy'};
+ if(l==='보건의료')return{amenity:/병원/.test(m)?'hospital':'clinic'};
+ if(l==='음식')return{amenity:/비알코올|카페|커피/.test(m+sc)?'cafe':/주점/.test(m)?'bar':'restaurant'};
+ if(l==='소매'){if(/슈퍼|편의점/.test(sc))return{shop:/편의점/.test(sc)?'convenience':'supermarket'};if(/정육/.test(sc))return{shop:'butcher'};if(/과일|채소/.test(sc))return{shop:'greengrocer'};if(/빵|제과/.test(sc))return{shop:'bakery'};if(/안경/.test(sc))return{shop:'optician'};if(/문구/.test(sc))return{shop:'stationery'};return{shop:'retail'}}
+ if(l==='수리·개인'){if(/미용|이용/.test(m+sc))return{shop:'hairdresser'};if(/세탁/.test(m+sc))return{shop:'laundry'}}
+ return null}
+function supplement(data){const it=S.com?.items;if(!it?.length)return{data,n:0};const el=data.elements||[],grid={},key=(c,la,lo)=>c+':'+Math.round(la/0.0002)+':'+Math.round(lo/0.00025);
+ for(const e of el){const t=e.tags||{},la=e.lat??e.center?.lat,lo=e.lon??e.center?.lon;if(la==null)continue;for(const c of CATS)if(c.m(t))for(const dy of[-1,0,1])for(const dx of[-1,0,1])grid[key(c.id,la+dy*0.0002,lo+dx*0.00025)]=1}
+ const add=[];for(const x of it){const t=storeTags(x);if(!t||x.lat==null)continue;const cs=CATS.filter(c=>c.m(t));if(!cs.length||cs.some(c=>grid[key(c.id,x.lat,x.lng)]))continue;add.push({type:'node',lat:x.lat,lon:x.lng,tags:{...t,name:x.n+(x.br?' '+x.br:''),_src:'sbiz'}})}
+ return{data:{...data,elements:[...el,...add]},n:add.length}}
 function process(data,lat,lng,R,reg){
  const items=[],roads={},lu={};
  for(const e of data.elements){const t=e.tags||{};
@@ -1770,8 +1799,8 @@ async function run(){
   const rgO=processReg(rd,lat,lng);await Promise.race([routeReg(rgO,lat,lng),new Promise(f=>setTimeout(f,25000))]).catch(e=>console.warn(e));if(rgO.routes)rgO.routes=rgO.routes.filter(t=>t.min!=null);PG.done('route');
   PG.set('calc',.3);await new Promise(f=>setTimeout(f,30));
   S.walk=(d.elements||[]).filter(e=>e.type==='way'&&e.geometry&&e.geometry.length>1&&e.tags?.highway);
-  S.res=process(d,lat,lng,R,rgO);S.res.walk=await Promise.race([routeWalk(S.res,lat,lng),new Promise(f=>setTimeout(()=>f(null),12000))]);PG.set('calc',.6);S.res.hot=hotspot(S.res);try{S.flow=flowBuild();if(S.flow){heatOn=false;$('heatBtn').classList.remove('on');$('heatBtn').setAttribute('aria-pressed',false);$('heatKey').style.opacity=.4;if(mapReady)map.setLayoutProperty('heat','visibility','none')}}catch(e){console.warn(e)}renderAll();renderFlowBar();PG.finish(true);
-  status((osmErr?`주변 시설(OSM) 조회 실패(${osmErr}) — 시설 점수는 비어 있고 나머지 자료로 분석했습니다 · `:'')+`분석 완료 · 시설 ${S.res.items.length}곳, 간선도로 ${S.res.roads.length}개`+(S.land?' · 토지 정보 반영':'')+(S.stats?` · 인구 통계 ${S.stats.year}년 반영`:'')+(S.com?.items?.length?` · 점포 ${fmt(S.com.items.length)}곳`:S.com?.err?` · 점포 조회 실패(${S.com.err})`:'')+(S.seoul?.sales||S.seoul?.flpop?` · 서울시 ${[S.seoul.sales&&'매출',S.seoul.flpop&&'유동인구'].filter(Boolean).join('·')} 반영`:''));
+  const sup=supplement(d);S.res=process(sup.data,lat,lng,R,rgO);S.res.sup=sup.n;S.res.walk=await Promise.race([routeWalk(S.res,lat,lng),new Promise(f=>setTimeout(()=>f(null),12000))]);PG.set('calc',.6);S.res.hot=hotspot(S.res);try{S.flow=flowBuild();if(S.flow){heatOn=false;$('heatBtn').classList.remove('on');$('heatBtn').setAttribute('aria-pressed',false);$('heatKey').style.opacity=.4;if(mapReady)map.setLayoutProperty('heat','visibility','none')}}catch(e){console.warn(e)}renderAll();renderFlowBar();PG.finish(true);
+  status((osmErr?`주변 시설(OSM) 조회 실패(${osmErr}) — 시설 점수는 비어 있고 나머지 자료로 분석했습니다 · `:'')+`분석 완료 · 시설 ${S.res.items.length}곳${S.res.sup?`(상가정보 ${fmt(S.res.sup)}곳 보강)`:''}, 간선도로 ${S.res.roads.length}개`+(S.land?' · 토지 정보 반영':'')+(S.stats?` · 인구 통계 ${S.stats.year}년 반영`:'')+(S.com?.items?.length?` · 점포 ${fmt(S.com.items.length)}곳`:S.com?.err?` · 점포 조회 실패(${S.com.err})`:'')+(S.seoul?.sales||S.seoul?.flpop?` · 서울시 ${[S.seoul.sales&&'매출',S.seoul.flpop&&'유동인구'].filter(Boolean).join('·')} 반영`:''));
   $('map').closest('.mapbox').scrollIntoView({block:'start'});if(S.flow)flowPlayStart();save()}
  catch(e){PG.finish(false,'주변 시설 조회 실패: '+e.message+'. 잠시 후 다시 시도하거나 반경을 줄여 보세요.')}
  finally{$('btnRun').disabled=false}
